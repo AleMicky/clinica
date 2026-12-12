@@ -67,6 +67,20 @@ public static class RolOpcionMenuSeed
             "TUR-CA", "MOVIMIENTOS_CAJA", "REPORTES_MOVIMIENTOS", "LIQUIDACIONES"
         ]);
 
+        // Enfermería de quirófano: opera cirugías y consume insumos; consulta pacientes y stock por lectura compartida.
+        await AsignarAsync(dbContext, opciones, RolNombres.EnfermeriaQuirofano,
+        [
+            "PRINCIPAL", "INICIO", "LOGISTICA_ALMACENES", "QUIROFANO_OPERACIONES", "QUIROFANO_CIRUGIAS",
+            "CONSUMOS_INTERNOS"
+        ]);
+
+        // Enfermería de internación y emergencias: permisos propios; pacientes y stock en lectura compartida.
+        await AsignarAsync(dbContext, opciones, RolNombres.EnfermeriaInternacion,
+            ["PRINCIPAL", "INICIO", "ATENCION_CLINICA", "INTERNACION", "LOGISTICA_ALMACENES", "CONSUMOS_INTERNOS"]);
+
+        await AsignarAsync(dbContext, opciones, RolNombres.Emergencias,
+            ["PRINCIPAL", "INICIO", "ATENCION_CLINICA", "EMERGENCIAS", "LOGISTICA_ALMACENES", "CONSUMOS_INTERNOS"]);
+
         // Tesorería: consulta y reportes; sin opciones de escritura de caja.
         await AsignarAsync(dbContext, opciones, RolNombres.Tesoreria,
         [

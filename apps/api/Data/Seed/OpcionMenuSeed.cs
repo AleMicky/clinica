@@ -344,6 +344,33 @@ public static class OpcionMenuSeed
                 "CONF"),
 
             // =========================================================
+            // ATENCIÓN CLÍNICA (solo permisos, sin pantalla todavía)
+            // =========================================================
+            new(
+                "ATENCION_CLINICA",
+                "Atención Clínica",
+                null,
+                null,
+                8,
+                null),
+
+            new(
+                "INTERNACION",
+                "Internación",
+                null,
+                "BedDouble",
+                1,
+                "ATENCION_CLINICA"),
+
+            new(
+                "EMERGENCIAS",
+                "Emergencias",
+                null,
+                "Siren",
+                2,
+                "ATENCION_CLINICA"),
+
+            // =========================================================
             // 4. LOGÍSTICA & ALMACENES
             // =========================================================
             new(

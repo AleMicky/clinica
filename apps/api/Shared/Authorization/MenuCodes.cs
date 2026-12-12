@@ -28,6 +28,10 @@ public static class MenuCodes
     public const string TiposMovimientoCaja = "TIPOS_MOVIMIENTO_CAJA";
     public const string Liquidaciones = "LIQUIDACIONES";
 
+    // Atención clínica (solo permiso, sin pantalla todavía)
+    public const string Internacion = "INTERNACION";
+    public const string Emergencias = "EMERGENCIAS";
+
     // Almacenes
     public const string AlmacenPuntos = "ALMACEN_PUNTOS";
     public const string CategoriasProducto = "CATEGORIAS_PRODUCTO";
@@ -82,7 +86,7 @@ public static class MenuCodes
     [
         Existencias, ExistenciasPartidas, ReporteProductos, MovimientosInventario, TransferenciasAlmacen,
         AjustesInventario, BajasInventario, ConsumosInternos, InventariosFisicos, FarmaciaDispensaciones,
-        QuirofanoCirugias, RecepcionesCompra, DevolucionesProveedor
+        QuirofanoCirugias, RecepcionesCompra, DevolucionesProveedor, Internacion, Emergencias
     ];
 
     public static readonly string[] Compras =
@@ -93,7 +97,7 @@ public static class MenuCodes
     /// <summary>Quién necesita consultar datos de pacientes y admisiones.</summary>
     public static readonly string[] LecturaPacientes =
     [
-        Pacientes, Admisiones, ReportesAdmisiones, Ventas, Cobros, FarmaciaDispensaciones, QuirofanoCirugias
+        Pacientes, Admisiones, ReportesAdmisiones, Ventas, Cobros, FarmaciaDispensaciones, QuirofanoCirugias, Internacion, Emergencias
     ];
 
     public static readonly string[] OperacionCaja =

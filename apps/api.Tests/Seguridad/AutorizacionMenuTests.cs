@@ -157,6 +157,35 @@ public sealed class AutorizacionMenuTests : IDisposable
         Assert.True(faltantes.Count == 0, "Códigos inexistentes en el menú: " + string.Join(", ", faltantes));
     }
 
+    [Fact]
+    public async Task Los_roles_de_caja_central_tesoreria_enfermeria_y_emergencias_se_siembran_con_su_menu()
+    {
+        foreach (var nombre in RolNombres.Sembrados)
+            _app.Db.Roles.Add(new Rol { Name = nombre, NormalizedName = nombre.ToUpper(), Descripcion = nombre });
+        await _app.Db.SaveChangesAsync();
+        await OpcionMenuSeed.SeedAsync(_app.Services);
+        await RolOpcionMenuSeed.SeedAsync(_app.Services);
+
+        async Task<HashSet<string>> MenuDe(string rol) =>
+            (await _app.Db.Set<RolOpcionMenu>()
+                .Where(x => x.Rol.Name == rol)
+                .Select(x => x.OpcionMenu.Codigo)
+                .ToListAsync()).ToHashSet();
+
+        var tesoreria = await MenuDe(RolNombres.Tesoreria);
+        Assert.Contains(MenuCodes.Liquidaciones, tesoreria);
+        Assert.DoesNotContain(MenuCodes.Cobros, tesoreria);
+
+        Assert.Contains(MenuCodes.Cobros, await MenuDe(RolNombres.CajaCentral));
+
+        var quirofano = await MenuDe(RolNombres.EnfermeriaQuirofano);
+        Assert.Contains(MenuCodes.QuirofanoCirugias, quirofano);
+        Assert.Contains(MenuCodes.ConsumosInternos, quirofano);
+
+        Assert.Contains(MenuCodes.Internacion, await MenuDe(RolNombres.EnfermeriaInternacion));
+        Assert.Contains(MenuCodes.Emergencias, await MenuDe(RolNombres.Emergencias));
+    }
+
     /// <summary>
     /// Barrera de regresión: ningún endpoint nuevo puede quedar solo con "autenticado" si escribe datos,
     /// ni accesible de forma anónima salvo el login.

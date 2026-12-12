@@ -8,7 +8,7 @@ Generada leyendo `Modules/**/*Endpoints.cs` en `apps/api`. **Estado: implementad
 
 ## Hallazgos clave
 
-1. El menú es **dinámico**: `RolOpcionMenu` (BD) asigna opciones a cada rol y el administrador lo edita desde la UI. Solo `ADMINISTRADOR`, `CAJA`, `CAJA_CENTRAL` y `TESORERIA` tienen asignaciones sembradas; los demás roles (RECEPCION, FARMACIA, ALMACEN, RECURSOS_HUMANOS) se configuran en la BD. Un mapeo fijo rol→módulo en código contradiría esa configuración.
+1. El menú es **dinámico**: `RolOpcionMenu` (BD) asigna opciones a cada rol y el administrador lo edita desde la UI. Solo `ADMINISTRADOR`, `CAJA`, `CAJA_CENTRAL`, `TESORERIA`, `ENFERMERIA_INTERNACION`, `ENFERMERIA_QUIROFANO` y `EMERGENCIAS` tienen asignaciones sembradas; los demás roles (RECEPCION, FARMACIA, ALMACEN, RECURSOS_HUMANOS) se configuran en la BD. Un mapeo fijo rol→módulo en código contradiría esa configuración.
 2. Hoy el servidor solo distingue admin / no admin en unos pocos servicios (`IsAdministrador` en Admisión, Empleado y Dispensación; `IsAdministradorCaja` en Cajas, que además del administrador cubre `ADMIN_CAJA`, `CAJA_CENTRAL` y `TESORERIA`: ven todas las cajas), para filtrar datos propios, no para bloquear endpoints.
 3. Hay lecturas de catálogos compartidas entre módulos (monedas, métodos de pago, pacientes, productos, servicios, almacenes, etc. se consultan desde formularios de otros módulos), así que no todo `GET` puede exigir la opción de menú de su módulo.
 
@@ -98,3 +98,11 @@ Roles sembrados en `RolNombres`, con visibilidad sobre todas las cajas (`VisionG
 - `CAJA_CENTRAL`: COBROS, REPORTES_COBROS, ARQUEOS_CIERRES, MI_TURNO_CAJA, TUR-CA, MOVIMIENTOS_CAJA, REPORTES_MOVIMIENTOS y LIQUIDACIONES.
 - `TESORERIA`: solo consulta; REPORTES_VENTAS, REPORTES_COBROS, REPORTES_MOVIMIENTOS y LIQUIDACIONES, sin opciones de escritura de caja.
 - `LIQUIDACIONES` es solo un permiso (opción de menú sin ruta ni pantalla). Se usa como lectura en turnos, cobros, arqueos y movimientos.
+
+## Roles de enfermería y emergencias
+
+Sembrados en `RolNombres`. `INTERNACION` y `EMERGENCIAS` son solo permisos (grupo "Atención Clínica", sin pantalla). Consultan pacientes y stock por lectura compartida (`LecturaPacientes`, `LecturaStock`) y consumen insumos con CONSUMOS_INTERNOS.
+
+- `ENFERMERIA_QUIROFANO`: QUIROFANO_CIRUGIAS (operar cirugías) y CONSUMOS_INTERNOS.
+- `ENFERMERIA_INTERNACION`: INTERNACION y CONSUMOS_INTERNOS.
+- `EMERGENCIAS`: EMERGENCIAS y CONSUMOS_INTERNOS.
