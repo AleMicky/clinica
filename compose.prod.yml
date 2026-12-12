@@ -17,6 +17,8 @@ services:
       Database__MigrateOnStartup: ${MIGRATE_ON_STARTUP:-true}
       ConnectionStrings__DefaultConnection: ${CONNECTION_STRING:?Defina CONNECTION_STRING en el archivo .env}
       Cors__AllowedOrigins__0: http://157.173.99.216:8084
+      # La API queda detrás de nginx: confiar en X-Forwarded-For/Proto (IP real y esquema)
+      ForwardedHeaders__Enabled: "true"
 
     extra_hosts:
       - "host.docker.internal:host-gateway"

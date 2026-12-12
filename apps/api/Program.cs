@@ -14,6 +14,7 @@ builder.Services.AddAppDatabase(builder.Configuration);
 builder.Services.AddAppIdentity();
 builder.Services.AddJwtAuthentication(builder.Configuration);
 builder.Services.AddAppCors(builder.Configuration);
+builder.Services.AddAppRateLimiting();
 
 builder.Services.AddOpenApi();
 builder.Services.Configure<ClinicaOptions>(builder.Configuration.GetSection(ClinicaOptions.SectionName));
@@ -34,6 +35,7 @@ QuestPDF.Settings.License = LicenseType.Community;
 
 var app = builder.Build();
 
+app.UseAppForwardedHeaders();
 app.UseHttpLogging();
 app.UseAppCors();
 app.UseShared();
@@ -50,6 +52,7 @@ if (app.Environment.IsDevelopment())
     });
 }
 
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 

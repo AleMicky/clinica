@@ -7,13 +7,15 @@ using Clinica.Api.Shared.Extensions;
 using Clinica.Api.Shared.Jwt;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 namespace Clinica.Api.Modules.Seguridad.Auth;
 
 public sealed class AuthService(
     UserManager<Usuario> userManager,
     SignInManager<Usuario> signInManager,
-    IJwtService jwtService) : IAuthService
+    IJwtService jwtService,
+    IOptions<JwtOptions> jwtOptions) : IAuthService
 {
     public async Task<LoginResponse> LoginAsync(
         LoginRequest request)
@@ -30,10 +32,20 @@ public sealed class AuthService(
                 "El usuario se encuentra inactivo.");
         }
 
+        // Los usuarios antiguos pueden tener el bloqueo desactivado; sin él no se cuentan los intentos.
+        if (!usuario.LockoutEnabled)
+            await userManager.SetLockoutEnabledAsync(usuario, true);
+
         var result = await signInManager.CheckPasswordSignInAsync(
             usuario,
             request.Password,
-            false);
+            lockoutOnFailure: true);
+
+        if (result.IsLockedOut)
+        {
+            throw new BusinessException(
+                "La cuenta se bloqueó temporalmente por demasiados intentos fallidos. Intente nuevamente en unos minutos.");
+        }
 
         if (!result.Succeeded)
         {
@@ -45,7 +57,7 @@ public sealed class AuthService(
 
         return new LoginResponse(
             token,
-            DateTime.UtcNow.AddMinutes(480),
+            DateTime.UtcNow.AddMinutes(jwtOptions.Value.ExpirationInMinutes),
             usuario.DebeCambiarPassword);
     }
 
@@ -155,7 +167,7 @@ public sealed class AuthService(
 
         return new RefreshTokenResponse(
             token,
-            DateTime.UtcNow.AddMinutes(480));
+            DateTime.UtcNow.AddMinutes(jwtOptions.Value.ExpirationInMinutes));
     }
 
     private static string ConstruirNombreCompleto(Persona? persona)

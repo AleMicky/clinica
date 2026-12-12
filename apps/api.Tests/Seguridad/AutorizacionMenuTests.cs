@@ -188,6 +188,9 @@ public sealed class AutorizacionMenuTests : IDisposable
             .ToList();
         Assert.Equal(["/api/v1/auth/login"], anonimos);
 
+        var login = endpoints.Single(e => e.RoutePattern.RawText == "/api/v1/auth/login");
+        Assert.NotNull(login.Metadata.GetMetadata<Microsoft.AspNetCore.RateLimiting.EnableRateLimitingAttribute>());
+
         var sinProteger = new List<string>();
 
         foreach (var e in endpoints)

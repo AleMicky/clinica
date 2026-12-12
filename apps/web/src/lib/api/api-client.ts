@@ -21,18 +21,16 @@ export const apiClient: AxiosInstance = axios.create({
     headers: {
         Accept: "application/json",
         "Content-Type": "application/json",
+        // La sesión viaja en una cookie HttpOnly; esta cabecera obliga a una petición CORS previa
+        // en las escrituras y la API la exige como defensa contra CSRF.
+        "X-Clinica-Client": "web",
     },
 });
 
-apiClient.interceptors.request.use((config) => {
-    if (typeof window !== "undefined") {
-        const token = localStorage.getItem("auth_token");
-        if (token) {
-            config.headers.Authorization = `Bearer ${token}`;
-        }
-    }
-    return config;
-});
+// Versiones anteriores guardaban el JWT en localStorage; se elimina para no dejarlo expuesto.
+if (typeof window !== "undefined") {
+    localStorage.removeItem("auth_token");
+}
 
 apiClient.interceptors.response.use(
     (response: AxiosResponse) => response,

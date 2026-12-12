@@ -28,6 +28,10 @@ public static class AuthenticationExtensions
                 options.Password.RequireUppercase = true;
                 options.Password.RequireLowercase = true;
                 options.Password.RequireNonAlphanumeric = false;
+
+                options.Lockout.AllowedForNewUsers = true;
+                options.Lockout.MaxFailedAccessAttempts = 5;
+                options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
             })
             .AddRoles<Rol>()
             .AddEntityFrameworkStores<AppDbContext>()
@@ -66,11 +70,20 @@ public static class AuthenticationExtensions
                     ClockSkew = TimeSpan.Zero
                 };
 
-                // SignalR envía el JWT por query string
                 options.Events = new JwtBearerEvents
                 {
                     OnMessageReceived = context =>
                     {
+                        // Navegador: el JWT viaja en una cookie HttpOnly
+                        var cookieToken = AuthCookie.TryRead(context.Request);
+
+                        if (cookieToken is not null)
+                        {
+                            context.Token = cookieToken;
+                            return Task.CompletedTask;
+                        }
+
+                        // Clientes que no usan cookie: SignalR envía el JWT por query string
                         var accessToken = context.Request.Query["access_token"];
 
                         if (!string.IsNullOrEmpty(accessToken)

@@ -1,13 +1,14 @@
 import * as signalR from "@microsoft/signalr";
 import { env } from "@/lib/env";
 
-export function createNotificationConnection(token: string) {
+export function createNotificationConnection() {
     const hubBaseUrl = env.apiUrl.replace(/\/api\/v1\/?$/, "").replace(/\/+$/, "");
     const hubUrl = `${hubBaseUrl}/hubs/notificaciones`;
 
     return new signalR.HubConnectionBuilder()
+        // La autenticación viaja en la cookie HttpOnly de la sesión.
         .withUrl(hubUrl, {
-            accessTokenFactory: () => token,
+            withCredentials: true,
         })
         .withAutomaticReconnect([
             0,

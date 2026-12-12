@@ -12,10 +12,6 @@ export function useLogout() {
         mutationFn: logout,
 
         onSettled: () => {
-            if (typeof window !== "undefined") {
-                localStorage.removeItem("auth_token");
-            }
-
             queryClient.setQueryData(authKeys.me(), null);
 
             queryClient.removeQueries({

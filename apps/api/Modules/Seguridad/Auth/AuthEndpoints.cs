@@ -1,5 +1,8 @@
 using System.Security.Claims;
+using Clinica.Api.Shared.Jwt;
 using Microsoft.AspNetCore.Authorization;
+
+using Clinica.Api.Shared.Extensions;
 
 namespace Clinica.Api.Modules.Seguridad.Auth;
 
@@ -13,7 +16,8 @@ public static class AuthEndpoints
             .WithTags("Auth");
 
         group.MapPost("/login", Login)
-            .AllowAnonymous();
+            .AllowAnonymous()
+            .RequireRateLimiting(RateLimitingExtensions.LoginPolicy);
 
         group.MapGet("/me", Me)
             .RequireAuthorization();
@@ -32,10 +36,14 @@ public static class AuthEndpoints
 
     private static async Task<IResult> Login(
         LoginRequest request,
+        HttpContext context,
         IAuthService service)
     {
-        return Results.Ok(
-            await service.LoginAsync(request));
+        var response = await service.LoginAsync(request);
+
+        AuthCookie.Append(context, response.AccessToken, response.ExpiresAt);
+
+        return Results.Ok(response);
     }
 
     private static async Task<IResult> Me(
@@ -59,8 +67,11 @@ public static class AuthEndpoints
     }
 
     private static async Task<IResult> Logout(
+        HttpContext context,
         IAuthService service)
     {
+        AuthCookie.Delete(context);
+
         return Results.Ok(
             await service.LogoutAsync());
     }
@@ -68,9 +79,13 @@ public static class AuthEndpoints
     private static async Task<IResult> Refresh(
         ClaimsPrincipal user,
         RefreshTokenRequest request,
+        HttpContext context,
         IAuthService service)
     {
-        return Results.Ok(
-            await service.RefreshAsync(user, request));
+        var response = await service.RefreshAsync(user, request);
+
+        AuthCookie.Append(context, response.AccessToken, response.ExpiresAt);
+
+        return Results.Ok(response);
     }
 }

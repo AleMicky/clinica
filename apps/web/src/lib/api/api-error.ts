@@ -72,7 +72,13 @@ export function getApiErrorInfo(error: unknown): ApiErrorInfo {
         const status = error.response?.status;
         const detailMsg = extractDetailedError(data);
 
-        const title = data?.title || (status === 400 ? "Error de Validación" : "Error");
+        const title =
+            data?.title ||
+            (status === 400
+                ? "Error de Validación"
+                : status === 403
+                  ? "Acceso denegado"
+                  : "Error");
 
         return {
             title,

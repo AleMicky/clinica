@@ -46,6 +46,7 @@ public sealed class TestApp : IDisposable
             options.ConfigureWarnings(w => w.Ignore(InMemoryEventId.TransactionIgnoredWarning));
         });
 
+        services.AddAuthentication();
         services.AddAppIdentity();
         services.AddModules();
 

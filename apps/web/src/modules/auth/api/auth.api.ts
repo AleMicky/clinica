@@ -21,17 +21,10 @@ export async function login(
 }
 
 export async function getMe(): Promise<MeResponse | null> {
-    if (typeof window !== "undefined" && !localStorage.getItem("auth_token")) {
-        return null;
-    }
-
     try {
         const response = await apiClient.get<MeResponse>("/auth/me");
         return response.data;
     } catch {
-        if (typeof window !== "undefined") {
-            localStorage.removeItem("auth_token");
-        }
         return null;
     }
 }

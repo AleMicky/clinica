@@ -13,11 +13,8 @@ export function useLogin() {
 
         meta: { skipGlobalError: true } as Record<string, unknown>,
 
-        onSuccess: async (data) => {
-            if (typeof window !== "undefined" && data.accessToken) {
-                localStorage.setItem("auth_token", data.accessToken);
-            }
-
+        onSuccess: async () => {
+            // El servidor deja la sesión en una cookie HttpOnly; no se guarda el token en el navegador.
             try {
                 const user = await getMe();
                 queryClient.setQueryData(authKeys.me(), user);

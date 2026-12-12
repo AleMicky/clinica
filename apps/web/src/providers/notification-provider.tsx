@@ -40,7 +40,6 @@ const NotificationContext = createContext<NotificationContextValue | undefined>(
 
 interface NotificationProviderProps {
     children: ReactNode;
-    token?: string | null;
 }
 
 function showNotificationToast(notification: Notification) {
@@ -79,23 +78,12 @@ function showNotificationToast(notification: Notification) {
 
 export function NotificationProvider({
     children,
-    token: propToken,
 }: NotificationProviderProps) {
     const { isAuthenticated } = useAuth();
     const [notifications, setNotifications] = useState<Notification[]>([]);
     const [unreadCount, setUnreadCount] = useState(0);
     const [connected, setConnected] = useState(false);
     const connectionRef = useRef<signalR.HubConnection | null>(null);
-
-    // Resolve JWT token
-    const token = useMemo(() => {
-        if (propToken) return propToken;
-        if (!isAuthenticated) return null;
-        if (typeof window !== "undefined") {
-            return localStorage.getItem("auth_token");
-        }
-        return null;
-    }, [propToken, isAuthenticated]);
 
     const refresh = useCallback(async () => {
         if (!isAuthenticated) {
@@ -130,7 +118,7 @@ export function NotificationProvider({
 
     // SignalR Connection lifecycle
     useEffect(() => {
-        if (!token || !isAuthenticated) {
+        if (!isAuthenticated) {
             if (connectionRef.current) {
                 void connectionRef.current.stop();
                 connectionRef.current = null;
@@ -139,7 +127,7 @@ export function NotificationProvider({
             return;
         }
 
-        const connection = createNotificationConnection(token);
+        const connection = createNotificationConnection();
         connectionRef.current = connection;
 
         connection.on("NotificacionRecibida", (notification: Notification) => {
@@ -219,7 +207,7 @@ export function NotificationProvider({
             connectionRef.current = null;
             setConnected(false);
         };
-    }, [token, isAuthenticated, refresh]);
+    }, [isAuthenticated, refresh]);
 
     const markAsRead = useCallback(
         async (notificationOrId: Notification | number) => {

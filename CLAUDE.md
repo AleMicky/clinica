@@ -48,7 +48,8 @@ Flujos de negocio que cruzan módulos (leer varios servicios para entenderlos):
 - **Almacenes**: existencias por almacén y partida/lote, kardex, `ReservaStock`; ajustes, bajas, consumos, transferencias e inventario físico generan `MovimientoInventario`.
 - **Compras**: solicitud → cotización → orden → recepción → devolución a proveedor; la recepción alimenta inventario.
 - Los numeradores salen de `Parametros/Correlativo`.
-- Notificaciones en tiempo real por SignalR (`/hubs/notificaciones`, autenticado).
+- Notificaciones en tiempo real por SignalR (`/hubs/notificaciones`, autenticado con la misma cookie).
+- Sesión: el login deja el JWT en la cookie HttpOnly `clinica_auth` (`Shared/Jwt/AuthCookie.cs`; `Secure` solo bajo HTTPS, `SameSite=Lax`, así que API y web deben ser del mismo sitio: mismo host o subdominios). El bearer por cabecera `Authorization` sigue aceptándose (Scalar, scripts). Login limitado a 10 intentos/min por IP y cuenta bloqueada 15 min tras 5 fallos; tras nginx hay que activar `ForwardedHeaders__Enabled=true` para que la IP sea la real. `Cors:AllowedOrigins` debe listar orígenes explícitos (se rechaza `*` o vacío).
 
 Tests (`apps/api.Tests`): `Infrastructure/TestApp` monta el contenedor DI real (`AddShared` + `AddModules`) sobre EF Core InMemory. Limitación: InMemory no soporta transacciones ni SQL relacional, por lo que `CorrelativoService` se sustituye por `FakeCorrelativoService` y no se verifican rollbacks. Cubre inventario, recepción de compra, cobros, dispensación, datos maestros y configuración segura; no hay tests de ventas, turnos ni arqueos.
 
@@ -56,7 +57,7 @@ Tests (`apps/api.Tests`): `Infrastructure/TestApp` monta el contenedor DI real (
 
 - Alias `@/*` → `src/*`. Rutas en `src/app` con grupos `(auth)` y `(dashboard)`; el layout del dashboard envuelve todo en `AuthGuard` + sidebar (el estado del sidebar viaja por cookie).
 - `src/modules/<dominio>/<entidad>/` espeja el backend y cada entidad tiene `api/` (llamadas axios + keys de React Query), `hooks/`, `components/`, `types/` y un `index.ts` barrel. Las páginas de `app/(dashboard)/**/page.tsx` solo componen la `*ModuleView` del módulo.
-- `lib/api/api-client.ts`: axios con base `/api/v1`, añade `Authorization: Bearer` desde `localStorage["auth_token"]` y ante un 401 redirige a `/login`. `lib/env.ts` deduce la URL de la API en el navegador (si `NEXT_PUBLIC_API_URL` apunta a localhost usa el hostname actual + puerto 5011). Los errores se traducen con `getApiErrorMessage` / el tipo `ApiErrorLike` de `lib/api/api-error.ts`.
+- `lib/api/api-client.ts`: axios con base `/api/v1`, envía la sesión por cookie HttpOnly (`withCredentials`, sin token en el navegador) y la cabecera `X-Clinica-Client` que la API exige en las escrituras como defensa CSRF; ante un 401 redirige a `/login`. `lib/env.ts` deduce la URL de la API en el navegador (si `NEXT_PUBLIC_API_URL` apunta a localhost usa el hostname actual + puerto 5011). Los errores se traducen con `getApiErrorMessage` / el tipo `ApiErrorLike` de `lib/api/api-error.ts`.
 - Providers (`providers/app-provider.tsx`): React Query → tema → auth (`useMe`) → notificaciones (SignalR en `lib/signalr`). `QueryClient` tiene un handler global de errores; se desactiva por consulta con `meta.skipGlobalError`.
 - Tras el login/logout la navegación es una recarga completa (`lib/navigation.ts: hardNavigate`) para limpiar caché y estado de sesión; no la cambies por `router.push`.
 - UI con shadcn sobre `@base-ui/react` (no Radix: los triggers usan la prop `render`), formularios con react-hook-form + zod.
