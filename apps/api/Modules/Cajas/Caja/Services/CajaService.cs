@@ -15,7 +15,7 @@ public sealed class CajaService(AppDbContext dbContext)
         CreateCajaRequest,
         UpdateCajaRequest,
         CajaResponse
-    >(dbContext)
+    >(dbContext), ICajaService
 {
     protected override IQueryable<CajaEntity> ApplyOrder(
         IQueryable<CajaEntity> query)

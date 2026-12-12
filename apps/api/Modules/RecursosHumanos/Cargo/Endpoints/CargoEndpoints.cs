@@ -49,7 +49,7 @@ public static class CargoEndpoints
     private static async Task<IResult> ListarAsync(
         [AsParameters] PaginationRequest pagination,
         string? search,
-        CargoService service,
+        ICargoService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -61,7 +61,7 @@ public static class CargoEndpoints
 
     private static async Task<IResult> ObtenerAsync(
         int id,
-        CargoService service,
+        ICargoService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -72,7 +72,7 @@ public static class CargoEndpoints
 
     private static async Task<IResult> CrearAsync(
         CreateCargoRequest request,
-        CargoService service)
+        ICargoService service)
     {
         var result = await service.CrearAsync(request);
 
@@ -84,7 +84,7 @@ public static class CargoEndpoints
     private static async Task<IResult> ActualizarAsync(
         int id,
         UpdateCargoRequest request,
-        CargoService service)
+        ICargoService service)
     {
         return Results.Ok(
             await service.ActualizarAsync(
@@ -94,7 +94,7 @@ public static class CargoEndpoints
 
     private static async Task<IResult> EliminarAsync(
         int id,
-        CargoService service)
+        ICargoService service)
     {
         await service.EliminarAsync(id);
         return Results.NoContent();
@@ -177,7 +177,7 @@ public static class CargoEndpoints
 
     private static async Task<IResult> ExportarExcelAsync(
         string? search,
-        CargoService service,
+        ICargoService service,
         CancellationToken cancellationToken)
     {
         var bytes = await service.ExportarExcelAsync(search, cancellationToken);

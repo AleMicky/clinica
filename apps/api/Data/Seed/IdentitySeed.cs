@@ -1,3 +1,4 @@
+using Clinica.Api.Shared.Constants;
 using Clinica.Api.Data;
 using Clinica.Api.Modules.Seguridad.Personas.Entity;
 using Clinica.Api.Modules.Seguridad.Roles;
@@ -25,15 +26,7 @@ public static class IdentitySeed
 
     private static async Task SeedRoles(RoleManager<Rol> roleManager)
     {
-        string[] roles =
-        [
-            "ADMINISTRADOR",
-            "RECEPCION",
-            "CAJA",
-            "FARMACIA",
-            "ALMACEN",
-            "RECURSOS_HUMANOS"
-        ];
+        var roles = RolNombres.Sembrados;
 
         foreach (var role in roles)
         {
@@ -103,6 +96,6 @@ public static class IdentitySeed
 
         await userManager.AddToRoleAsync(
             usuario,
-            "ADMINISTRADOR");
+            RolNombres.Administrador);
     }
 }

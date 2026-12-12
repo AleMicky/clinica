@@ -13,7 +13,7 @@ public sealed class BancoService(AppDbContext dbContext)
         CreateBancoRequest,
         UpdateBancoRequest,
         BancoResponse
-    >(dbContext)
+    >(dbContext), IBancoService
 {
     protected override IQueryable<Entity.Banco> ApplyOrder(
         IQueryable<Entity.Banco> query)

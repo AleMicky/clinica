@@ -21,7 +21,7 @@ namespace Clinica.Api.Modules.Cajas.ArqueoCaja.Services;
 
 public sealed class ArqueoCajaService(
     AppDbContext dbContext,
-    ICurrentUserService currentUserService)
+    ICurrentUserService currentUserService) : IArqueoCajaService
 {
     private AppDbContext DbContext { get; } = dbContext;
 
@@ -42,9 +42,7 @@ public sealed class ArqueoCajaService(
         var usuarioId = currentUserService.UserId
             ?? throw new UnauthorizedAccessException();
 
-        var esAdministrador = currentUserService.IsInRole("ADMINISTRADOR") ||
-                              currentUserService.IsInRole("Administrador") ||
-                              currentUserService.IsInRole("ADMIN_CAJA");
+        var esAdministrador = currentUserService.IsAdministradorCaja;
 
         var query = BuildQuery()
             .AsNoTracking()

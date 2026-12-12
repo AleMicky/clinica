@@ -14,7 +14,7 @@ public sealed class ConvenioService(AppDbContext dbContext)
         CreateConvenioRequest,
         UpdateConvenioRequest,
         ConvenioResponse
-    >(dbContext)
+    >(dbContext), IConvenioService
 {
     protected override IQueryable<ConvenioEntity> ApplyOrder(
         IQueryable<ConvenioEntity> query)

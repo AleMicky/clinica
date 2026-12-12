@@ -16,7 +16,7 @@ namespace Clinica.Api.Modules.RecursosHumanos.Medico.Services;
 public sealed class MedicoService(
     AppDbContext dbContext,
     ICurrentUserService currentUserService,
-    IExcelReportGenerator excelReportGenerator)
+    IExcelReportGenerator excelReportGenerator) : IMedicoService
 {
     public async Task<PagedResult<MedicoResponse>> ListarAsync(
         int? empleadoId,

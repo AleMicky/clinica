@@ -14,7 +14,7 @@ public sealed class CatalogoGrupoService(AppDbContext dbContext)
         CreateCatalogoGrupoRequest,
         UpdateCatalogoGrupoRequest,
         CatalogoGrupoResponse
-    >(dbContext)
+    >(dbContext), ICatalogoGrupoService
 {
     protected override IQueryable<CatalogoGrupo> ApplyOrder(
         IQueryable<CatalogoGrupo> query)

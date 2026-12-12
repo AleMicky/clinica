@@ -39,7 +39,7 @@ public static class ArqueoCajaEndpoints
         string? search,
         int? turnoCajaId,
         bool? soloPropio,
-        ArqueoCajaService service,
+        IArqueoCajaService service,
         CancellationToken cancellationToken)
     {
         var result = await service.ListarAsync(
@@ -54,7 +54,7 @@ public static class ArqueoCajaEndpoints
 
     private static async Task<IResult> ObtenerAsync(
         int id,
-        ArqueoCajaService service,
+        IArqueoCajaService service,
         CancellationToken cancellationToken)
     {
         var result = await service.ObtenerAsync(
@@ -66,7 +66,7 @@ public static class ArqueoCajaEndpoints
 
     private static async Task<IResult> ObtenerResumenAsync(
         int turnoCajaId,
-        ArqueoCajaService service,
+        IArqueoCajaService service,
         CancellationToken cancellationToken)
     {
         var result =
@@ -79,7 +79,7 @@ public static class ArqueoCajaEndpoints
 
     private static async Task<IResult> RegistrarAsync(
         RegistrarArqueoCajaRequest request,
-        ArqueoCajaService service,
+        IArqueoCajaService service,
         CancellationToken cancellationToken)
     {
         var result = await service.RegistrarAsync(

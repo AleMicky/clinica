@@ -31,7 +31,7 @@ public static class PersonaEndpoints
     private static async Task<IResult> ListarAsync(
         [AsParameters] PaginationRequest pagination,
         string? search,
-        PersonaService service,
+        IPersonaService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -43,7 +43,7 @@ public static class PersonaEndpoints
 
     private static async Task<IResult> ObtenerAsync(
         int id,
-        PersonaService service,
+        IPersonaService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -54,7 +54,7 @@ public static class PersonaEndpoints
 
     private static async Task<IResult> CrearAsync(
         CreatePersonaRequest request,
-        PersonaService service)
+        IPersonaService service)
     {
         var result = await service.CrearAsync(request);
 
@@ -66,7 +66,7 @@ public static class PersonaEndpoints
     private static async Task<IResult> ActualizarAsync(
         int id,
         UpdatePersonaRequest request,
-        PersonaService service)
+        IPersonaService service)
     {
         return Results.Ok(
             await service.ActualizarAsync(
@@ -76,7 +76,7 @@ public static class PersonaEndpoints
 
     private static async Task<IResult> EliminarAsync(
         int id,
-        PersonaService service)
+        IPersonaService service)
     {
         await service.EliminarAsync(id);
         return Results.NoContent();

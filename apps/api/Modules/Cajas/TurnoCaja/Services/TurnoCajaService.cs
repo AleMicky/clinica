@@ -15,7 +15,7 @@ namespace Clinica.Api.Modules.Cajas.TurnoCaja.Services;
 
 public sealed class TurnoCajaService(
     AppDbContext dbContext,
-    ICurrentUserService currentUserService)
+    ICurrentUserService currentUserService) : ITurnoCajaService
 {
     private AppDbContext DbContext { get; } = dbContext;
     private DbSet<TurnoCajaEntity> Entities => DbContext.Set<TurnoCajaEntity>();
@@ -758,9 +758,7 @@ public sealed class TurnoCajaService(
 
     private bool EsUsuarioAdministrador()
     {
-        return currentUserService.IsInRole("ADMINISTRADOR") ||
-               currentUserService.IsInRole("Administrador") ||
-               currentUserService.IsInRole("ADMIN_CAJA");
+        return currentUserService.IsAdministradorCaja;
     }
 
     private async Task<EmpleadoEntity?> ObtenerEmpleadoPorUsuarioIdAsync(

@@ -11,7 +11,7 @@ using AdmisionDetalleEntity = Clinica.Api.Modules.Recepcion.Admision.Entity.Admi
 
 namespace Clinica.Api.Modules.Recepcion.Admision.Services;
 
-public sealed class AdmisionDetalleService(AppDbContext dbContext)
+public sealed class AdmisionDetalleService(AppDbContext dbContext) : IAdmisionDetalleService
 {
     public async Task<PagedResult<AdmisionDetalleResponse>> ListarAsync(
         int admisionId,

@@ -51,7 +51,7 @@ public static class MedicoEndpoints
         int? empleadoId,
         [AsParameters] PaginationRequest pagination,
         string? search,
-        MedicoService service,
+        IMedicoService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -64,7 +64,7 @@ public static class MedicoEndpoints
 
     private static async Task<IResult> ObtenerAsync(
         int medicoId,
-        MedicoService service,
+        IMedicoService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -75,7 +75,7 @@ public static class MedicoEndpoints
 
     private static async Task<IResult> CrearAsync(
         CreateMedicoRequest request,
-        MedicoService service,
+        IMedicoService service,
         CancellationToken cancellationToken)
     {
         var result = await service.CrearAsync(
@@ -90,7 +90,7 @@ public static class MedicoEndpoints
     private static async Task<IResult> ActualizarAsync(
         int medicoId,
         UpdateMedicoRequest request,
-        MedicoService service,
+        IMedicoService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -102,7 +102,7 @@ public static class MedicoEndpoints
 
     private static async Task<IResult> EliminarAsync(
         int medicoId,
-        MedicoService service,
+        IMedicoService service,
         CancellationToken cancellationToken)
     {
         await service.EliminarAsync(
@@ -198,7 +198,7 @@ public static class MedicoEndpoints
     private static async Task<IResult> ExportarExcelAsync(
         string? search,
         int? empleadoId,
-        MedicoService service,
+        IMedicoService service,
         CancellationToken cancellationToken)
     {
         var bytes = await service.ExportarExcelAsync(search, empleadoId, cancellationToken);

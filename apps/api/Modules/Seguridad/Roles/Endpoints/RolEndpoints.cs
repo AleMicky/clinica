@@ -1,3 +1,4 @@
+using Clinica.Api.Shared.Authorization;
 using Clinica.Api.Modules.Seguridad.Roles.Dtos;
 using Clinica.Api.Modules.Seguridad.Roles.Services;
 using Clinica.Api.Shared.Pagination;
@@ -14,7 +15,7 @@ public static class RolEndpoints
         var group = app
             .MapGroup("/roles")
             .WithTags("Roles")
-            .RequireAuthorization();
+            .RequireAuthorization(Policies.Administrador);
 
         group.MapGet("", Listar)
             .WithName("ListarRoles")
@@ -62,7 +63,7 @@ public static class RolEndpoints
     private static async Task<Ok<PagedResult<RolResponse>>> Listar(
         [AsParameters] PaginationRequest pagination,
         string? search,
-        RolService service,
+        IRolService service,
         CancellationToken cancellationToken)
     {
         var result = await service.ListarAsync(
@@ -75,7 +76,7 @@ public static class RolEndpoints
 
     private static async Task<Ok<RolResponse>> Obtener(
         int id,
-        RolService service,
+        IRolService service,
         CancellationToken cancellationToken)
     {
         var result = await service.ObtenerAsync(
@@ -87,7 +88,7 @@ public static class RolEndpoints
 
     private static async Task<CreatedAtRoute<RolResponse>> Crear(
         CreateRolRequest request,
-        RolService service,
+        IRolService service,
         CancellationToken cancellationToken)
     {
         var result = await service.CrearAsync(
@@ -103,7 +104,7 @@ public static class RolEndpoints
     private static async Task<Ok<RolResponse>> Actualizar(
         int id,
         UpdateRolRequest request,
-        RolService service,
+        IRolService service,
         CancellationToken cancellationToken)
     {
         var result = await service.ActualizarAsync(
@@ -116,7 +117,7 @@ public static class RolEndpoints
 
     private static async Task<NoContent> Eliminar(
         int id,
-        RolService service,
+        IRolService service,
         CancellationToken cancellationToken)
     {
         await service.EliminarAsync(

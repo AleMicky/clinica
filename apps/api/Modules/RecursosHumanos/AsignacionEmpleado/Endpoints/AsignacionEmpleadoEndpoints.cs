@@ -32,7 +32,7 @@ public static class AsignacionEmpleadoEndpoints
         int? empleadoId,
         [AsParameters] PaginationRequest pagination,
         string? search,
-        AsignacionEmpleadoService service,
+        IAsignacionEmpleadoService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -45,7 +45,7 @@ public static class AsignacionEmpleadoEndpoints
 
     private static async Task<IResult> ObtenerAsync(
         int id,
-        AsignacionEmpleadoService service,
+        IAsignacionEmpleadoService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -56,7 +56,7 @@ public static class AsignacionEmpleadoEndpoints
 
     private static async Task<IResult> CrearAsync(
         CreateAsignacionEmpleadoRequest request,
-        AsignacionEmpleadoService service)
+        IAsignacionEmpleadoService service)
     {
         var result = await service.CrearAsync(request);
 
@@ -68,7 +68,7 @@ public static class AsignacionEmpleadoEndpoints
     private static async Task<IResult> ActualizarAsync(
         int id,
         UpdateAsignacionEmpleadoRequest request,
-        AsignacionEmpleadoService service)
+        IAsignacionEmpleadoService service)
     {
         return Results.Ok(
             await service.ActualizarAsync(
@@ -78,7 +78,7 @@ public static class AsignacionEmpleadoEndpoints
 
     private static async Task<IResult> EliminarAsync(
         int id,
-        AsignacionEmpleadoService service)
+        IAsignacionEmpleadoService service)
     {
         await service.EliminarAsync(id);
         return Results.NoContent();

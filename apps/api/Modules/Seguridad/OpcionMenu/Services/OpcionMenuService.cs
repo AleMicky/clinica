@@ -8,7 +8,7 @@ using OpcionMenuEntity = Clinica.Api.Modules.Seguridad.OpcionMenu.Entity.OpcionM
 
 namespace Clinica.Api.Modules.Seguridad.OpcionMenu.Services;
 
-public sealed class OpcionMenuService(AppDbContext dbContext)
+public sealed class OpcionMenuService(AppDbContext dbContext) : IOpcionMenuService
 {
     public async Task<PagedResult<OpcionMenuResponse>> ListarAsync(
         PaginationRequest pagination,

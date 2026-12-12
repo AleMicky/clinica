@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Clinica.Api.Modules.Servicios.Servicios.Services;
 
-public sealed class ServicioService(AppDbContext dbContext)
+public sealed class ServicioService(AppDbContext dbContext) : IServicioService
 {
     public async Task<PagedResult<ServicioResponse>> ListarAsync(
         int categoriaId,

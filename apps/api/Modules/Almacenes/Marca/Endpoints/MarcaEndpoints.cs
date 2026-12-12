@@ -43,7 +43,7 @@ public static class MarcaEndpoints
     private static async Task<IResult> ListarAsync(
         [AsParameters] PaginationRequest pagination,
         string? search,
-        MarcaService service,
+        IMarcaService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -55,7 +55,7 @@ public static class MarcaEndpoints
 
     private static async Task<IResult> ObtenerAsync(
         int id,
-        MarcaService service,
+        IMarcaService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -66,7 +66,7 @@ public static class MarcaEndpoints
 
     private static async Task<IResult> CrearAsync(
         CreateMarcaRequest request,
-        MarcaService service,
+        IMarcaService service,
         CancellationToken cancellationToken)
     {
         var result = await service.CrearAsync(
@@ -81,7 +81,7 @@ public static class MarcaEndpoints
     private static async Task<IResult> ActualizarAsync(
         int id,
         UpdateMarcaRequest request,
-        MarcaService service,
+        IMarcaService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -93,7 +93,7 @@ public static class MarcaEndpoints
 
     private static async Task<IResult> EliminarAsync(
         int id,
-        MarcaService service,
+        IMarcaService service,
         CancellationToken cancellationToken)
     {
         await service.EliminarAsync(
@@ -105,7 +105,7 @@ public static class MarcaEndpoints
 
     private static async Task<IResult> EliminarMultiplesAsync(
         [FromBody] DeleteMarcasRequest request,
-        MarcaService service,
+        IMarcaService service,
         CancellationToken cancellationToken)
     {
         var count = await service.EliminarMultiplesAsync(

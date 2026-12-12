@@ -17,8 +17,8 @@ namespace Clinica.Api.Modules.Seguridad.Usuarios.Services;
 public sealed class UsuarioService(
     UserManager<Usuario> userManager,
     RoleManager<Rol> roleManager,
-    EmpleadoService empleadoService,
-    AppDbContext dbContext)
+    IEmpleadoService empleadoService,
+    AppDbContext dbContext) : IUsuarioService
 {
     public async Task<PagedResult<UsuarioResponse>> ListarAsync(
         PaginationRequest pagination,

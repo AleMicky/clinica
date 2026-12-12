@@ -10,7 +10,7 @@ using CuentaBancariaEntity = Clinica.Api.Modules.Parametros.Banco.Entity.CuentaB
 
 namespace Clinica.Api.Modules.Parametros.Banco.Services;
 
-public sealed class CuentaBancariaService(AppDbContext dbContext)
+public sealed class CuentaBancariaService(AppDbContext dbContext) : ICuentaBancariaService
 {
     public async Task<PagedResult<CuentaBancariaResponse>> ListarAsync(
         int bancoId,

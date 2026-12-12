@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Clinica.Api.Modules.Cajas.Cobro.Services;
 
-public sealed class CobroDetalleService(AppDbContext dbContext)
+public sealed class CobroDetalleService(AppDbContext dbContext) : ICobroDetalleService
 {
     private AppDbContext DbContext { get; } = dbContext;
 

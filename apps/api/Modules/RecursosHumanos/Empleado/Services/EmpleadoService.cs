@@ -15,7 +15,7 @@ namespace Clinica.Api.Modules.RecursosHumanos.Empleado.Services;
 public sealed class EmpleadoService(
     AppDbContext dbContext,
     ICurrentUserService currentUserService,
-    IExcelReportGenerator excelReportGenerator)
+    IExcelReportGenerator excelReportGenerator) : IEmpleadoService
 {
     public async Task<PagedResult<EmpleadoResponse>> ListarAsync(
         PaginationRequest pagination,
@@ -100,7 +100,7 @@ public sealed class EmpleadoService(
             .AsNoTracking()
             .Where(x => x.Activo);
 
-        if (!currentUserService.IsInRole("ADMINISTRADOR"))
+        if (!currentUserService.IsAdministrador)
         {
             var personaId = await dbContext.Users
                 .Where(x => x.Id == usuarioId)

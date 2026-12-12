@@ -59,7 +59,7 @@ public sealed class DispensacionService(
             .Include(x => x.Detalles).ThenInclude(d => d.Producto)
             .Where(x => x.Activo);
 
-        var esAdmin = currentUserService.IsInRole("ADMINISTRADOR") || currentUserService.IsInRole("ADMIN");
+        var esAdmin = currentUserService.IsAdministrador;
         if (!esAdmin)
         {
             var currentUserName = currentUserService.UserName;
@@ -167,7 +167,7 @@ public sealed class DispensacionService(
             .AsNoTracking()
             .Where(x => x.Activo);
 
-        var esAdmin = currentUserService.IsInRole("ADMINISTRADOR") || currentUserService.IsInRole("ADMIN");
+        var esAdmin = currentUserService.IsAdministrador;
         if (!esAdmin)
         {
             var currentUserName = currentUserService.UserName;

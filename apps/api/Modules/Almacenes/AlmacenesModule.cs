@@ -40,9 +40,9 @@ public static class AlmacenesModule
     public static IServiceCollection AddAlmacenesModule(
         this IServiceCollection services)
     {
-        services.AddScoped<AlmacenService>();
+        services.AddScoped<IAlmacenService, AlmacenService>();
         services.AddScoped<ICategoriaProductoService, CategoriaProductoService>();
-        services.AddScoped<MarcaService>();
+        services.AddScoped<IMarcaService, MarcaService>();
         services.AddScoped<IProductoService, ProductoService>();
         services.AddScoped<IProductoImportacionService, ProductoImportacionService>();
         services.AddScoped<IPartidaInventarioService, PartidaInventarioService>();

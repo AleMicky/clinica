@@ -13,7 +13,7 @@ public sealed class MetodoPagoService(AppDbContext dbContext)
         CreateMetodoPagoRequest,
         UpdateMetodoPagoRequest,
         MetodoPagoResponse
-    >(dbContext)
+    >(dbContext), IMetodoPagoService
 {
     protected override IQueryable<Entity.MetodoPago> ApplyOrder(
         IQueryable<Entity.MetodoPago> query)

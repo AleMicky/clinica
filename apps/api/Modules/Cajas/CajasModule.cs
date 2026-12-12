@@ -18,13 +18,13 @@ public static class CajasModule
     public static IServiceCollection AddCajasModule(
         this IServiceCollection services)
     {
-        services.AddScoped<CajaService>();
-        services.AddScoped<TurnoCajaService>();
-        services.AddScoped<MovimientoCajaService>();
-        services.AddScoped<CobroService>();
-        services.AddScoped<CobroDetalleService>();
-        services.AddScoped<DevolucionCobroService>();
-        services.AddScoped<ArqueoCajaService>();
+        services.AddScoped<ICajaService, CajaService>();
+        services.AddScoped<ITurnoCajaService, TurnoCajaService>();
+        services.AddScoped<IMovimientoCajaService, MovimientoCajaService>();
+        services.AddScoped<ICobroService, CobroService>();
+        services.AddScoped<ICobroDetalleService, CobroDetalleService>();
+        services.AddScoped<IDevolucionCobroService, DevolucionCobroService>();
+        services.AddScoped<IArqueoCajaService, ArqueoCajaService>();
 
         return services;
     }

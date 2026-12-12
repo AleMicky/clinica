@@ -15,7 +15,7 @@ public sealed class TarifarioService(AppDbContext dbContext)
         CreateTarifarioRequest,
         UpdateTarifarioRequest,
         TarifarioResponse
-    >(dbContext)
+    >(dbContext), ITarifarioService
 {
     public override async Task<TarifarioResponse> CrearAsync(
         CreateTarifarioRequest request,

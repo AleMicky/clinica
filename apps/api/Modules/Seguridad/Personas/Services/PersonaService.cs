@@ -8,7 +8,7 @@ using PersonaEntity = Clinica.Api.Modules.Seguridad.Personas.Entity.Persona;
 
 namespace Clinica.Api.Modules.Seguridad.Personas.Services;
 
-public sealed class PersonaService(AppDbContext dbContext)
+public sealed class PersonaService(AppDbContext dbContext) : IPersonaService
 {
     public async Task<PagedResult<PersonaResponse>> ListarAsync(
         PaginationRequest pagination,

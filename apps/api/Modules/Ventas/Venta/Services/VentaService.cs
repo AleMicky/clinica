@@ -29,10 +29,10 @@ namespace Clinica.Api.Modules.Ventas.Venta.Services;
 public sealed class VentaService(
     AppDbContext dbContext,
     ICorrelativoService correlativoService,
-    CobroService cobroService,
+    ICobroService cobroService,
     IExcelReportGenerator excelReportGenerator,
     ICurrentUserService currentUserService
-)
+) : IVentaService
 {
     private DbSet<VentaEntity> Entities => dbContext.Set<VentaEntity>();
 

@@ -26,7 +26,7 @@ public static class TipoCambioEndpoints
     private static async Task<IResult> ListarAsync(
         [AsParameters] PaginationRequest pagination,
         string? search,
-        TipoCambioService service,
+        ITipoCambioService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -38,7 +38,7 @@ public static class TipoCambioEndpoints
 
     private static async Task<IResult> ObtenerAsync(
         int id,
-        TipoCambioService service,
+        ITipoCambioService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -49,7 +49,7 @@ public static class TipoCambioEndpoints
 
     private static async Task<IResult> CrearAsync(
         CreateTipoCambioRequest request,
-        TipoCambioService service)
+        ITipoCambioService service)
     {
         var result = await service.CrearAsync(request);
 
@@ -61,7 +61,7 @@ public static class TipoCambioEndpoints
     private static async Task<IResult> ActualizarAsync(
         int id,
         UpdateTipoCambioRequest request,
-        TipoCambioService service)
+        ITipoCambioService service)
     {
         return Results.Ok(
             await service.ActualizarAsync(
@@ -71,7 +71,7 @@ public static class TipoCambioEndpoints
 
     private static async Task<IResult> EliminarAsync(
         int id,
-        TipoCambioService service)
+        ITipoCambioService service)
     {
         await service.EliminarAsync(id);
         return Results.NoContent();

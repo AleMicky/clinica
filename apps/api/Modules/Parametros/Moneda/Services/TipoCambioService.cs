@@ -15,7 +15,7 @@ public sealed class TipoCambioService(AppDbContext dbContext)
         CreateTipoCambioRequest,
         UpdateTipoCambioRequest,
         TipoCambioResponse
-    >(dbContext)
+    >(dbContext), ITipoCambioService
 {
     public override async Task<TipoCambioResponse> ObtenerAsync(
         int id,

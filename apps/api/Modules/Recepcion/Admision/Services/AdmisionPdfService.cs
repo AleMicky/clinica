@@ -7,9 +7,9 @@ using QuestPDF.Fluent;
 namespace Clinica.Api.Modules.Recepcion.Admision.Services;
 
 public sealed class AdmisionPdfService(
-    AdmisionService admisionService,
+    IAdmisionService admisionService,
     IOptions<ClinicaOptions> clinicaOptions
-)
+) : IAdmisionPdfService
 {
     public async Task<byte[]> GenerarAsync(
         int admisionId,

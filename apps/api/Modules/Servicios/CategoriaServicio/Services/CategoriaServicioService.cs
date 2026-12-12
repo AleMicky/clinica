@@ -15,7 +15,7 @@ public sealed class CategoriaServicioService(AppDbContext dbContext)
         CreateCategoriaServicioRequest,
         UpdateCategoriaServicioRequest,
         CategoriaServicioResponse
-    >(dbContext)
+    >(dbContext), ICategoriaServicioService
 {
     protected override IQueryable<CategoriaServicioEntity> ApplyOrder(
         IQueryable<CategoriaServicioEntity> query)

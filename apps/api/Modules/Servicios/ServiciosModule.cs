@@ -14,12 +14,11 @@ public static class ServiciosModule
     public static IServiceCollection AddServiciosModule(
         this IServiceCollection services)
     {
-        services.AddScoped<CategoriaServicioService>();
-        services.AddScoped<ConvenioService>();
-        services.AddScoped<ConvenioTarifarioService>();
-        services.AddScoped<ServicioService>();
-        services.AddScoped<TarifarioService>();
-        services.AddScoped<TarifarioDetalleService>();
+        services.AddScoped<ICategoriaServicioService, CategoriaServicioService>();
+        services.AddScoped<IConvenioService, ConvenioService>();
+        services.AddScoped<IConvenioTarifarioService, ConvenioTarifarioService>();
+        services.AddScoped<IServicioService, ServicioService>();
+        services.AddScoped<ITarifarioService, TarifarioService>();
         services.AddScoped<ITarifarioDetalleService, TarifarioDetalleService>();
 
         return services;

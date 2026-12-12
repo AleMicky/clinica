@@ -14,7 +14,7 @@ public sealed class MarcaService(AppDbContext dbContext)
         CreateMarcaRequest,
         UpdateMarcaRequest,
         MarcaResponse
-    >(dbContext)
+    >(dbContext), IMarcaService
 {
     protected override IQueryable<MarcaEntity> ApplyOrder(
         IQueryable<MarcaEntity> query)

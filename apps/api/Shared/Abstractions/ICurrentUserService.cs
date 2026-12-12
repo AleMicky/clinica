@@ -7,4 +7,10 @@ public interface ICurrentUserService
     bool IsAuthenticated { get; }
 
     bool IsInRole(string role);
+
+    /// <summary>Administrador total del sistema (ADMINISTRADOR o ADMIN).</summary>
+    bool IsAdministrador { get; }
+
+    /// <summary>Administrador total o administrador de cajas (ADMIN_CAJA).</summary>
+    bool IsAdministradorCaja { get; }
 }

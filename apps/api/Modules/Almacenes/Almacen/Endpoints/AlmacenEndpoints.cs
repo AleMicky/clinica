@@ -38,7 +38,7 @@ public static class AlmacenEndpoints
     private static async Task<IResult> ListarAsync(
         [AsParameters] PaginationRequest pagination,
         string? search,
-        AlmacenService service,
+        IAlmacenService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -50,7 +50,7 @@ public static class AlmacenEndpoints
 
     private static async Task<IResult> ObtenerAsync(
         int id,
-        AlmacenService service,
+        IAlmacenService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -61,7 +61,7 @@ public static class AlmacenEndpoints
 
     private static async Task<IResult> CrearAsync(
         CreateAlmacenRequest request,
-        AlmacenService service,
+        IAlmacenService service,
         CancellationToken cancellationToken)
     {
         var result = await service.CrearAsync(
@@ -76,7 +76,7 @@ public static class AlmacenEndpoints
     private static async Task<IResult> ActualizarAsync(
         int id,
         UpdateAlmacenRequest request,
-        AlmacenService service,
+        IAlmacenService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -88,7 +88,7 @@ public static class AlmacenEndpoints
 
     private static async Task<IResult> EliminarAsync(
         int id,
-        AlmacenService service,
+        IAlmacenService service,
         CancellationToken cancellationToken)
     {
         await service.EliminarAsync(

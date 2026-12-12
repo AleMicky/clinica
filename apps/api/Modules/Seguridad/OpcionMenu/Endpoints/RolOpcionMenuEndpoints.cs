@@ -1,3 +1,4 @@
+using Clinica.Api.Shared.Authorization;
 using Clinica.Api.Modules.Seguridad.OpcionMenu.Dtos;
 using Clinica.Api.Modules.Seguridad.OpcionMenu.Services;
 using Clinica.Api.Shared.Validation;
@@ -12,7 +13,7 @@ public static class RolOpcionMenuEndpoints
         var group = app
             .MapGroup("/roles/{rolId:int}/opciones-menu")
             .WithTags("Roles - Opciones de Menú")
-            .RequireAuthorization();
+            .RequireAuthorization(Policies.Administrador);
 
         group.MapGet(
                 "/",
@@ -46,7 +47,7 @@ public static class RolOpcionMenuEndpoints
 
     private static async Task<IResult> ObtenerAsync(
         int rolId,
-        RolOpcionMenuService service,
+        IRolOpcionMenuService service,
         CancellationToken cancellationToken)
     {
         var result = await service.ObtenerAsync(
@@ -58,7 +59,7 @@ public static class RolOpcionMenuEndpoints
 
     private static async Task<IResult> ObtenerArbolAsync(
         int rolId,
-        RolOpcionMenuService service,
+        IRolOpcionMenuService service,
         CancellationToken cancellationToken)
     {
         var result = await service.ObtenerArbolAsync(
@@ -71,7 +72,7 @@ public static class RolOpcionMenuEndpoints
     private static async Task<IResult> CrearAsync(
         int rolId,
         CreateRolOpcionMenuRequest request,
-        RolOpcionMenuService service,
+        IRolOpcionMenuService service,
         CancellationToken cancellationToken)
     {
         var result = await service.CrearAsync(
@@ -87,7 +88,7 @@ public static class RolOpcionMenuEndpoints
     private static async Task<IResult> AsignarAsync(
         int rolId,
         AsignarRolOpcionMenuRequest request,
-        RolOpcionMenuService service,
+        IRolOpcionMenuService service,
         CancellationToken cancellationToken)
     {
         await service.AsignarAsync(
@@ -101,7 +102,7 @@ public static class RolOpcionMenuEndpoints
     private static async Task<IResult> QuitarAsync(
         int rolId,
         int opcionMenuId,
-        RolOpcionMenuService service,
+        IRolOpcionMenuService service,
         CancellationToken cancellationToken)
     {
         await service.QuitarAsync(

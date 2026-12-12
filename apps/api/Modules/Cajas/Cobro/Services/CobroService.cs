@@ -30,11 +30,11 @@ namespace Clinica.Api.Modules.Cajas.Cobro.Services;
 public sealed class CobroService(
     AppDbContext dbContext,
     ICorrelativoService correlativoService,
-    CobroDetalleService cobroDetalleService,
+    ICobroDetalleService cobroDetalleService,
     ICurrentUserService currentUserService,
     INotificacionService notificacionService,
     IExcelReportGenerator excelReportGenerator
-)
+) : ICobroService
 {
     private AppDbContext DbContext { get; } = dbContext;
     private DbSet<CobroEntity> Entities => DbContext.Set<CobroEntity>();
@@ -54,8 +54,7 @@ public sealed class CobroService(
             throw new UnauthorizedAccessException();
 
         var query = BuildQuery().AsNoTracking();
-        var esAdministrador = currentUserService.IsInRole("ADMINISTRADOR") ||
-                              currentUserService.IsInRole("ADMIN_CAJA");
+        var esAdministrador = currentUserService.IsAdministradorCaja;
 
         if (!esAdministrador)
         {
@@ -133,8 +132,7 @@ public sealed class CobroService(
             .AsNoTracking()
             .Where(x => x.Activo);
 
-        var esAdministrador = currentUserService.IsInRole("ADMINISTRADOR") ||
-                              currentUserService.IsInRole("ADMIN_CAJA");
+        var esAdministrador = currentUserService.IsAdministradorCaja;
 
         if (!esAdministrador)
         {
@@ -282,8 +280,7 @@ public sealed class CobroService(
             throw new UnauthorizedAccessException();
 
         var query = BuildQuery().AsNoTracking();
-        var esAdministrador = currentUserService.IsInRole("ADMINISTRADOR") ||
-                              currentUserService.IsInRole("ADMIN_CAJA");
+        var esAdministrador = currentUserService.IsAdministradorCaja;
 
         if (!esAdministrador)
         {

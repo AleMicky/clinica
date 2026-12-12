@@ -54,7 +54,7 @@ public static class CobroEndpoints
         EstadoCobro? estado,
         DateOnly? fechaDesde,
         DateOnly? fechaHasta,
-        CobroService service,
+        ICobroService service,
         CancellationToken cancellationToken)
     {
         var result = await service.ListarAsync(
@@ -76,7 +76,7 @@ public static class CobroEndpoints
         string? search,
         DateOnly? fechaDesde,
         DateOnly? fechaHasta,
-        CobroService service,
+        ICobroService service,
         CancellationToken cancellationToken)
     {
         var result = await service.ObtenerMetricasAsync(
@@ -97,7 +97,7 @@ public static class CobroEndpoints
         EstadoCobro? estado,
         DateOnly? fechaDesde,
         DateOnly? fechaHasta,
-        CobroService service,
+        ICobroService service,
         CancellationToken cancellationToken)
     {
         var bytes = await service.ExportarExcelAsync(
@@ -120,7 +120,7 @@ public static class CobroEndpoints
 
     private static async Task<IResult> ObtenerAsync(
         int id,
-        CobroService service,
+        ICobroService service,
         CancellationToken cancellationToken)
     {
         var result = await service.ObtenerAsync(
@@ -136,7 +136,7 @@ public static class CobroEndpoints
 
     private static async Task<IResult> GenerarDesdeVentaAsync(
         GenerarCobroDesdeVentaRequest request,
-        CobroService service,
+        ICobroService service,
         CancellationToken cancellationToken)
     {
         var result = await service.GenerarDesdeVentaAsync(
@@ -155,7 +155,7 @@ public static class CobroEndpoints
     private static async Task<IResult> ConfirmarAsync(
         int id,
         ConfirmarCobroRequest request,
-        CobroService service,
+        ICobroService service,
         CancellationToken cancellationToken)
     {
         var result = await service.ConfirmarAsync(
@@ -173,7 +173,7 @@ public static class CobroEndpoints
     private static async Task<IResult> AnularAsync(
         int id,
         AnularCobroRequest request,
-        CobroService service,
+        ICobroService service,
         CancellationToken cancellationToken)
     {
         var result = await service.AnularAsync(

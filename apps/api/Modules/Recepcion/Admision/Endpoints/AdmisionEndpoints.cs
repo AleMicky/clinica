@@ -83,7 +83,7 @@ public static class AdmisionEndpoints
         DateOnly? fechaDesde,
         DateOnly? fechaHasta,
         int? convenioId,
-        AdmisionService service,
+        IAdmisionService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -103,7 +103,7 @@ public static class AdmisionEndpoints
         DateOnly? fechaDesde,
         DateOnly? fechaHasta,
         int? convenioId,
-        AdmisionService service,
+        IAdmisionService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -122,7 +122,7 @@ public static class AdmisionEndpoints
         DateOnly? fechaDesde,
         DateOnly? fechaHasta,
         int? convenioId,
-        AdmisionService service,
+        IAdmisionService service,
         CancellationToken cancellationToken)
     {
         var bytes = await service.ExportarExcelAsync(
@@ -142,7 +142,7 @@ public static class AdmisionEndpoints
 
     private static async Task<IResult> ObtenerAsync(
         int id,
-        AdmisionService service,
+        IAdmisionService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -153,7 +153,7 @@ public static class AdmisionEndpoints
 
     private static async Task<IResult> CrearAsync(
         CreateAdmisionRequest request,
-        AdmisionService service,
+        IAdmisionService service,
         CancellationToken cancellationToken)
     {
         var result = await service.CrearAsync(
@@ -168,7 +168,7 @@ public static class AdmisionEndpoints
     private static async Task<IResult> ActualizarAsync(
         int id,
         UpdateAdmisionRequest request,
-        AdmisionService service,
+        IAdmisionService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -180,7 +180,7 @@ public static class AdmisionEndpoints
 
     private static async Task<IResult> EliminarAsync(
         int id,
-        AdmisionService service,
+        IAdmisionService service,
         CancellationToken cancellationToken)
     {
         await service.EliminarAsync(
@@ -193,7 +193,7 @@ public static class AdmisionEndpoints
     private static async Task<IResult> CambiarEstadoAsync(
         int id,
         CambiarEstadoRequest request,
-        AdmisionService service,
+        IAdmisionService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -205,7 +205,7 @@ public static class AdmisionEndpoints
 
     private static async Task<IResult> GenerarPdfAsync(
         int id,
-        AdmisionPdfService pdfService,
+        IAdmisionPdfService pdfService,
         CancellationToken cancellationToken)
     {
         var (content, fileName) = await pdfService.GenerarConNombreAsync(
@@ -222,7 +222,7 @@ public static class AdmisionEndpoints
         int admisionId,
         [AsParameters] PaginationRequest pagination,
         string? search,
-        AdmisionDetalleService service,
+        IAdmisionDetalleService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -236,7 +236,7 @@ public static class AdmisionEndpoints
     private static async Task<IResult> ObtenerDetalleAsync(
         int admisionId,
         int detalleId,
-        AdmisionDetalleService service,
+        IAdmisionDetalleService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -249,7 +249,7 @@ public static class AdmisionEndpoints
     private static async Task<IResult> CrearDetalleAsync(
         int admisionId,
         CreateAdmisionDetalleRequest request,
-        AdmisionDetalleService service,
+        IAdmisionDetalleService service,
         CancellationToken cancellationToken)
     {
         var result = await service.CrearAsync(
@@ -266,7 +266,7 @@ public static class AdmisionEndpoints
         int admisionId,
         int detalleId,
         UpdateAdmisionDetalleRequest request,
-        AdmisionDetalleService service,
+        IAdmisionDetalleService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -280,7 +280,7 @@ public static class AdmisionEndpoints
     private static async Task<IResult> EliminarDetalleAsync(
         int admisionId,
         int detalleId,
-        AdmisionDetalleService service,
+        IAdmisionDetalleService service,
         CancellationToken cancellationToken)
     {
         await service.EliminarAsync(

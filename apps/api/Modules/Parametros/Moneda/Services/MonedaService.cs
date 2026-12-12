@@ -14,7 +14,7 @@ public sealed class MonedaService(AppDbContext dbContext)
         CreateMonedaRequest,
         UpdateMonedaRequest,
         MonedaResponse
-    >(dbContext)
+    >(dbContext), IMonedaService
 {
     public override async Task<MonedaResponse> CrearAsync(
         CreateMonedaRequest request,

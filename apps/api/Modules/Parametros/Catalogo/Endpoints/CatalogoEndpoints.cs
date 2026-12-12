@@ -43,7 +43,7 @@ public static class CatalogoEndpoints
     private static async Task<IResult> ListarGruposAsync(
         [AsParameters] PaginationRequest pagination,
         string? search,
-        CatalogoGrupoService service,
+        ICatalogoGrupoService service,
         CancellationToken cancellationToken
     )
     {
@@ -57,7 +57,7 @@ public static class CatalogoEndpoints
 
     private static async Task<IResult> ObtenerGrupoAsync(
         int id,
-        CatalogoGrupoService service,
+        ICatalogoGrupoService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -69,7 +69,7 @@ public static class CatalogoEndpoints
 
     private static async Task<IResult> CrearGrupoAsync(
         CreateCatalogoGrupoRequest request,
-        CatalogoGrupoService service)
+        ICatalogoGrupoService service)
     {
         var result = await service.CrearAsync(request);
 
@@ -81,7 +81,7 @@ public static class CatalogoEndpoints
     private static async Task<IResult> ActualizarGrupoAsync(
         int id,
         UpdateCatalogoGrupoRequest request,
-        CatalogoGrupoService service)
+        ICatalogoGrupoService service)
     {
         return Results.Ok(
             await service.ActualizarAsync(
@@ -92,7 +92,7 @@ public static class CatalogoEndpoints
 
     private static async Task<IResult> EliminarGrupoAsync(
         int id,
-        CatalogoGrupoService service)
+        ICatalogoGrupoService service)
     {
         await service.EliminarAsync(id);
         return Results.NoContent();
@@ -102,7 +102,7 @@ public static class CatalogoEndpoints
         int grupoId,
         [AsParameters] PaginationRequest pagination,
         string? search,
-        CatalogoItemService service,
+        ICatalogoItemService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -118,7 +118,7 @@ public static class CatalogoEndpoints
         string codigo,
         [AsParameters] PaginationRequest pagination,
         string? search,
-        CatalogoItemService service,
+        ICatalogoItemService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -133,7 +133,7 @@ public static class CatalogoEndpoints
     private static async Task<IResult> ObtenerItemAsync(
         int grupoId,
         int itemId,
-        CatalogoItemService service,
+        ICatalogoItemService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -147,7 +147,7 @@ public static class CatalogoEndpoints
     private static async Task<IResult> CrearItemAsync(
         int grupoId,
         CreateCatalogoItemRequest request,
-        CatalogoItemService service,
+        ICatalogoItemService service,
         CancellationToken cancellationToken)
     {
         var result = await service.CrearAsync(
@@ -164,7 +164,7 @@ public static class CatalogoEndpoints
         int grupoId,
         int itemId,
         UpdateCatalogoItemRequest request,
-        CatalogoItemService service,
+        ICatalogoItemService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -179,7 +179,7 @@ public static class CatalogoEndpoints
     private static async Task<IResult> EliminarItemAsync(
         int grupoId,
         int itemId,
-        CatalogoItemService service,
+        ICatalogoItemService service,
         CancellationToken cancellationToken)
     {
         await service.EliminarAsync(

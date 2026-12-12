@@ -14,7 +14,7 @@ using TarifarioEntity =
 namespace Clinica.Api.Modules.Servicios.Convenios.Services;
 
 public sealed class ConvenioTarifarioService(
-    AppDbContext dbContext)
+    AppDbContext dbContext) : IConvenioTarifarioService
 {
     public async Task<PagedResult<ConvenioTarifarioResponse>> ListarAsync(
         int convenioId,

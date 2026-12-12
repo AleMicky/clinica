@@ -45,7 +45,7 @@ public static class MovimientoCajaEndpoints
         DateOnly? fechaDesde,
         DateOnly? fechaHasta,
         bool? soloPropio,
-        MovimientoCajaService service,
+        IMovimientoCajaService service,
         CancellationToken cancellationToken)
     {
         var result = await service.ListarAsync(
@@ -67,7 +67,7 @@ public static class MovimientoCajaEndpoints
         DateOnly? fechaDesde,
         DateOnly? fechaHasta,
         bool? soloPropio,
-        MovimientoCajaService service,
+        IMovimientoCajaService service,
         CancellationToken cancellationToken)
     {
         var result = await service.ObtenerMetricasAsync(
@@ -89,7 +89,7 @@ public static class MovimientoCajaEndpoints
         DateOnly? fechaDesde,
         DateOnly? fechaHasta,
         bool? soloPropio,
-        MovimientoCajaService service,
+        IMovimientoCajaService service,
         CancellationToken cancellationToken)
     {
         var bytes = await service.ExportarExcelAsync(
@@ -110,7 +110,7 @@ public static class MovimientoCajaEndpoints
 
     private static async Task<IResult> ObtenerAsync(
         int id,
-        MovimientoCajaService service,
+        IMovimientoCajaService service,
         CancellationToken cancellationToken)
     {
         var result = await service.ObtenerAsync(
@@ -122,7 +122,7 @@ public static class MovimientoCajaEndpoints
 
     private static async Task<IResult> RegistrarAsync(
         RegistrarMovimientoCajaRequest request,
-        MovimientoCajaService service,
+        IMovimientoCajaService service,
         CancellationToken cancellationToken)
     {
         var result = await service.RegistrarAsync(
@@ -136,7 +136,7 @@ public static class MovimientoCajaEndpoints
 
     private static async Task<IResult> EliminarAsync(
         int id,
-        MovimientoCajaService service,
+        IMovimientoCajaService service,
         CancellationToken cancellationToken)
     {
         await service.EliminarAsync(

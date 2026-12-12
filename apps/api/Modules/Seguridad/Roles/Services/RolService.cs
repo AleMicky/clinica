@@ -1,3 +1,4 @@
+using Clinica.Api.Shared.Constants;
 using Clinica.Api.Modules.Seguridad.Roles.Dtos;
 using Clinica.Api.Modules.Seguridad.Roles.Entity;
 using Clinica.Api.Modules.Seguridad.Roles.Mappers;
@@ -9,9 +10,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Clinica.Api.Modules.Seguridad.Roles.Services;
 
-public sealed class RolService(RoleManager<Rol> roleManager)
+public sealed class RolService(RoleManager<Rol> roleManager) : IRolService
 {
-    private const string RolAdministrador = "ADMINISTRADOR";
+    private const string RolAdministrador = RolNombres.Administrador;
 
     public async Task<PagedResult<RolResponse>> ListarAsync(
         PaginationRequest pagination,

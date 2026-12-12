@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Clinica.Api.Modules.Parametros.Catalogo.Services;
 
-public sealed class CatalogoItemService(AppDbContext dbContext)
+public sealed class CatalogoItemService(AppDbContext dbContext) : ICatalogoItemService
 {
     public async Task<PagedResult<CatalogoItemResponse>> ListarAsync(
         int grupoId,

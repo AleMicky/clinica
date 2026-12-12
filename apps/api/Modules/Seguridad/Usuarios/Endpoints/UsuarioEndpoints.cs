@@ -1,3 +1,4 @@
+using Clinica.Api.Shared.Authorization;
 using Clinica.Api.Modules.Seguridad.Usuarios.Dtos;
 using Clinica.Api.Modules.Seguridad.Usuarios.Services;
 using Clinica.Api.Shared.Pagination;
@@ -13,7 +14,7 @@ public static class UsuarioEndpoints
         var group = app
             .MapGroup("/usuarios")
             .WithTags("Usuarios")
-            .RequireAuthorization();
+            .RequireAuthorization(Policies.Administrador);
 
         group.MapGet("/", Listar)
             .WithName("ListarUsuarios");
@@ -38,7 +39,7 @@ public static class UsuarioEndpoints
     private static async Task<IResult> Listar(
         [AsParameters] PaginationRequest pagination,
         string? search,
-        UsuarioService service,
+        IUsuarioService service,
         CancellationToken cancellationToken)
     {
         var result = await service.ListarAsync(
@@ -51,7 +52,7 @@ public static class UsuarioEndpoints
 
     private static async Task<IResult> Obtener(
         int id,
-        UsuarioService service,
+        IUsuarioService service,
         CancellationToken cancellationToken)
     {
         var result = await service.ObtenerAsync(
@@ -63,7 +64,7 @@ public static class UsuarioEndpoints
 
     private static async Task<IResult> Crear(
         CreateUsuarioRequest request,
-        UsuarioService service,
+        IUsuarioService service,
         CancellationToken cancellationToken)
     {
         var result = await service.CrearAsync(
@@ -78,7 +79,7 @@ public static class UsuarioEndpoints
     private static async Task<IResult> Actualizar(
         int id,
         UpdateUsuarioRequest request,
-        UsuarioService service,
+        IUsuarioService service,
         CancellationToken cancellationToken)
     {
         var result = await service.ActualizarAsync(
@@ -91,7 +92,7 @@ public static class UsuarioEndpoints
 
     private static async Task<IResult> Eliminar(
         int id,
-        UsuarioService service,
+        IUsuarioService service,
         CancellationToken cancellationToken)
     {
         await service.EliminarAsync(

@@ -41,7 +41,7 @@ public static class CajaEndpoints
     private static async Task<IResult> ListarAsync(
         [AsParameters] PaginationRequest pagination,
         string? search,
-        CajaService service,
+        ICajaService service,
         CancellationToken cancellationToken)
     {
         var result = await service.ListarAsync(
@@ -54,7 +54,7 @@ public static class CajaEndpoints
 
     private static async Task<IResult> ObtenerAsync(
         int id,
-        CajaService service,
+        ICajaService service,
         CancellationToken cancellationToken)
     {
         var result = await service.ObtenerAsync(
@@ -66,7 +66,7 @@ public static class CajaEndpoints
 
     private static async Task<IResult> CrearAsync(
         CreateCajaRequest request,
-        CajaService service,
+        ICajaService service,
         CancellationToken cancellationToken)
     {
         var result = await service.CrearAsync(
@@ -81,7 +81,7 @@ public static class CajaEndpoints
     private static async Task<IResult> ActualizarAsync(
         int id,
         UpdateCajaRequest request,
-        CajaService service,
+        ICajaService service,
         CancellationToken cancellationToken)
     {
         var result = await service.ActualizarAsync(
@@ -94,7 +94,7 @@ public static class CajaEndpoints
 
     private static async Task<IResult> ActivarAsync(
         int id,
-        CajaService service,
+        ICajaService service,
         CancellationToken cancellationToken)
     {
         await service.ActivarAsync(
@@ -106,7 +106,7 @@ public static class CajaEndpoints
 
     private static async Task<IResult> DesactivarAsync(
         int id,
-        CajaService service,
+        ICajaService service,
         CancellationToken cancellationToken)
     {
         await service.DesactivarAsync(

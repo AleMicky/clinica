@@ -42,7 +42,7 @@ public static class UnidadesMedidaEndpoints
     private static async Task<IResult> ListarAsync(
         [AsParameters] PaginationRequest pagination,
         string? search,
-        UnidadesMedidaService service,
+        IUnidadesMedidaService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -54,7 +54,7 @@ public static class UnidadesMedidaEndpoints
 
     private static async Task<IResult> ObtenerAsync(
         int id,
-        UnidadesMedidaService service,
+        IUnidadesMedidaService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -65,7 +65,7 @@ public static class UnidadesMedidaEndpoints
 
     private static async Task<IResult> CrearAsync(
         CreateUnidadesMedidaRequest request,
-        UnidadesMedidaService service)
+        IUnidadesMedidaService service)
     {
         var result = await service.CrearAsync(request);
 
@@ -77,7 +77,7 @@ public static class UnidadesMedidaEndpoints
     private static async Task<IResult> ActualizarAsync(
         int id,
         UpdateUnidadesMedidaRequest request,
-        UnidadesMedidaService service)
+        IUnidadesMedidaService service)
     {
         return Results.Ok(
             await service.ActualizarAsync(
@@ -87,7 +87,7 @@ public static class UnidadesMedidaEndpoints
 
     private static async Task<IResult> EliminarAsync(
         int id,
-        UnidadesMedidaService service)
+        IUnidadesMedidaService service)
     {
         await service.EliminarAsync(id);
         return Results.NoContent();

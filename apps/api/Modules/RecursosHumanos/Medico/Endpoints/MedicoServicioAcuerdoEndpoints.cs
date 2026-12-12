@@ -40,7 +40,7 @@ public static class MedicoServicioAcuerdoEndpoints
         int medicoId,
         [AsParameters] PaginationRequest pagination,
         string? search,
-        MedicoServicioAcuerdoService service,
+        IMedicoServicioAcuerdoService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -56,7 +56,7 @@ public static class MedicoServicioAcuerdoEndpoints
         int empleadoId,
         int medicoId,
         int id,
-        MedicoServicioAcuerdoService service,
+        IMedicoServicioAcuerdoService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -71,7 +71,7 @@ public static class MedicoServicioAcuerdoEndpoints
         int empleadoId,
         int medicoId,
         CreateMedicoServicioAcuerdoRequest request,
-        MedicoServicioAcuerdoService service,
+        IMedicoServicioAcuerdoService service,
         CancellationToken cancellationToken)
     {
         var result = await service.CrearAsync(
@@ -90,7 +90,7 @@ public static class MedicoServicioAcuerdoEndpoints
         int medicoId,
         int id,
         UpdateMedicoServicioAcuerdoRequest request,
-        MedicoServicioAcuerdoService service,
+        IMedicoServicioAcuerdoService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -106,7 +106,7 @@ public static class MedicoServicioAcuerdoEndpoints
         int empleadoId,
         int medicoId,
         int id,
-        MedicoServicioAcuerdoService service,
+        IMedicoServicioAcuerdoService service,
         CancellationToken cancellationToken)
     {
         await service.EliminarAsync(

@@ -10,7 +10,7 @@ using PacienteConvenioEntity = Clinica.Api.Modules.Recepcion.Pacientes.Entity.Pa
 
 namespace Clinica.Api.Modules.Recepcion.Pacientes.Services;
 
-public sealed class PacienteConvenioService(AppDbContext dbContext)
+public sealed class PacienteConvenioService(AppDbContext dbContext) : IPacienteConvenioService
 {
     public async Task<PagedResult<PacienteConvenioResponse>> ListarAsync(
         int pacienteId,

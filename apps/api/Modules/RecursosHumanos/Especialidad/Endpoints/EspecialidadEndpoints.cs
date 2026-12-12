@@ -56,7 +56,7 @@ public static class EspecialidadEndpoints
     private static async Task<IResult> ListarAsync(
         [AsParameters] PaginationRequest pagination,
         string? search,
-        EspecialidadService service,
+        IEspecialidadService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -68,7 +68,7 @@ public static class EspecialidadEndpoints
 
     private static async Task<IResult> ObtenerAsync(
         int id,
-        EspecialidadService service,
+        IEspecialidadService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -79,7 +79,7 @@ public static class EspecialidadEndpoints
 
     private static async Task<IResult> CrearAsync(
         CreateEspecialidadRequest request,
-        EspecialidadService service,
+        IEspecialidadService service,
         CancellationToken cancellationToken)
     {
         var result = await service.CrearAsync(
@@ -94,7 +94,7 @@ public static class EspecialidadEndpoints
     private static async Task<IResult> ActualizarAsync(
         int id,
         UpdateEspecialidadRequest request,
-        EspecialidadService service,
+        IEspecialidadService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -106,7 +106,7 @@ public static class EspecialidadEndpoints
 
     private static async Task<IResult> EliminarAsync(
         int id,
-        EspecialidadService service,
+        IEspecialidadService service,
         CancellationToken cancellationToken)
     {
         await service.EliminarAsync(
@@ -193,7 +193,7 @@ public static class EspecialidadEndpoints
 
     private static async Task<IResult> ExportarExcelAsync(
         string? search,
-        EspecialidadService service,
+        IEspecialidadService service,
         CancellationToken cancellationToken)
     {
         var bytes = await service.ExportarExcelAsync(search, cancellationToken);

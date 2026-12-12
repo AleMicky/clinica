@@ -18,16 +18,16 @@ public static class ParametrosModule
     public static IServiceCollection AddParametrosModule(
         this IServiceCollection services)
     {
-        services.AddScoped<CatalogoGrupoService>();
-        services.AddScoped<CatalogoItemService>();
-        services.AddScoped<UnidadesMedidaService>();
+        services.AddScoped<ICatalogoGrupoService, CatalogoGrupoService>();
+        services.AddScoped<ICatalogoItemService, CatalogoItemService>();
+        services.AddScoped<IUnidadesMedidaService, UnidadesMedidaService>();
         services.AddScoped<IUnidadesMedidaImportacionService, UnidadesMedidaImportacionService>();
-        services.AddScoped<MonedaService>();
-        services.AddScoped<TipoCambioService>();
-        services.AddScoped<MetodoPagoService>();
+        services.AddScoped<IMonedaService, MonedaService>();
+        services.AddScoped<ITipoCambioService, TipoCambioService>();
+        services.AddScoped<IMetodoPagoService, MetodoPagoService>();
         services.AddScoped<ICorrelativoService, CorrelativoService>();
-        services.AddScoped<BancoService>();
-        services.AddScoped<CuentaBancariaService>();
+        services.AddScoped<IBancoService, BancoService>();
+        services.AddScoped<ICuentaBancariaService, CuentaBancariaService>();
 
         return services;
     }

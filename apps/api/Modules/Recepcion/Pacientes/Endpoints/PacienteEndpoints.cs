@@ -72,7 +72,7 @@ public static class PacienteEndpoints
     private static async Task<IResult> ListarAsync(
         [AsParameters] PaginationRequest pagination,
         string? search,
-        PacienteService service,
+        IPacienteService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -84,7 +84,7 @@ public static class PacienteEndpoints
 
     private static async Task<IResult> ObtenerAsync(
         int id,
-        PacienteService service,
+        IPacienteService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -95,7 +95,7 @@ public static class PacienteEndpoints
 
     private static async Task<IResult> CrearAsync(
         CreatePacienteRequest request,
-        PacienteService service,
+        IPacienteService service,
         CancellationToken cancellationToken)
     {
         var result = await service.CrearAsync(
@@ -114,7 +114,7 @@ public static class PacienteEndpoints
     private static async Task<IResult> ActualizarAsync(
         int id,
         UpdatePacienteRequest request,
-        PacienteService service,
+        IPacienteService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -126,7 +126,7 @@ public static class PacienteEndpoints
 
     private static async Task<IResult> EliminarAsync(
         int id,
-        PacienteService service,
+        IPacienteService service,
         CancellationToken cancellationToken)
     {
         await service.EliminarAsync(
@@ -140,7 +140,7 @@ public static class PacienteEndpoints
         int pacienteId,
         [AsParameters] PaginationRequest pagination,
         string? search,
-        PacienteConvenioService service,
+        IPacienteConvenioService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -154,7 +154,7 @@ public static class PacienteEndpoints
     private static async Task<IResult> ObtenerConvenioAsync(
         int pacienteId,
         int id,
-        PacienteConvenioService service,
+        IPacienteConvenioService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -167,7 +167,7 @@ public static class PacienteEndpoints
     private static async Task<IResult> CrearConvenioAsync(
         int pacienteId,
         CreatePacienteConvenioRequest request,
-        PacienteConvenioService service,
+        IPacienteConvenioService service,
         CancellationToken cancellationToken)
     {
         var result = await service.CrearAsync(
@@ -189,7 +189,7 @@ public static class PacienteEndpoints
         int pacienteId,
         int id,
         UpdatePacienteConvenioRequest request,
-        PacienteConvenioService service,
+        IPacienteConvenioService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -203,7 +203,7 @@ public static class PacienteEndpoints
     private static async Task<IResult> EliminarConvenioAsync(
         int pacienteId,
         int id,
-        PacienteConvenioService service,
+        IPacienteConvenioService service,
         CancellationToken cancellationToken)
     {
         await service.EliminarAsync(

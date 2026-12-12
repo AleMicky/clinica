@@ -56,7 +56,7 @@ public static class TurnoCajaEndpoints
         string? search,
         int? cajaId,
         int? empleadoId,
-        TurnoCajaService service,
+        ITurnoCajaService service,
         CancellationToken cancellationToken)
     {
         var result = await service.ListarAsync(
@@ -74,7 +74,7 @@ public static class TurnoCajaEndpoints
         string? search,
         int? cajaId,
         bool? soloPropio,
-        TurnoCajaService service,
+        ITurnoCajaService service,
         CancellationToken cancellationToken)
     {
         var result = await service.ListarMisTurnosAsync(
@@ -88,7 +88,7 @@ public static class TurnoCajaEndpoints
     }
 
     private static async Task<IResult> ObtenerMiSesionAsync(
-        TurnoCajaService service,
+        ITurnoCajaService service,
         CancellationToken cancellationToken)
     {
         var result = await service.ObtenerMiSesionAsync(cancellationToken);
@@ -98,7 +98,7 @@ public static class TurnoCajaEndpoints
 
     private static async Task<IResult> AbrirMiTurnoAsync(
         AbrirMiTurnoCajaRequest request,
-        TurnoCajaService service,
+        ITurnoCajaService service,
         CancellationToken cancellationToken)
     {
         var result = await service.AbrirMiTurnoAsync(
@@ -112,7 +112,7 @@ public static class TurnoCajaEndpoints
 
     private static async Task<IResult> ObtenerAsync(
         int id,
-        TurnoCajaService service,
+        ITurnoCajaService service,
         CancellationToken cancellationToken)
     {
         var result = await service.ObtenerAsync(
@@ -124,7 +124,7 @@ public static class TurnoCajaEndpoints
 
     private static async Task<IResult> ObtenerResumenCierreAsync(
         int id,
-        TurnoCajaService service,
+        ITurnoCajaService service,
         CancellationToken cancellationToken)
     {
         var result = await service.ObtenerResumenCierreAsync(
@@ -136,7 +136,7 @@ public static class TurnoCajaEndpoints
 
     private static async Task<IResult> ObtenerAbiertoEmpleadoAsync(
         int empleadoId,
-        TurnoCajaService service,
+        ITurnoCajaService service,
         CancellationToken cancellationToken)
     {
         var result = await service.ObtenerTurnoAbiertoEmpleadoAsync(
@@ -150,7 +150,7 @@ public static class TurnoCajaEndpoints
 
     private static async Task<IResult> ObtenerAbiertoCajaAsync(
         int cajaId,
-        TurnoCajaService service,
+        ITurnoCajaService service,
         CancellationToken cancellationToken)
     {
         var result = await service.ObtenerTurnoAbiertoCajaAsync(
@@ -164,7 +164,7 @@ public static class TurnoCajaEndpoints
 
     private static async Task<IResult> AbrirAsync(
         AbrirTurnoCajaRequest request,
-        TurnoCajaService service,
+        ITurnoCajaService service,
         CancellationToken cancellationToken)
     {
         var result = await service.AbrirAsync(
@@ -179,7 +179,7 @@ public static class TurnoCajaEndpoints
     private static async Task<IResult> CerrarAsync(
         int id,
         CerrarTurnoCajaRequest request,
-        TurnoCajaService service,
+        ITurnoCajaService service,
         CancellationToken cancellationToken)
     {
         var result = await service.CerrarAsync(

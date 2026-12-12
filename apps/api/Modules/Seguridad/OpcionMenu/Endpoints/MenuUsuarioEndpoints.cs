@@ -22,7 +22,7 @@ public static class MenuUsuarioEndpoints
 
     private static async Task<IResult> ObtenerMenuUsuarioAsync(
         HttpContext httpContext,
-        RolOpcionMenuService service,
+        IRolOpcionMenuService service,
         CancellationToken cancellationToken)
     {
         var result = await service.ObtenerMenuUsuarioAsync(

@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Clinica.Api.Modules.Recepcion.Pacientes.Services;
 
-public sealed class PacienteService(AppDbContext dbContext)
+public sealed class PacienteService(AppDbContext dbContext) : IPacienteService
 {
     private DbSet<Paciente> Pacientes => dbContext.Set<Paciente>();
     private DbSet<Persona> Personas => dbContext.Set<Persona>();

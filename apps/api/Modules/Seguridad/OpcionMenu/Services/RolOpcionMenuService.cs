@@ -1,3 +1,5 @@
+using Clinica.Api.Shared.Extensions;
+using Clinica.Api.Shared.Constants;
 using System.Security.Claims;
 using Clinica.Api.Data;
 using Clinica.Api.Modules.Seguridad.OpcionMenu.Dtos;
@@ -10,7 +12,7 @@ using OpcionMenuEntity = Clinica.Api.Modules.Seguridad.OpcionMenu.Entity.OpcionM
 
 namespace Clinica.Api.Modules.Seguridad.OpcionMenu.Services;
 
-public sealed class RolOpcionMenuService(AppDbContext dbContext)
+public sealed class RolOpcionMenuService(AppDbContext dbContext) : IRolOpcionMenuService
 {
     public async Task<RolOpcionMenuResponse> CrearAsync(int rolId, CreateRolOpcionMenuRequest request,
         CancellationToken cancellationToken = default)
@@ -256,7 +258,7 @@ public sealed class RolOpcionMenuService(AppDbContext dbContext)
                 userId);
         }
 
-        var esAdmin = user.IsInRole("ADMINISTRADOR") || user.IsInRole("ADMIN");
+        var esAdmin = user.IsAdministrador();
 
         if (!esAdmin)
         {
@@ -268,7 +270,7 @@ public sealed class RolOpcionMenuService(AppDbContext dbContext)
                     ur => ur.RoleId,
                     r => r.Id,
                     (ur, r) => r.NormalizedName)
-                .AnyAsync(name => name == "ADMINISTRADOR" || name == "ADMIN", cancellationToken);
+                .AnyAsync(name => RolNombres.Administradores.Contains(name!), cancellationToken);
         }
 
         if (esAdmin)

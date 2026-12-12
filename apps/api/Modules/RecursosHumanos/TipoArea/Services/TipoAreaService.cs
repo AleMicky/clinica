@@ -14,7 +14,7 @@ public sealed class TipoAreaService(AppDbContext dbContext)
         CreateTipoAreaRequest,
         UpdateTipoAreaRequest,
         TipoAreaResponse
-    >(dbContext)
+    >(dbContext), ITipoAreaService
 {
     protected override IQueryable<TipoAreaEntity> ApplyOrder(
         IQueryable<TipoAreaEntity> query)

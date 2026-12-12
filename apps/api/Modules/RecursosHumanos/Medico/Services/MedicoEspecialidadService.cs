@@ -11,7 +11,7 @@ using EspecialidadEntity = Clinica.Api.Modules.RecursosHumanos.Especialidad.Enti
 
 namespace Clinica.Api.Modules.RecursosHumanos.Medico.Services;
 
-public sealed class MedicoEspecialidadService(AppDbContext dbContext)
+public sealed class MedicoEspecialidadService(AppDbContext dbContext) : IMedicoEspecialidadService
 {
     public async Task<PagedResult<MedicoEspecialidadResponse>> ListarAsync(
         int empleadoId,

@@ -12,7 +12,7 @@ using VentaPagadorEntity = Clinica.Api.Modules.Ventas.Venta.Entity.VentaPagador;
 
 namespace Clinica.Api.Modules.Ventas.Venta.Services;
 
-public sealed class VentaPagadorService(AppDbContext dbContext)
+public sealed class VentaPagadorService(AppDbContext dbContext) : IVentaPagadorService
 {
     public async Task<PagedResult<VentaPagadorResponse>> ListarAsync(
         int ventaId,

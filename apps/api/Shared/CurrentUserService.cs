@@ -1,5 +1,7 @@
 using System.Security.Claims;
 using Clinica.Api.Shared.Abstractions;
+using Clinica.Api.Shared.Constants;
+using Clinica.Api.Shared.Extensions;
 
 namespace Clinica.Api.Shared;
 
@@ -37,6 +39,12 @@ public sealed class CurrentUserService(IHttpContextAccessor accessor)
                    ?? User?.FindFirstValue(ClaimTypes.NameIdentifier);
         }
     }
+
+    public bool IsAdministrador =>
+        User?.IsAdministrador() == true;
+
+    public bool IsAdministradorCaja =>
+        IsAdministrador || IsInRole(RolNombres.AdminCaja);
 
     public bool IsInRole(string role)
     {

@@ -13,7 +13,7 @@ using ServicioEntity =
 
 namespace Clinica.Api.Modules.RecursosHumanos.Medico.Services;
 
-public sealed class MedicoServicioAcuerdoService(AppDbContext dbContext)
+public sealed class MedicoServicioAcuerdoService(AppDbContext dbContext) : IMedicoServicioAcuerdoService
 {
     public async Task<PagedResult<MedicoServicioAcuerdoResponse>> ListarAsync(
         int empleadoId,

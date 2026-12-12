@@ -92,7 +92,7 @@ public static class VentaEndpoints
         EstadoVenta? estado,
         DateOnly? fechaDesde,
         DateOnly? fechaHasta,
-        VentaService service,
+        IVentaService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -109,7 +109,7 @@ public static class VentaEndpoints
         string? search,
         DateOnly? fechaDesde,
         DateOnly? fechaHasta,
-        VentaService service,
+        IVentaService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -125,7 +125,7 @@ public static class VentaEndpoints
         EstadoVenta? estado,
         DateOnly? fechaDesde,
         DateOnly? fechaHasta,
-        VentaService service,
+        IVentaService service,
         CancellationToken cancellationToken)
     {
         var bytes = await service.ExportarExcelAsync(
@@ -144,7 +144,7 @@ public static class VentaEndpoints
 
     private static async Task<IResult> ObtenerAsync(
         int id,
-        VentaService service,
+        IVentaService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -155,7 +155,7 @@ public static class VentaEndpoints
 
     private static async Task<IResult> CrearAsync(
         CreateVentaRequest request,
-        VentaService service,
+        IVentaService service,
         CancellationToken cancellationToken)
     {
         var result = await service.CrearAsync(
@@ -170,7 +170,7 @@ public static class VentaEndpoints
     private static async Task<IResult> CambiarEstadoAsync(
         int id,
         CambiarEstadoVentaRequest request,
-        VentaService service,
+        IVentaService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -182,7 +182,7 @@ public static class VentaEndpoints
 
     private static async Task<IResult> AnularAsync(
         int id,
-        VentaService service,
+        IVentaService service,
         CancellationToken cancellationToken)
     {
         await service.EliminarAsync(
@@ -196,7 +196,7 @@ public static class VentaEndpoints
         int ventaId,
         [AsParameters] PaginationRequest pagination,
         string? search,
-        VentaDetalleService service,
+        IVentaDetalleService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -210,7 +210,7 @@ public static class VentaEndpoints
     private static async Task<IResult> ObtenerDetalleAsync(
         int ventaId,
         int detalleId,
-        VentaDetalleService service,
+        IVentaDetalleService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -223,7 +223,7 @@ public static class VentaEndpoints
     private static async Task<IResult> CrearDetalleAsync(
         int ventaId,
         CreateVentaDetalleRequest request,
-        VentaDetalleService service,
+        IVentaDetalleService service,
         CancellationToken cancellationToken)
     {
         var result = await service.CrearAsync(
@@ -240,7 +240,7 @@ public static class VentaEndpoints
         int ventaId,
         int detalleId,
         UpdateVentaDetalleRequest request,
-        VentaDetalleService service,
+        IVentaDetalleService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -254,7 +254,7 @@ public static class VentaEndpoints
     private static async Task<IResult> EliminarDetalleAsync(
         int ventaId,
         int detalleId,
-        VentaDetalleService service,
+        IVentaDetalleService service,
         CancellationToken cancellationToken)
     {
         await service.EliminarAsync(
@@ -269,7 +269,7 @@ public static class VentaEndpoints
         int ventaId,
         [AsParameters] PaginationRequest pagination,
         string? search,
-        VentaPagadorService service,
+        IVentaPagadorService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -283,7 +283,7 @@ public static class VentaEndpoints
     private static async Task<IResult> ObtenerPagadorAsync(
         int ventaId,
         int pagadorId,
-        VentaPagadorService service,
+        IVentaPagadorService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -296,7 +296,7 @@ public static class VentaEndpoints
     private static async Task<IResult> CrearPagadorAsync(
         int ventaId,
         CreateVentaPagadorRequest request,
-        VentaPagadorService service,
+        IVentaPagadorService service,
         CancellationToken cancellationToken)
     {
         var result = await service.CrearAsync(
@@ -313,7 +313,7 @@ public static class VentaEndpoints
         int ventaId,
         int pagadorId,
         UpdateVentaPagadorRequest request,
-        VentaPagadorService service,
+        IVentaPagadorService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -327,7 +327,7 @@ public static class VentaEndpoints
     private static async Task<IResult> EliminarPagadorAsync(
         int ventaId,
         int pagadorId,
-        VentaPagadorService service,
+        IVentaPagadorService service,
         CancellationToken cancellationToken)
     {
         await service.EliminarAsync(

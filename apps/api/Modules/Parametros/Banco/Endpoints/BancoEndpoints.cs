@@ -64,7 +64,7 @@ public static class BancoEndpoints
     private static async Task<IResult> ListarAsync(
         [AsParameters] PaginationRequest pagination,
         string? search,
-        BancoService service,
+        IBancoService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -76,7 +76,7 @@ public static class BancoEndpoints
 
     private static async Task<IResult> ObtenerAsync(
         int id,
-        BancoService service,
+        IBancoService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -87,7 +87,7 @@ public static class BancoEndpoints
 
     private static async Task<IResult> CrearAsync(
         CreateBancoRequest request,
-        BancoService service,
+        IBancoService service,
         CancellationToken cancellationToken)
     {
         var result = await service.CrearAsync(
@@ -102,7 +102,7 @@ public static class BancoEndpoints
     private static async Task<IResult> ActualizarAsync(
         int id,
         UpdateBancoRequest request,
-        BancoService service,
+        IBancoService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -114,7 +114,7 @@ public static class BancoEndpoints
 
     private static async Task<IResult> EliminarAsync(
         int id,
-        BancoService service,
+        IBancoService service,
         CancellationToken cancellationToken)
     {
         await service.EliminarAsync(
@@ -128,7 +128,7 @@ public static class BancoEndpoints
         int bancoId,
         [AsParameters] PaginationRequest pagination,
         string? search,
-        CuentaBancariaService service,
+        ICuentaBancariaService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -142,7 +142,7 @@ public static class BancoEndpoints
     private static async Task<IResult> ObtenerCuentaAsync(
         int bancoId,
         int cuentaId,
-        CuentaBancariaService service,
+        ICuentaBancariaService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -155,7 +155,7 @@ public static class BancoEndpoints
     private static async Task<IResult> CrearCuentaAsync(
         int bancoId,
         CreateCuentaBancariaRequest request,
-        CuentaBancariaService service,
+        ICuentaBancariaService service,
         CancellationToken cancellationToken)
     {
         var result = await service.CrearAsync(
@@ -172,7 +172,7 @@ public static class BancoEndpoints
         int bancoId,
         int cuentaId,
         UpdateCuentaBancariaRequest request,
-        CuentaBancariaService service,
+        ICuentaBancariaService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -186,7 +186,7 @@ public static class BancoEndpoints
     private static async Task<IResult> EliminarCuentaAsync(
         int bancoId,
         int cuentaId,
-        CuentaBancariaService service,
+        ICuentaBancariaService service,
         CancellationToken cancellationToken)
     {
         await service.EliminarAsync(

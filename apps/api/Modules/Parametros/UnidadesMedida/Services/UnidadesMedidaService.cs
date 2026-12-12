@@ -13,7 +13,7 @@ public sealed class UnidadesMedidaService(AppDbContext dbContext)
         CreateUnidadesMedidaRequest,
         UpdateUnidadesMedidaRequest,
         UnidadesMedidaResponse
-    >(dbContext)
+    >(dbContext), IUnidadesMedidaService
 {
     protected override IQueryable<Entity.UnidadesMedida> ApplyOrder(
         IQueryable<Entity.UnidadesMedida> query)

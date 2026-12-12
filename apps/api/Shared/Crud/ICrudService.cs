@@ -2,26 +2,36 @@ using Clinica.Api.Shared.Pagination;
 
 namespace Clinica.Api.Shared.Crud;
 
-public interface ICrudService<TEntity> where TEntity : class
+public interface ICrudService<in TCreateRequest, in TUpdateRequest, TResponse>
 {
-    Task<PagedResult<TEntity>> ListarAsync(
+    Task<PagedResult<TResponse>> ListarAsync(
         PaginationRequest pagination,
-        CancellationToken cancellationToken);
+        string? search,
+        CancellationToken cancellationToken = default);
 
-    Task<TEntity> ObtenerAsync(
+    Task<TResponse> ObtenerAsync(
         int id,
-        CancellationToken cancellationToken);
+        CancellationToken cancellationToken = default);
 
-    Task<TEntity> CrearAsync(
-        TEntity entity,
-        CancellationToken cancellationToken);
+    Task<TResponse> CrearAsync(
+        TCreateRequest request,
+        CancellationToken cancellationToken = default);
 
-    Task<TEntity> ActualizarAsync(
+    Task<TResponse> ActualizarAsync(
         int id,
-        TEntity entity,
-        CancellationToken cancellationToken);
+        TUpdateRequest request,
+        CancellationToken cancellationToken = default);
 
+    /// <summary>Eliminación lógica: marca el registro como inactivo.</summary>
     Task EliminarAsync(
         int id,
-        CancellationToken cancellationToken);
+        CancellationToken cancellationToken = default);
+
+    Task ActivarAsync(
+        int id,
+        CancellationToken cancellationToken = default);
+
+    Task InactivarAsync(
+        int id,
+        CancellationToken cancellationToken = default);
 }

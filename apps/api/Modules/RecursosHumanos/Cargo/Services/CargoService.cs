@@ -19,7 +19,7 @@ public sealed class CargoService(
         CreateCargoRequest,
         UpdateCargoRequest,
         CargoResponse
-    >(dbContext)
+    >(dbContext), ICargoService
 {
     protected override IQueryable<CargoEntity> ApplyOrder(
         IQueryable<CargoEntity> query)

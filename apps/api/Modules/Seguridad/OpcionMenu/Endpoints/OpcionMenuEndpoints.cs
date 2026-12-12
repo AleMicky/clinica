@@ -1,3 +1,4 @@
+using Clinica.Api.Shared.Authorization;
 using Clinica.Api.Modules.Seguridad.OpcionMenu.Dtos;
 using Clinica.Api.Modules.Seguridad.OpcionMenu.Services;
 using Clinica.Api.Shared.Pagination;
@@ -13,7 +14,7 @@ public static class OpcionMenuEndpoints
         var group = app
             .MapGroup("/opciones-menu")
             .WithTags("Opciones de Menú")
-            .RequireAuthorization();
+            .RequireAuthorization(Policies.Administrador);
 
         group.MapGet("/", ListarAsync)
             .WithName("ListarOpcionesMenu");
@@ -47,7 +48,7 @@ public static class OpcionMenuEndpoints
     private static async Task<IResult> ListarAsync(
         [AsParameters] PaginationRequest pagination,
         string? search,
-        OpcionMenuService service,
+        IOpcionMenuService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -59,7 +60,7 @@ public static class OpcionMenuEndpoints
 
     private static async Task<IResult> ObtenerAsync(
         int id,
-        OpcionMenuService service,
+        IOpcionMenuService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -69,7 +70,7 @@ public static class OpcionMenuEndpoints
     }
 
     private static async Task<IResult> ObtenerArbolAsync(
-        OpcionMenuService service,
+        IOpcionMenuService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -79,7 +80,7 @@ public static class OpcionMenuEndpoints
 
     private static async Task<IResult> CrearAsync(
         CreateOpcionMenuRequest request,
-        OpcionMenuService service,
+        IOpcionMenuService service,
         CancellationToken cancellationToken)
     {
         var result = await service.CrearAsync(
@@ -94,7 +95,7 @@ public static class OpcionMenuEndpoints
     private static async Task<IResult> ActualizarAsync(
         int id,
         UpdateOpcionMenuRequest request,
-        OpcionMenuService service,
+        IOpcionMenuService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -106,7 +107,7 @@ public static class OpcionMenuEndpoints
 
     private static async Task<IResult> EliminarAsync(
         int id,
-        OpcionMenuService service,
+        IOpcionMenuService service,
         CancellationToken cancellationToken)
     {
         await service.EliminarAsync(
@@ -118,7 +119,7 @@ public static class OpcionMenuEndpoints
 
     private static async Task<IResult> ActivarAsync(
         int id,
-        OpcionMenuService service,
+        IOpcionMenuService service,
         CancellationToken cancellationToken)
     {
         await service.ActivarAsync(
@@ -130,7 +131,7 @@ public static class OpcionMenuEndpoints
 
     private static async Task<IResult> InactivarAsync(
         int id,
-        OpcionMenuService service,
+        IOpcionMenuService service,
         CancellationToken cancellationToken)
     {
         await service.InactivarAsync(

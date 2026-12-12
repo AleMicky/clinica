@@ -40,7 +40,7 @@ public static class MedicoEspecialidadEndpoints
         int medicoId,
         [AsParameters] PaginationRequest pagination,
         string? search,
-        MedicoEspecialidadService service,
+        IMedicoEspecialidadService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -56,7 +56,7 @@ public static class MedicoEspecialidadEndpoints
         int empleadoId,
         int medicoId,
         int id,
-        MedicoEspecialidadService service,
+        IMedicoEspecialidadService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -71,7 +71,7 @@ public static class MedicoEspecialidadEndpoints
         int empleadoId,
         int medicoId,
         CreateMedicoEspecialidadRequest request,
-        MedicoEspecialidadService service,
+        IMedicoEspecialidadService service,
         CancellationToken cancellationToken)
     {
         var result = await service.CrearAsync(
@@ -90,7 +90,7 @@ public static class MedicoEspecialidadEndpoints
         int medicoId,
         int id,
         UpdateMedicoEspecialidadRequest request,
-        MedicoEspecialidadService service,
+        IMedicoEspecialidadService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -106,7 +106,7 @@ public static class MedicoEspecialidadEndpoints
         int empleadoId,
         int medicoId,
         int id,
-        MedicoEspecialidadService service,
+        IMedicoEspecialidadService service,
         CancellationToken cancellationToken)
     {
         await service.EliminarAsync(

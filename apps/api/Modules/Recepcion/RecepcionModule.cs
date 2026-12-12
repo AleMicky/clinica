@@ -10,11 +10,11 @@ public static class RecepcionModule
     public static IServiceCollection AddRecepcionModule(
         this IServiceCollection services)
     {
-        services.AddScoped<PacienteService>();
-        services.AddScoped<PacienteConvenioService>();
-        services.AddScoped<AdmisionService>();
-        services.AddScoped<AdmisionDetalleService>();
-        services.AddScoped<AdmisionPdfService>();
+        services.AddScoped<IPacienteService, PacienteService>();
+        services.AddScoped<IPacienteConvenioService, PacienteConvenioService>();
+        services.AddScoped<IAdmisionService, AdmisionService>();
+        services.AddScoped<IAdmisionDetalleService, AdmisionDetalleService>();
+        services.AddScoped<IAdmisionPdfService, AdmisionPdfService>();
         services.AddScoped<IPacienteImportacionService, PacienteImportacionService>();
 
         return services;

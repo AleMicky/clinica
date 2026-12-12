@@ -1,3 +1,4 @@
+using Clinica.Api.Shared.Constants;
 using Clinica.Api.Data;
 using Clinica.Api.Modules.Cajas.MovimientoCaja.Dtos;
 using Clinica.Api.Modules.Cajas.MovimientoCaja.Entity;
@@ -21,7 +22,7 @@ namespace Clinica.Api.Modules.Cajas.MovimientoCaja.Services;
 public sealed class MovimientoCajaService(
     AppDbContext dbContext,
     IExcelReportGenerator excelReportGenerator,
-    ICurrentUserService currentUserService)
+    ICurrentUserService currentUserService) : IMovimientoCajaService
 {
     private AppDbContext DbContext { get; } = dbContext;
     private IExcelReportGenerator ExcelReportGenerator { get; } = excelReportGenerator;
@@ -31,9 +32,7 @@ public sealed class MovimientoCajaService(
         DbContext.Set<MovimientoCajaEntity>();
 
     private bool EsAdministrador() =>
-        CurrentUserService.IsInRole("ADMINISTRADOR") ||
-        CurrentUserService.IsInRole("Administrador") ||
-        CurrentUserService.IsInRole("ADMIN_CAJA");
+        CurrentUserService.IsAdministradorCaja;
 
     private async Task<int?> ObtenerEmpleadoActualIdAsync(CancellationToken cancellationToken)
     {

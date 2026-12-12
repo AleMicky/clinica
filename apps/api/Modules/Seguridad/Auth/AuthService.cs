@@ -13,7 +13,7 @@ namespace Clinica.Api.Modules.Seguridad.Auth;
 public sealed class AuthService(
     UserManager<Usuario> userManager,
     SignInManager<Usuario> signInManager,
-    IJwtService jwtService)
+    IJwtService jwtService) : IAuthService
 {
     public async Task<LoginResponse> LoginAsync(
         LoginRequest request)

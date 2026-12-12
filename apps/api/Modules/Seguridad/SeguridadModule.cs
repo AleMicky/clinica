@@ -15,12 +15,12 @@ public static class SeguridadModule
     public static IServiceCollection AddSeguridadModule(
         this IServiceCollection services)
     {
-        services.AddScoped<RolService>();
-        services.AddScoped<UsuarioService>();
-        services.AddScoped<AuthService>();
-        services.AddScoped<PersonaService>();
-        services.AddScoped<OpcionMenuService>();
-        services.AddScoped<RolOpcionMenuService>();
+        services.AddScoped<IRolService, RolService>();
+        services.AddScoped<IUsuarioService, UsuarioService>();
+        services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<IPersonaService, PersonaService>();
+        services.AddScoped<IOpcionMenuService, OpcionMenuService>();
+        services.AddScoped<IRolOpcionMenuService, RolOpcionMenuService>();
 
 
         return services;

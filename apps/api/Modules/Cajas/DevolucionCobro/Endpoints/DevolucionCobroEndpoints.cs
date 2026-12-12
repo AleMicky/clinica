@@ -32,7 +32,7 @@ public static class DevolucionCobroEndpoints
     private static async Task<IResult> ListarAsync(
         [AsParameters] PaginationRequest pagination,
         string? search,
-        DevolucionCobroService service,
+        IDevolucionCobroService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -44,7 +44,7 @@ public static class DevolucionCobroEndpoints
 
     private static async Task<IResult> ObtenerAsync(
         int id,
-        DevolucionCobroService service,
+        IDevolucionCobroService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -55,7 +55,7 @@ public static class DevolucionCobroEndpoints
 
     private static async Task<IResult> CrearAsync(
         CreateDevolucionCobroRequest request,
-        DevolucionCobroService service,
+        IDevolucionCobroService service,
         CancellationToken cancellationToken)
     {
         var result = await service.CrearAsync(
@@ -70,7 +70,7 @@ public static class DevolucionCobroEndpoints
     private static async Task<IResult> ActualizarAsync(
         int id,
         UpdateDevolucionCobroRequest request,
-        DevolucionCobroService service,
+        IDevolucionCobroService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -82,7 +82,7 @@ public static class DevolucionCobroEndpoints
 
     private static async Task<IResult> EliminarAsync(
         int id,
-        DevolucionCobroService service,
+        IDevolucionCobroService service,
         CancellationToken cancellationToken)
     {
         await service.EliminarAsync(

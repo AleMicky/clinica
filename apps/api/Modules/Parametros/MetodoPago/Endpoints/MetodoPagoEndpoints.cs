@@ -31,7 +31,7 @@ public static class MetodoPagoEndpoints
     private static async Task<IResult> ListarAsync(
         [AsParameters] PaginationRequest pagination,
         string? search,
-        MetodoPagoService service,
+        IMetodoPagoService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -43,7 +43,7 @@ public static class MetodoPagoEndpoints
 
     private static async Task<IResult> ObtenerAsync(
         int id,
-        MetodoPagoService service,
+        IMetodoPagoService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -54,7 +54,7 @@ public static class MetodoPagoEndpoints
 
     private static async Task<IResult> CrearAsync(
         CreateMetodoPagoRequest request,
-        MetodoPagoService service,
+        IMetodoPagoService service,
         CancellationToken cancellationToken)
     {
         var result = await service.CrearAsync(
@@ -69,7 +69,7 @@ public static class MetodoPagoEndpoints
     private static async Task<IResult> ActualizarAsync(
         int id,
         UpdateMetodoPagoRequest request,
-        MetodoPagoService service,
+        IMetodoPagoService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -81,7 +81,7 @@ public static class MetodoPagoEndpoints
 
     private static async Task<IResult> EliminarAsync(
         int id,
-        MetodoPagoService service,
+        IMetodoPagoService service,
         CancellationToken cancellationToken)
     {
         await service.EliminarAsync(

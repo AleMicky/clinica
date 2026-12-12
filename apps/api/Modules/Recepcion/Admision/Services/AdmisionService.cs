@@ -25,11 +25,11 @@ namespace Clinica.Api.Modules.Recepcion.Admision.Services;
 
 public sealed class AdmisionService(
     AppDbContext dbContext,
-    VentaService ventaService,
+    IVentaService ventaService,
     ICorrelativoService correlativoService,
     ICurrentUserService currentUserService,
     IExcelReportGenerator excelReportGenerator
-)
+) : IAdmisionService
 {
     private DbSet<AdmisionEntity> Admisiones => dbContext.Set<AdmisionEntity>();
 
@@ -49,7 +49,7 @@ public sealed class AdmisionService(
             .IncludeGrafoCompleto()
             .Where(x => x.Activo);
 
-        if (!currentUserService.IsInRole("ADMINISTRADOR"))
+        if (!currentUserService.IsAdministrador)
         {
             var empleadoId = await ObtenerEmpleadoIdPorUsuarioAsync(usuarioId, cancellationToken);
 
@@ -140,7 +140,7 @@ public sealed class AdmisionService(
             .IncludeGrafoCompleto()
             .Where(x => x.Activo);
 
-        if (!currentUserService.IsInRole("ADMINISTRADOR"))
+        if (!currentUserService.IsAdministrador)
         {
             var empleadoId = await ObtenerEmpleadoIdPorUsuarioAsync(usuarioId, cancellationToken);
 
@@ -246,7 +246,7 @@ public sealed class AdmisionService(
             .AsNoTracking()
             .Where(x => x.Activo);
 
-        if (!currentUserService.IsInRole("ADMINISTRADOR"))
+        if (!currentUserService.IsAdministrador)
         {
             var empleadoId = await ObtenerEmpleadoIdPorUsuarioAsync(usuarioId, cancellationToken);
 

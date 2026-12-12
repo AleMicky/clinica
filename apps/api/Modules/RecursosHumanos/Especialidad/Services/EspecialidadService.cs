@@ -19,7 +19,7 @@ public sealed class EspecialidadService(
         CreateEspecialidadRequest,
         UpdateEspecialidadRequest,
         EspecialidadResponse
-    >(dbContext)
+    >(dbContext), IEspecialidadService
 {
     protected override IQueryable<EspecialidadEntity> ApplyOrder(
         IQueryable<EspecialidadEntity> query)

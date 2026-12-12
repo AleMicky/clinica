@@ -27,20 +27,20 @@ public static class RecursosHumanosModule
 {
     public static IServiceCollection AddRecursosHumanosModule(this IServiceCollection services)
     {
-        services.AddScoped<TipoAreaService>();
-        services.AddScoped<AreaService>();
+        services.AddScoped<ITipoAreaService, TipoAreaService>();
+        services.AddScoped<IAreaService, AreaService>();
         services.AddScoped<IAreaImportacionService, AreaImportacionService>();
-        services.AddScoped<CargoService>();
+        services.AddScoped<ICargoService, CargoService>();
         services.AddScoped<ICargoImportacionService, CargoImportacionService>();
-        services.AddScoped<EmpleadoService>();
+        services.AddScoped<IEmpleadoService, EmpleadoService>();
         services.AddScoped<IEmpleadoImportacionService, EmpleadoImportacionService>();
-        services.AddScoped<AsignacionEmpleadoService>();
-        services.AddScoped<EspecialidadService>();
+        services.AddScoped<IAsignacionEmpleadoService, AsignacionEmpleadoService>();
+        services.AddScoped<IEspecialidadService, EspecialidadService>();
         services.AddScoped<IEspecialidadImportacionService, EspecialidadImportacionService>();
-        services.AddScoped<MedicoService>();
+        services.AddScoped<IMedicoService, MedicoService>();
         services.AddScoped<IMedicoImportacionService, MedicoImportacionService>();
-        services.AddScoped<MedicoEspecialidadService>();
-        services.AddScoped<MedicoServicioAcuerdoService>();
+        services.AddScoped<IMedicoEspecialidadService, MedicoEspecialidadService>();
+        services.AddScoped<IMedicoServicioAcuerdoService, MedicoServicioAcuerdoService>();
 
         return services;
     }

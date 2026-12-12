@@ -26,7 +26,7 @@ public static class MonedaEndpoints
     private static async Task<IResult> ListarAsync(
         [AsParameters] PaginationRequest pagination,
         string? search,
-        MonedaService service,
+        IMonedaService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -38,7 +38,7 @@ public static class MonedaEndpoints
 
     private static async Task<IResult> ObtenerAsync(
         int id,
-        MonedaService service,
+        IMonedaService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -49,7 +49,7 @@ public static class MonedaEndpoints
 
     private static async Task<IResult> CrearAsync(
         CreateMonedaRequest request,
-        MonedaService service)
+        IMonedaService service)
     {
         var result = await service.CrearAsync(request);
 
@@ -61,7 +61,7 @@ public static class MonedaEndpoints
     private static async Task<IResult> ActualizarAsync(
         int id,
         UpdateMonedaRequest request,
-        MonedaService service)
+        IMonedaService service)
     {
         return Results.Ok(
             await service.ActualizarAsync(
@@ -71,7 +71,7 @@ public static class MonedaEndpoints
 
     private static async Task<IResult> EliminarAsync(
         int id,
-        MonedaService service)
+        IMonedaService service)
     {
         await service.EliminarAsync(id);
         return Results.NoContent();

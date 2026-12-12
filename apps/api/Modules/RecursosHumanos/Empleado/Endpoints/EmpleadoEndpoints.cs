@@ -81,7 +81,7 @@ public static class EmpleadoEndpoints
     private static async Task<IResult> ListarAsync(
         [AsParameters] PaginationRequest pagination,
         string? search,
-        EmpleadoService service,
+        IEmpleadoService service,
         CancellationToken cancellationToken)
     {
         var result = await service.ListarAsync(
@@ -94,7 +94,7 @@ public static class EmpleadoEndpoints
 
     private static async Task<IResult> ObtenerAsync(
         int id,
-        EmpleadoService service,
+        IEmpleadoService service,
         CancellationToken cancellationToken)
     {
         var result = await service.ObtenerAsync(
@@ -105,7 +105,7 @@ public static class EmpleadoEndpoints
     }
 
     private static async Task<IResult> EmpleadoBaseAsync(
-        EmpleadoService service,
+        IEmpleadoService service,
         CancellationToken cancellationToken)
     {
         var result = await service.EmpleadoBase(
@@ -115,7 +115,7 @@ public static class EmpleadoEndpoints
     }
 
     private static async Task<IResult> EmpleadosPermitidosAsync(
-        EmpleadoService service,
+        IEmpleadoService service,
         CancellationToken cancellationToken)
     {
         var result = await service.EmpleadosPermitidos(
@@ -126,7 +126,7 @@ public static class EmpleadoEndpoints
 
     private static async Task<IResult> CrearAsync(
         CreateEmpleadoRequest request,
-        EmpleadoService service,
+        IEmpleadoService service,
         CancellationToken cancellationToken)
     {
         var result = await service.CrearAsync(
@@ -139,7 +139,7 @@ public static class EmpleadoEndpoints
     private static async Task<IResult> ActualizarAsync(
         int id,
         UpdateEmpleadoRequest request,
-        EmpleadoService service,
+        IEmpleadoService service,
         CancellationToken cancellationToken)
     {
         var result = await service.ActualizarAsync(id, request, cancellationToken);
@@ -148,7 +148,7 @@ public static class EmpleadoEndpoints
 
     private static async Task<IResult> CrearConPersonaAsync(
         EmpleadoPersonaRequest request,
-        EmpleadoService service,
+        IEmpleadoService service,
         CancellationToken cancellationToken)
     {
         var result = await service.CrearConPersonaAsync(
@@ -161,7 +161,7 @@ public static class EmpleadoEndpoints
     private static async Task<IResult> ActualizarConPersonaAsync(
         int id,
         EmpleadoPersonaRequest request,
-        EmpleadoService service,
+        IEmpleadoService service,
         CancellationToken cancellationToken)
     {
         var result = await service.ActualizarConPersonaAsync(id, request, cancellationToken);
@@ -170,7 +170,7 @@ public static class EmpleadoEndpoints
 
     private static async Task<IResult> ActivarAsync(
         int id,
-        EmpleadoService service,
+        IEmpleadoService service,
         CancellationToken cancellationToken)
     {
         await service.ActivarAsync(id, cancellationToken);
@@ -179,7 +179,7 @@ public static class EmpleadoEndpoints
 
     private static async Task<IResult> InactivarAsync(
         int id,
-        EmpleadoService service,
+        IEmpleadoService service,
         CancellationToken cancellationToken)
     {
         await service.InactivarAsync(id, cancellationToken);
@@ -188,7 +188,7 @@ public static class EmpleadoEndpoints
 
     private static async Task<IResult> EliminarAsync(
         int id,
-        EmpleadoService service,
+        IEmpleadoService service,
         CancellationToken cancellationToken)
     {
         await service.EliminarAsync(id, cancellationToken);
@@ -292,7 +292,7 @@ public static class EmpleadoEndpoints
 
     private static async Task<IResult> ExportarExcelAsync(
         string? search,
-        EmpleadoService service,
+        IEmpleadoService service,
         CancellationToken cancellationToken)
     {
         var bytes = await service.ExportarExcelAsync(search, cancellationToken);

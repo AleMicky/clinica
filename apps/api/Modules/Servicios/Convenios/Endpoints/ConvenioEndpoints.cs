@@ -60,7 +60,7 @@ public static class ConvenioEndpoints
     private static async Task<IResult> ListarAsync(
         [AsParameters] PaginationRequest pagination,
         string? search,
-        ConvenioService service,
+        IConvenioService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -72,7 +72,7 @@ public static class ConvenioEndpoints
 
     private static async Task<IResult> ObtenerAsync(
         int id,
-        ConvenioService service,
+        IConvenioService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -83,7 +83,7 @@ public static class ConvenioEndpoints
 
     private static async Task<IResult> CrearAsync(
         CreateConvenioRequest request,
-        ConvenioService service,
+        IConvenioService service,
         CancellationToken cancellationToken)
     {
         var result = await service.CrearAsync(
@@ -98,7 +98,7 @@ public static class ConvenioEndpoints
     private static async Task<IResult> ActualizarAsync(
         int id,
         UpdateConvenioRequest request,
-        ConvenioService service,
+        IConvenioService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -110,7 +110,7 @@ public static class ConvenioEndpoints
 
     private static async Task<IResult> EliminarAsync(
         int id,
-        ConvenioService service,
+        IConvenioService service,
         CancellationToken cancellationToken)
     {
         await service.EliminarAsync(
@@ -124,7 +124,7 @@ public static class ConvenioEndpoints
         int convenioId,
         [AsParameters] PaginationRequest pagination,
         string? search,
-        ConvenioTarifarioService service,
+        IConvenioTarifarioService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -138,7 +138,7 @@ public static class ConvenioEndpoints
     private static async Task<IResult> ObtenerTarifarioAsync(
         int convenioId,
         int id,
-        ConvenioTarifarioService service,
+        IConvenioTarifarioService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -151,7 +151,7 @@ public static class ConvenioEndpoints
     private static async Task<IResult> CrearTarifarioAsync(
         int convenioId,
         CreateConvenioTarifarioRequest request,
-        ConvenioTarifarioService service,
+        IConvenioTarifarioService service,
         CancellationToken cancellationToken)
     {
         var result = await service.CrearAsync(
@@ -168,7 +168,7 @@ public static class ConvenioEndpoints
         int convenioId,
         int id,
         UpdateConvenioTarifarioRequest request,
-        ConvenioTarifarioService service,
+        IConvenioTarifarioService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -182,7 +182,7 @@ public static class ConvenioEndpoints
     private static async Task<IResult> EliminarTarifarioAsync(
         int convenioId,
         int id,
-        ConvenioTarifarioService service,
+        IConvenioTarifarioService service,
         CancellationToken cancellationToken)
     {
         await service.EliminarAsync(

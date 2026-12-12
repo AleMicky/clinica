@@ -8,9 +8,9 @@ public static class VentasModule
     public static IServiceCollection AddVentasModule(
         this IServiceCollection services)
     {
-        services.AddScoped<VentaService>();
-        services.AddScoped<VentaDetalleService>();
-        services.AddScoped<VentaPagadorService>();
+        services.AddScoped<IVentaService, VentaService>();
+        services.AddScoped<IVentaDetalleService, VentaDetalleService>();
+        services.AddScoped<IVentaPagadorService, VentaPagadorService>();
 
         return services;
     }

@@ -70,7 +70,7 @@ public static class TarifarioEndpoints
     private static async Task<IResult> ListarAsync(
         [AsParameters] PaginationRequest pagination,
         string? search,
-        TarifarioService service,
+        ITarifarioService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -82,7 +82,7 @@ public static class TarifarioEndpoints
 
     private static async Task<IResult> ObtenerAsync(
         int id,
-        TarifarioService service,
+        ITarifarioService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -93,7 +93,7 @@ public static class TarifarioEndpoints
 
     private static async Task<IResult> CrearAsync(
         CreateTarifarioRequest request,
-        TarifarioService service,
+        ITarifarioService service,
         CancellationToken cancellationToken)
     {
         var result = await service.CrearAsync(
@@ -108,7 +108,7 @@ public static class TarifarioEndpoints
     private static async Task<IResult> ActualizarAsync(
         int id,
         UpdateTarifarioRequest request,
-        TarifarioService service,
+        ITarifarioService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -120,7 +120,7 @@ public static class TarifarioEndpoints
 
     private static async Task<IResult> EliminarAsync(
         int id,
-        TarifarioService service,
+        ITarifarioService service,
         CancellationToken cancellationToken)
     {
         await service.EliminarAsync(
@@ -134,7 +134,7 @@ public static class TarifarioEndpoints
         int tarifarioId,
         [AsParameters] PaginationRequest pagination,
         string? search,
-        TarifarioDetalleService service,
+        ITarifarioDetalleService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -148,7 +148,7 @@ public static class TarifarioEndpoints
     private static async Task<IResult> ObtenerDetalleAsync(
         int tarifarioId,
         int detalleId,
-        TarifarioDetalleService service,
+        ITarifarioDetalleService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -161,7 +161,7 @@ public static class TarifarioEndpoints
     private static async Task<IResult> CrearDetalleAsync(
         int tarifarioId,
         CreateTarifarioDetalleRequest request,
-        TarifarioDetalleService service,
+        ITarifarioDetalleService service,
         CancellationToken cancellationToken)
     {
         var result = await service.CrearAsync(
@@ -178,7 +178,7 @@ public static class TarifarioEndpoints
         int tarifarioId,
         int detalleId,
         UpdateTarifarioDetalleRequest request,
-        TarifarioDetalleService service,
+        ITarifarioDetalleService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -192,7 +192,7 @@ public static class TarifarioEndpoints
     private static async Task<IResult> EliminarDetalleAsync(
         int tarifarioId,
         int detalleId,
-        TarifarioDetalleService service,
+        ITarifarioDetalleService service,
         CancellationToken cancellationToken)
     {
         await service.EliminarAsync(
@@ -206,7 +206,7 @@ public static class TarifarioEndpoints
     private static async Task<IResult> CrearDetallesCatalogoAsync(
         int tarifarioId,
         TarifarioDetalleCategoriaRequest request,
-        TarifarioDetalleService service,
+        ITarifarioDetalleService service,
         CancellationToken cancellationToken)
     {
         var result = await service.CrearCatalogoAsync(

@@ -14,7 +14,7 @@ public sealed class AlmacenService(AppDbContext dbContext)
         CreateAlmacenRequest,
         UpdateAlmacenRequest,
         AlmacenResponse
-    >(dbContext)
+    >(dbContext), IAlmacenService
 {
     protected override IQueryable<AlmacenEntity> ApplyOrder(
         IQueryable<AlmacenEntity> query)

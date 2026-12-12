@@ -42,7 +42,7 @@ public static class ServicioEndpoints
         int categoriaId,
         [AsParameters] PaginationRequest pagination,
         string? search,
-        ServicioService service,
+        IServicioService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -56,7 +56,7 @@ public static class ServicioEndpoints
     private static async Task<IResult> ServicioTarifarioAsync(
         int categoriaId,
         int? tarifarioId,
-        ServicioService service,
+        IServicioService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -69,7 +69,7 @@ public static class ServicioEndpoints
     private static async Task<IResult> ObtenerAsync(
         int categoriaId,
         int servicioId,
-        ServicioService service,
+        IServicioService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -82,7 +82,7 @@ public static class ServicioEndpoints
     private static async Task<IResult> CrearAsync(
         int categoriaId,
         CreateServicioRequest request,
-        ServicioService service,
+        IServicioService service,
         CancellationToken cancellationToken)
     {
         var result = await service.CrearAsync(
@@ -99,7 +99,7 @@ public static class ServicioEndpoints
         int categoriaId,
         int servicioId,
         UpdateServicioRequest request,
-        ServicioService service,
+        IServicioService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -113,7 +113,7 @@ public static class ServicioEndpoints
     private static async Task<IResult> EliminarAsync(
         int categoriaId,
         int servicioId,
-        ServicioService service,
+        IServicioService service,
         CancellationToken cancellationToken)
     {
         await service.EliminarAsync(

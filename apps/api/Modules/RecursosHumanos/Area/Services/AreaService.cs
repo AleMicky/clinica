@@ -20,7 +20,7 @@ public sealed class AreaService(
         CreateAreaRequest,
         UpdateAreaRequest,
         AreaResponse
-    >(dbContext)
+    >(dbContext), IAreaService
 {
     protected override IQueryable<AreaEntity> BuildQuery()
     {

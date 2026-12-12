@@ -19,7 +19,7 @@ public sealed class AsignacionEmpleadoService(AppDbContext dbContext)
         CreateAsignacionEmpleadoRequest,
         UpdateAsignacionEmpleadoRequest,
         AsignacionEmpleadoResponse
-    >(dbContext)
+    >(dbContext), IAsignacionEmpleadoService
 {
     public async Task<PagedResult<AsignacionEmpleadoResponse>> ListarAsync(
         int? empleadoId,

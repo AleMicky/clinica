@@ -17,7 +17,7 @@ namespace Clinica.Api.Modules.Cajas.DevolucionCobro.Services;
 public sealed class DevolucionCobroService(
     AppDbContext dbContext,
     ICorrelativoService correlativoService
-)
+) : IDevolucionCobroService
 {
     private AppDbContext DbContext { get; } = dbContext;
 

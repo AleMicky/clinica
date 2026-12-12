@@ -32,7 +32,7 @@ public static class AuthEndpoints
 
     private static async Task<IResult> Login(
         LoginRequest request,
-        AuthService service)
+        IAuthService service)
     {
         return Results.Ok(
             await service.LoginAsync(request));
@@ -40,7 +40,7 @@ public static class AuthEndpoints
 
     private static async Task<IResult> Me(
         ClaimsPrincipal user,
-        AuthService service)
+        IAuthService service)
     {
         return Results.Ok(
             await service.MeAsync(user));
@@ -49,7 +49,7 @@ public static class AuthEndpoints
     private static async Task<IResult> ChangePassword(
         ClaimsPrincipal user,
         ChangePasswordRequest request,
-        AuthService service)
+        IAuthService service)
     {
         await service.ChangePasswordAsync(
             user,
@@ -59,7 +59,7 @@ public static class AuthEndpoints
     }
 
     private static async Task<IResult> Logout(
-        AuthService service)
+        IAuthService service)
     {
         return Results.Ok(
             await service.LogoutAsync());
@@ -68,7 +68,7 @@ public static class AuthEndpoints
     private static async Task<IResult> Refresh(
         ClaimsPrincipal user,
         RefreshTokenRequest request,
-        AuthService service)
+        IAuthService service)
     {
         return Results.Ok(
             await service.RefreshAsync(user, request));

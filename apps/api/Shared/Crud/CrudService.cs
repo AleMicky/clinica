@@ -12,6 +12,7 @@ public abstract class CrudService<
     TUpdateRequest,
     TResponse>(
     AppDbContext dbContext)
+    : ICrudService<TCreateRequest, TUpdateRequest, TResponse>
     where TEntity : AuditableEntity
 {
     protected AppDbContext DbContext { get; } = dbContext;
@@ -127,7 +128,7 @@ public abstract class CrudService<
     {
         var entity = await Entities
             .FirstOrDefaultAsync(
-                x => x.Id == id,
+                x => x.Id == id && x.Activo,
                 cancellationToken);
 
         if (entity is null)
@@ -137,7 +138,7 @@ public abstract class CrudService<
             entity,
             cancellationToken);
 
-        Entities.Remove(entity);
+        entity.Activo = false;
 
         await DbContext.SaveChangesAsync(
             cancellationToken);

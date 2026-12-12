@@ -47,7 +47,7 @@ public static class AreaEndpoints
     private static async Task<IResult> ListarAsync(
         [AsParameters] PaginationRequest pagination,
         string? search,
-        AreaService service,
+        IAreaService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -58,7 +58,7 @@ public static class AreaEndpoints
     }
 
     private static async Task<IResult> ArbolAsync(
-        AreaService service,
+        IAreaService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -67,7 +67,7 @@ public static class AreaEndpoints
 
     private static async Task<IResult> SubareasAsync(
         int id,
-        AreaService service,
+        IAreaService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -78,7 +78,7 @@ public static class AreaEndpoints
 
     private static async Task<IResult> ObtenerAsync(
         int id,
-        AreaService service,
+        IAreaService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -89,7 +89,7 @@ public static class AreaEndpoints
 
     private static async Task<IResult> CrearAsync(
         CreateAreaRequest request,
-        AreaService service)
+        IAreaService service)
     {
         var result = await service.CrearAsync(request);
 
@@ -101,7 +101,7 @@ public static class AreaEndpoints
     private static async Task<IResult> ActualizarAsync(
         int id,
         UpdateAreaRequest request,
-        AreaService service)
+        IAreaService service)
     {
         return Results.Ok(
             await service.ActualizarAsync(
@@ -111,7 +111,7 @@ public static class AreaEndpoints
 
     private static async Task<IResult> EliminarAsync(
         int id,
-        AreaService service)
+        IAreaService service)
     {
         await service.EliminarAsync(id);
         return Results.NoContent();
@@ -206,7 +206,7 @@ public static class AreaEndpoints
 
     private static async Task<IResult> ExportarExcelAsync(
         string? search,
-        AreaService service,
+        IAreaService service,
         CancellationToken cancellationToken)
     {
         var bytes = await service.ExportarExcelAsync(search, cancellationToken);
