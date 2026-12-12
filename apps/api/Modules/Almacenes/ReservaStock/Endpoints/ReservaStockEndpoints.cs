@@ -1,3 +1,4 @@
+using Clinica.Api.Shared.Authorization;
 using Clinica.Api.Modules.Almacenes.ReservaStock.Dtos;
 using Clinica.Api.Modules.Almacenes.ReservaStock.Enums;
 using Clinica.Api.Modules.Almacenes.ReservaStock.Services;
@@ -14,7 +15,8 @@ public static class ReservaStockEndpoints
         var group = app
             .MapGroup("/reservas-stock")
             .WithTags("Reservas de Stock")
-            .RequireAuthorization();
+            .RequireAuthorization()
+            .RequireMenuAccess([MenuCodes.Existencias, MenuCodes.FarmaciaDispensaciones, MenuCodes.QuirofanoCirugias], MenuCodes.LecturaStock);
 
         group.MapGet("/", ListarAsync)
             .WithName("ListarReservasStock");

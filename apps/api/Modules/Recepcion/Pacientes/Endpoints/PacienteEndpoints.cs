@@ -1,3 +1,4 @@
+using Clinica.Api.Shared.Authorization;
 using Clinica.Api.Modules.Recepcion.Pacientes.Dtos;
 using Clinica.Api.Modules.Recepcion.Pacientes.Services;
 using Clinica.Api.Shared.Pagination;
@@ -14,7 +15,8 @@ public static class PacienteEndpoints
         var group = app
             .MapGroup("/pacientes")
             .WithTags("Pacientes")
-            .RequireAuthorization();
+            .RequireAuthorization()
+            .RequireMenuAccess([MenuCodes.Pacientes, MenuCodes.Admisiones], MenuCodes.LecturaPacientes);
 
         MapConvenios(group);
 

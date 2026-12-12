@@ -1,3 +1,4 @@
+using Clinica.Api.Shared.Authorization;
 using Clinica.Api.Modules.Recepcion.Admision.Dtos;
 using Clinica.Api.Modules.Recepcion.Admision.Entity;
 using Clinica.Api.Modules.Recepcion.Admision.Enums;
@@ -15,7 +16,8 @@ public static class AdmisionEndpoints
         var group = app
             .MapGroup("/admisiones")
             .WithTags("Admisiones")
-            .RequireAuthorization();
+            .RequireAuthorization()
+            .RequireMenuAccess([MenuCodes.Admisiones], MenuCodes.LecturaPacientes);
 
         MapAdmisiones(group);
         MapDetalles(group);

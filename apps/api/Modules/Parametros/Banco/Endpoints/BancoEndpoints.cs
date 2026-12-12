@@ -1,3 +1,4 @@
+using Clinica.Api.Shared.Authorization;
 using Clinica.Api.Modules.Parametros.Banco.Dtos;
 using Clinica.Api.Modules.Parametros.Banco.Services;
 using Clinica.Api.Shared.Pagination;
@@ -13,7 +14,8 @@ public static class BancoEndpoints
         var group = app
             .MapGroup("/bancos")
             .WithTags("Bancos")
-            .RequireAuthorization();
+            .RequireAuthorization()
+            .RequireMenuAccess([MenuCodes.BancosCuentas], []);
 
         MapBancos(group);
         MapCuentas(group);

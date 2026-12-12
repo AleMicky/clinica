@@ -1,3 +1,4 @@
+using Clinica.Api.Shared.Authorization;
 using Clinica.Api.Modules.Almacenes.ConsumoInterno.Dtos;
 using Clinica.Api.Modules.Almacenes.ConsumoInterno.Enums;
 using Clinica.Api.Modules.Almacenes.ConsumoInterno.Services;
@@ -14,7 +15,8 @@ public static class ConsumoInternoEndpoints
         var group = app
             .MapGroup("/consumos-interno")
             .WithTags("Consumos Internos")
-            .RequireAuthorization();
+            .RequireAuthorization()
+            .RequireMenuAccess([MenuCodes.ConsumosInternos]);
 
         group.MapGet("/", ListarAsync)
             .WithName("ListarConsumosInterno");

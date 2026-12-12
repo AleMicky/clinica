@@ -1,3 +1,4 @@
+using Clinica.Api.Shared.Authorization;
 using Clinica.Api.Modules.Cajas.Cobro.Dtos;
 using Clinica.Api.Modules.Cajas.Cobro.Enums;
 using Clinica.Api.Modules.Cajas.Cobro.Services;
@@ -15,7 +16,8 @@ public static class CobroEndpoints
         var group = app
             .MapGroup("/cobros")
             .WithTags("Cobros")
-            .RequireAuthorization();
+            .RequireAuthorization()
+            .RequireMenuAccess([MenuCodes.Cobros, MenuCodes.MiTurnoCaja], [MenuCodes.Cobros, MenuCodes.ReportesCobros, MenuCodes.MiTurnoCaja, MenuCodes.ArqueosCierres, MenuCodes.Ventas]);
 
         group.MapGet("/", ListarAsync)
             .WithName("ListarCobros");

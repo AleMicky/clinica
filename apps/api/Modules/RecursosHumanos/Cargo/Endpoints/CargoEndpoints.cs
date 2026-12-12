@@ -1,3 +1,4 @@
+using Clinica.Api.Shared.Authorization;
 using Clinica.Api.Modules.RecursosHumanos.Cargo.Dtos;
 using Clinica.Api.Modules.RecursosHumanos.Cargo.Services;
 using Clinica.Api.Shared.Pagination;
@@ -14,7 +15,8 @@ public static class CargoEndpoints
         var group = app
             .MapGroup("/cargos")
             .WithTags("Cargos")
-            .RequireAuthorization();
+            .RequireAuthorization()
+            .RequireMenuAccess([MenuCodes.Cargos], []);
 
         group.MapGet("/", ListarAsync).WithName("ListarCargos");
         group.MapGet("/{id:int}", ObtenerAsync).WithName("ObtenerCargo");

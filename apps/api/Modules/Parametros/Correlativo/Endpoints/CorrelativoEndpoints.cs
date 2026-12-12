@@ -1,3 +1,4 @@
+using Clinica.Api.Shared.Authorization;
 using Clinica.Api.Modules.Parametros.Correlativo.Dtos;
 using Clinica.Api.Modules.Parametros.Correlativo.Services;
 
@@ -11,7 +12,7 @@ public static class CorrelativoEndpoints
         var group = app
             .MapGroup("/correlativos")
             .WithTags("Correlativos")
-            .RequireAuthorization();
+            .RequireAuthorization(Policies.Administrador);
 
         group.MapGet("/", ListarAsync).WithName("ListarCorrelativos");
         group.MapGet("/{id:int}", ObtenerAsync).WithName("ObtenerCorrelativo");

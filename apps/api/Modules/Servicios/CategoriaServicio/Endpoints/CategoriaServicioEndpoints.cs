@@ -1,3 +1,4 @@
+using Clinica.Api.Shared.Authorization;
 using Clinica.Api.Modules.Servicios.CategoriaServicio.Dtos;
 using Clinica.Api.Modules.Servicios.CategoriaServicio.Services;
 using Clinica.Api.Shared.Pagination;
@@ -13,7 +14,8 @@ public static class CategoriaServicioEndpoints
         var group = app
             .MapGroup("/categorias-servicios")
             .WithTags("Categorías de Servicio")
-            .RequireAuthorization();
+            .RequireAuthorization()
+            .RequireMenuAccess([MenuCodes.CategoriasServicios], []);
 
         group.MapGet("/", ListarAsync)
             .WithName("ListarCategoriasServicio");

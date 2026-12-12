@@ -1,3 +1,4 @@
+using Clinica.Api.Shared.Authorization;
 using Clinica.Api.Modules.Cajas.Caja.Dtos;
 using Clinica.Api.Modules.Cajas.Caja.Services;
 using Clinica.Api.Shared.Pagination;
@@ -13,7 +14,8 @@ public static class CajaEndpoints
         var group = app
             .MapGroup("/cajas")
             .WithTags("Cajas")
-            .RequireAuthorization();
+            .RequireAuthorization()
+            .RequireMenuAccess([MenuCodes.PuntosCaja], []);
 
         group.MapGet("/", ListarAsync)
             .WithName("ListarCajas");

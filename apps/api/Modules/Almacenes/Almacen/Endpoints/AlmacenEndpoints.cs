@@ -1,3 +1,4 @@
+using Clinica.Api.Shared.Authorization;
 using Clinica.Api.Modules.Almacenes.Almacen.Dtos;
 using Clinica.Api.Modules.Almacenes.Almacen.Services;
 using Clinica.Api.Shared.Pagination;
@@ -13,7 +14,8 @@ public static class AlmacenEndpoints
         var group = app
             .MapGroup("/almacenes")
             .WithTags("Almacenes")
-            .RequireAuthorization();
+            .RequireAuthorization()
+            .RequireMenuAccess([MenuCodes.AlmacenPuntos], []);
 
         group.MapGet("/", ListarAsync)
             .WithName("ListarAlmacenes");

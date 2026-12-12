@@ -1,3 +1,4 @@
+using Clinica.Api.Shared.Authorization;
 using Clinica.Api.Modules.Farmacia.Dispensacion.Dtos;
 using Clinica.Api.Modules.Farmacia.Dispensacion.Enums;
 using Clinica.Api.Modules.Farmacia.Dispensacion.Services;
@@ -11,7 +12,8 @@ public static class DispensacionEndpoints
     {
         var group = app.MapGroup("/farmacia/dispensaciones")
             .WithTags("Farmacia - Dispensación")
-            .RequireAuthorization();
+            .RequireAuthorization()
+            .RequireMenuAccess([MenuCodes.FarmaciaDispensaciones], [MenuCodes.FarmaciaDispensaciones, MenuCodes.Cobros, MenuCodes.MiTurnoCaja]);
 
         group.MapGet("/", ListarAsync)
             .WithName("ListarDispensaciones");

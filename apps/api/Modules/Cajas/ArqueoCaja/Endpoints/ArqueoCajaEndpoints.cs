@@ -1,3 +1,4 @@
+using Clinica.Api.Shared.Authorization;
 using Clinica.Api.Modules.Cajas.ArqueoCaja.Dtos;
 using Clinica.Api.Modules.Cajas.ArqueoCaja.Services;
 using Clinica.Api.Shared.Constants;
@@ -14,7 +15,8 @@ public static class ArqueoCajaEndpoints
         var group = app
             .MapGroup("/arqueos-caja")
             .WithTags("Arqueos de Caja")
-            .RequireAuthorization();
+            .RequireAuthorization()
+            .RequireMenuAccess([MenuCodes.ArqueosCierres, MenuCodes.TurnosCaja, MenuCodes.MiTurnoCaja]);
 
         group.MapGet("/", ListarAsync)
             .WithName("ListarArqueosCaja");

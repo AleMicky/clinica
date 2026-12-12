@@ -1,3 +1,4 @@
+using Clinica.Api.Shared.Authorization;
 using Clinica.Api.Modules.Parametros.MetodoPago.Dtos;
 using Clinica.Api.Modules.Parametros.MetodoPago.Services;
 using Clinica.Api.Shared.Pagination;
@@ -13,7 +14,8 @@ public static class MetodoPagoEndpoints
         var group = app
             .MapGroup("/metodos-pago")
             .WithTags("Métodos de Pago")
-            .RequireAuthorization();
+            .RequireAuthorization()
+            .RequireMenuAccess([MenuCodes.MetodosPago], []);
 
         group.MapGet("/", ListarAsync).WithName("ListarMetodosPago");
         group.MapGet("/{id:int}", ObtenerAsync).WithName("ObtenerMetodoPago");

@@ -1,3 +1,4 @@
+using Clinica.Api.Shared.Authorization;
 using Clinica.Api.Modules.Almacenes.Existencia.Dtos;
 using Clinica.Api.Modules.Almacenes.Existencia.Services;
 using Clinica.Api.Shared.Pagination;
@@ -13,7 +14,8 @@ public static class ExistenciaEndpoints
         var group = app
             .MapGroup("/existencias")
             .WithTags("Existencias")
-            .RequireAuthorization();
+            .RequireAuthorization()
+            .RequireMenuAccess([MenuCodes.Existencias], MenuCodes.LecturaStock);
 
         group.MapGet("/", ListarAsync)
             .WithName("ListarExistencias");

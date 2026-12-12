@@ -1,3 +1,4 @@
+using Clinica.Api.Shared.Authorization;
 using Clinica.Api.Modules.Ventas.Venta.Dtos;
 using Clinica.Api.Modules.Ventas.Venta.Enums;
 using Clinica.Api.Modules.Ventas.Venta.Services;
@@ -15,7 +16,8 @@ public static class VentaEndpoints
         var group = app
             .MapGroup("/ventas")
             .WithTags("Ventas")
-            .RequireAuthorization();
+            .RequireAuthorization()
+            .RequireMenuAccess([MenuCodes.Ventas], [MenuCodes.Ventas, MenuCodes.ReportesVentas, MenuCodes.Cobros, MenuCodes.MiTurnoCaja, MenuCodes.FarmaciaDispensaciones]);
 
         group.MapGet("/", ListarAsync)
             .WithName("ListarVentas");

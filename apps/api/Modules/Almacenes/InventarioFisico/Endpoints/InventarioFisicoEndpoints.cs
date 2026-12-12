@@ -1,3 +1,4 @@
+using Clinica.Api.Shared.Authorization;
 using Clinica.Api.Modules.Almacenes.InventarioFisico.Dtos;
 using Clinica.Api.Modules.Almacenes.InventarioFisico.Enums;
 using Clinica.Api.Modules.Almacenes.InventarioFisico.Services;
@@ -14,7 +15,8 @@ public static class InventarioFisicoEndpoints
         var group = app
             .MapGroup("/inventarios-fisicos")
             .WithTags("Inventarios Físicos")
-            .RequireAuthorization();
+            .RequireAuthorization()
+            .RequireMenuAccess([MenuCodes.InventariosFisicos]);
 
         group.MapGet("/", ListarAsync)
             .WithName("ListarInventariosFisicos");

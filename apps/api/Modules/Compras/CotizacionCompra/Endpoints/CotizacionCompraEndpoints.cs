@@ -1,3 +1,4 @@
+using Clinica.Api.Shared.Authorization;
 using Clinica.Api.Modules.Compras.CotizacionCompra.Dtos;
 using Clinica.Api.Modules.Compras.CotizacionCompra.Enums;
 using Clinica.Api.Modules.Compras.CotizacionCompra.Services;
@@ -14,7 +15,8 @@ public static class CotizacionCompraEndpoints
         var group = app
             .MapGroup("/cotizaciones-compra")
             .WithTags("Cotizaciones de Compra")
-            .RequireAuthorization();
+            .RequireAuthorization()
+            .RequireMenuAccess([MenuCodes.CotizacionesCompra], MenuCodes.Compras);
 
         group.MapGet("/", ListarAsync)
             .WithName("ListarCotizacionesCompra");

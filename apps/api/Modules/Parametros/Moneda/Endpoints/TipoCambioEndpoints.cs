@@ -1,3 +1,4 @@
+using Clinica.Api.Shared.Authorization;
 using Clinica.Api.Modules.Parametros.Moneda.Dtos;
 using Clinica.Api.Modules.Parametros.Moneda.Services;
 using Clinica.Api.Shared.Pagination;
@@ -12,7 +13,8 @@ public static class TipoCambioEndpoints
         var group = app
             .MapGroup("/tipos-cambio")
             .WithTags("Tipos de Cambio")
-            .RequireAuthorization();
+            .RequireAuthorization()
+            .RequireMenuAccess([MenuCodes.TipoCambio], []);
 
         group.MapGet("/", ListarAsync).WithName("ListarTiposCambio");
         group.MapGet("/{id:int}", ObtenerAsync).WithName("ObtenerTipoCambio");

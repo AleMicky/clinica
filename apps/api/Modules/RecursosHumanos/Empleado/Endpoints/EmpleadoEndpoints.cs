@@ -1,3 +1,4 @@
+using Clinica.Api.Shared.Authorization;
 using Clinica.Api.Modules.RecursosHumanos.Empleado.Dtos;
 using Clinica.Api.Modules.RecursosHumanos.Empleado.Services;
 using Clinica.Api.Shared.Pagination;
@@ -14,7 +15,8 @@ public static class EmpleadoEndpoints
         var group = app
             .MapGroup("/empleados")
             .WithTags("Empleados")
-            .RequireAuthorization();
+            .RequireAuthorization()
+            .RequireMenuAccess([MenuCodes.Empleados], [MenuCodes.Empleados, MenuCodes.Medicos, MenuCodes.AsignacionesEmpleado, MenuCodes.Usuarios, MenuCodes.Personas, MenuCodes.Admisiones, MenuCodes.QuirofanoCirugias]);
 
         // CONSULTAS
         group.MapGet("/", ListarAsync)

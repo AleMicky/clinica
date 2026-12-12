@@ -1,3 +1,4 @@
+using Clinica.Api.Shared.Authorization;
 using Clinica.Api.Modules.Parametros.Catalogo.Dtos;
 using Clinica.Api.Modules.Parametros.Catalogo.Services;
 using Clinica.Api.Modules.Parametros.Catalogo.Validators;
@@ -13,7 +14,8 @@ public static class CatalogoEndpoints
         var group = app
             .MapGroup("/catalogos")
             .WithTags("Catálogos")
-            .RequireAuthorization();
+            .RequireAuthorization()
+            .RequireMenuAccess([MenuCodes.Catalogos], []);
 
         MapGrupos(group);
         MapItems(group);

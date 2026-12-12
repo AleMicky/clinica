@@ -1,3 +1,4 @@
+using Clinica.Api.Shared.Authorization;
 using Clinica.Api.Modules.RecursosHumanos.Medico.Dtos;
 using Clinica.Api.Modules.RecursosHumanos.Medico.Services;
 using Clinica.Api.Shared.Pagination;
@@ -13,7 +14,8 @@ public static class MedicoServicioAcuerdoEndpoints
         var group = app
             .MapGroup("/empleados/{empleadoId:int}/medicos/{medicoId:int}/servicios-acuerdo")
             .WithTags("Acuerdos de Servicio del Médico")
-            .RequireAuthorization();
+            .RequireAuthorization()
+            .RequireMenuAccess([MenuCodes.Medicos], [MenuCodes.Medicos, MenuCodes.Ventas]);
 
         group.MapGet("/", ListarAsync)
             .WithName("ListarMedicoServicioAcuerdos");

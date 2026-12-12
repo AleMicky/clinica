@@ -1,3 +1,4 @@
+using Clinica.Api.Shared.Authorization;
 using Clinica.Api.Modules.Almacenes.Marca.Dtos;
 using Clinica.Api.Modules.Almacenes.Marca.Services;
 using Clinica.Api.Shared.Pagination;
@@ -14,7 +15,8 @@ public static class MarcaEndpoints
         var group = app
             .MapGroup("/marcas")
             .WithTags("Marcas")
-            .RequireAuthorization();
+            .RequireAuthorization()
+            .RequireMenuAccess([MenuCodes.Marcas], []);
 
         group.MapGet("/", ListarAsync)
             .WithName("ListarMarcas");

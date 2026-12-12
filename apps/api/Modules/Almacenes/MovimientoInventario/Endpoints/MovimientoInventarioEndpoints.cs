@@ -1,3 +1,4 @@
+using Clinica.Api.Shared.Authorization;
 using Clinica.Api.Modules.Almacenes.MovimientoInventario.Dtos;
 using Clinica.Api.Modules.Almacenes.MovimientoInventario.Services;
 using Clinica.Api.Shared.Pagination;
@@ -13,7 +14,8 @@ public static class MovimientoInventarioEndpoints
         var group = app
             .MapGroup("/movimientos-inventario")
             .WithTags("Movimientos de Inventario")
-            .RequireAuthorization();
+            .RequireAuthorization()
+            .RequireMenuAccess([MenuCodes.MovimientosInventario], MenuCodes.LecturaStock);
 
         group.MapGet("/", ListarAsync)
             .WithName("ListarMovimientosInventario");

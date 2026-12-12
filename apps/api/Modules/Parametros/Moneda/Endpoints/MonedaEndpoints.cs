@@ -1,3 +1,4 @@
+using Clinica.Api.Shared.Authorization;
 using Clinica.Api.Modules.Parametros.Moneda.Dtos;
 using Clinica.Api.Modules.Parametros.Moneda.Services;
 using Clinica.Api.Shared.Pagination;
@@ -12,7 +13,8 @@ public static class MonedaEndpoints
         var group = app
             .MapGroup("/monedas")
             .WithTags("Monedas")
-            .RequireAuthorization();
+            .RequireAuthorization()
+            .RequireMenuAccess([MenuCodes.Monedas], []);
 
         group.MapGet("/", ListarAsync).WithName("ListarMonedas");
         group.MapGet("/{id:int}", ObtenerAsync).WithName("ObtenerMoneda");

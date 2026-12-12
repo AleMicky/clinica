@@ -1,3 +1,4 @@
+using Clinica.Api.Shared.Authorization;
 using Clinica.Api.Modules.Cajas.MovimientoCaja.Dtos;
 using Clinica.Api.Modules.Cajas.MovimientoCaja.Services;
 using Clinica.Api.Shared.Constants;
@@ -14,7 +15,8 @@ public static class MovimientoCajaEndpoints
         var group = app
             .MapGroup("/movimientos-caja")
             .WithTags("Movimientos de Caja")
-            .RequireAuthorization();
+            .RequireAuthorization()
+            .RequireMenuAccess([MenuCodes.MovimientosCaja, MenuCodes.MiTurnoCaja], [MenuCodes.MovimientosCaja, MenuCodes.ReportesMovimientos, MenuCodes.MiTurnoCaja, MenuCodes.ArqueosCierres]);
 
         group.MapGet("/", ListarAsync)
             .WithName("ListarMovimientosCaja");

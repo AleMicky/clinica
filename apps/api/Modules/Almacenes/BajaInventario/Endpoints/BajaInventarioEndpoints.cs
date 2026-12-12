@@ -1,3 +1,4 @@
+using Clinica.Api.Shared.Authorization;
 using Clinica.Api.Modules.Almacenes.BajaInventario.Dtos;
 using Clinica.Api.Modules.Almacenes.BajaInventario.Enums;
 using Clinica.Api.Modules.Almacenes.BajaInventario.Services;
@@ -14,7 +15,8 @@ public static class BajaInventarioEndpoints
         var group = app
             .MapGroup("/bajas-inventario")
             .WithTags("Bajas de Inventario")
-            .RequireAuthorization();
+            .RequireAuthorization()
+            .RequireMenuAccess([MenuCodes.BajasInventario]);
 
         group.MapGet("/", ListarAsync)
             .WithName("ListarBajasInventario");

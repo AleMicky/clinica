@@ -1,3 +1,4 @@
+using Clinica.Api.Shared.Authorization;
 using Clinica.Api.Modules.RecursosHumanos.AsignacionEmpleado.Dtos;
 using Clinica.Api.Modules.RecursosHumanos.AsignacionEmpleado.Services;
 using Clinica.Api.Shared.Pagination;
@@ -13,7 +14,8 @@ public static class AsignacionEmpleadoEndpoints
         var group = app
             .MapGroup("/asignaciones-empleado")
             .WithTags("Asignaciones de Empleado")
-            .RequireAuthorization();
+            .RequireAuthorization()
+            .RequireMenuAccess([MenuCodes.AsignacionesEmpleado, MenuCodes.Empleados, MenuCodes.Medicos]);
 
         group.MapGet("/", ListarAsync).WithName("ListarAsignacionesEmpleado");
         group.MapGet("/{id:int}", ObtenerAsync).WithName("ObtenerAsignacionEmpleado");

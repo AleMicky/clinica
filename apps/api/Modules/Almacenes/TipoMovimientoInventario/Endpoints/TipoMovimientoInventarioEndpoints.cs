@@ -1,3 +1,4 @@
+using Clinica.Api.Shared.Authorization;
 using Clinica.Api.Modules.Almacenes.TipoMovimientoInventario.Dtos;
 using Clinica.Api.Modules.Almacenes.TipoMovimientoInventario.Enums;
 using Clinica.Api.Modules.Almacenes.TipoMovimientoInventario.Services;
@@ -14,7 +15,8 @@ public static class TipoMovimientoInventarioEndpoints
         var group = app
             .MapGroup("/tipos-movimiento-inventario")
             .WithTags("Tipos de Movimiento de Inventario")
-            .RequireAuthorization();
+            .RequireAuthorization()
+            .RequireMenuAccess([MenuCodes.TiposMovimiento], []);
 
         group.MapGet("/", ListarAsync)
             .WithName("ListarTiposMovimientoInventario");

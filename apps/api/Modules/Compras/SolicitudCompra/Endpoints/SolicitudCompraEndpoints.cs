@@ -1,3 +1,4 @@
+using Clinica.Api.Shared.Authorization;
 using Clinica.Api.Modules.Compras.SolicitudCompra.Dtos;
 using Clinica.Api.Modules.Compras.SolicitudCompra.Enums;
 using Clinica.Api.Modules.Compras.SolicitudCompra.Services;
@@ -14,7 +15,8 @@ public static class SolicitudCompraEndpoints
         var group = app
             .MapGroup("/solicitudes-compra")
             .WithTags("Solicitudes de Compra")
-            .RequireAuthorization();
+            .RequireAuthorization()
+            .RequireMenuAccess([MenuCodes.SolicitudesCompra], MenuCodes.Compras);
 
         group.MapGet("/", ListarAsync)
             .WithName("ListarSolicitudesCompra");

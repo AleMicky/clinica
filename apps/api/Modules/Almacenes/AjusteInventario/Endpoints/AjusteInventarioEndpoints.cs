@@ -1,3 +1,4 @@
+using Clinica.Api.Shared.Authorization;
 using Clinica.Api.Modules.Almacenes.AjusteInventario.Dtos;
 using Clinica.Api.Modules.Almacenes.AjusteInventario.Enums;
 using Clinica.Api.Modules.Almacenes.AjusteInventario.Services;
@@ -14,7 +15,8 @@ public static class AjusteInventarioEndpoints
         var group = app
             .MapGroup("/ajustes-inventario")
             .WithTags("Ajustes de Inventario")
-            .RequireAuthorization();
+            .RequireAuthorization()
+            .RequireMenuAccess([MenuCodes.AjustesInventario]);
 
         group.MapGet("/", ListarAsync)
             .WithName("ListarAjustesInventario");

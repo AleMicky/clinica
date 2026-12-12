@@ -1,3 +1,4 @@
+using Clinica.Api.Shared.Authorization;
 using Clinica.Api.Modules.Almacenes.PartidaInventario.Dtos;
 using Clinica.Api.Modules.Almacenes.PartidaInventario.Services;
 using Clinica.Api.Shared.Pagination;
@@ -13,7 +14,8 @@ public static class PartidaInventarioEndpoints
         var group = app
             .MapGroup("/partidas-inventario")
             .WithTags("Partidas de Inventario")
-            .RequireAuthorization();
+            .RequireAuthorization()
+            .RequireMenuAccess([MenuCodes.ExistenciasPartidas], MenuCodes.LecturaStock);
 
         group.MapGet("/", ListarAsync)
             .WithName("ListarPartidasInventario");

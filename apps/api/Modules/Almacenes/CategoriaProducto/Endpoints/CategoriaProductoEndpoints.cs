@@ -1,3 +1,4 @@
+using Clinica.Api.Shared.Authorization;
 using Clinica.Api.Modules.Almacenes.CategoriaProducto.Dtos;
 using Clinica.Api.Modules.Almacenes.CategoriaProducto.Services;
 using Clinica.Api.Shared.Pagination;
@@ -13,7 +14,8 @@ public static class CategoriaProductoEndpoints
         var group = app
             .MapGroup("/categorias-producto")
             .WithTags("Categorías de Producto")
-            .RequireAuthorization();
+            .RequireAuthorization()
+            .RequireMenuAccess([MenuCodes.CategoriasProducto], []);
 
         group.MapGet("/", ListarAsync)
             .WithName("ListarCategoriasProducto");

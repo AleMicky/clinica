@@ -1,3 +1,4 @@
+using Clinica.Api.Shared.Authorization;
 using Clinica.Api.Modules.RecursosHumanos.Especialidad.Dtos;
 using Clinica.Api.Modules.RecursosHumanos.Especialidad.Services;
 using Clinica.Api.Shared.Pagination;
@@ -14,7 +15,8 @@ public static class EspecialidadEndpoints
         var group = app
             .MapGroup("/especialidades")
             .WithTags("Especialidades")
-            .RequireAuthorization();
+            .RequireAuthorization()
+            .RequireMenuAccess([MenuCodes.Especialidades], []);
 
         group.MapGet("/", ListarAsync)
             .WithName("ListarEspecialidades");

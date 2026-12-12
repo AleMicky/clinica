@@ -1,3 +1,4 @@
+using Clinica.Api.Shared.Authorization;
 using Clinica.Api.Modules.RecursosHumanos.Area.Dtos;
 using Clinica.Api.Modules.RecursosHumanos.Area.Services;
 using Clinica.Api.Shared.Pagination;
@@ -13,7 +14,8 @@ public static class AreaEndpoints
         var group = app
             .MapGroup("/areas")
             .WithTags("Áreas")
-            .RequireAuthorization();
+            .RequireAuthorization()
+            .RequireMenuAccess([MenuCodes.Areas], []);
 
         group.MapGet("/", ListarAsync).WithName("ListarAreas");
         group.MapGet("/arbol", ArbolAsync).WithName("ArbolAreas");

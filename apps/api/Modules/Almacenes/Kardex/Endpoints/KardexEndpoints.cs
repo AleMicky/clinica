@@ -1,3 +1,4 @@
+using Clinica.Api.Shared.Authorization;
 using Clinica.Api.Modules.Almacenes.Kardex.Services;
 
 namespace Clinica.Api.Modules.Almacenes.Kardex.Endpoints;
@@ -10,7 +11,8 @@ public static class KardexEndpoints
         var group = app
             .MapGroup("/kardex")
             .WithTags("Kardex")
-            .RequireAuthorization();
+            .RequireAuthorization()
+            .RequireMenuAccess([MenuCodes.Existencias], MenuCodes.LecturaStock);
 
         group.MapGet("/", ObtenerKardexAsync)
             .WithName("ObtenerKardex");

@@ -1,3 +1,4 @@
+using Clinica.Api.Shared.Authorization;
 using Clinica.Api.Modules.Almacenes.AlertasStock.Enums;
 using Clinica.Api.Modules.Almacenes.AlertasStock.Services;
 
@@ -11,7 +12,8 @@ public static class AlertasStockEndpoints
         var group = app
             .MapGroup("/alertas-stock")
             .WithTags("Alertas de Stock")
-            .RequireAuthorization();
+            .RequireAuthorization()
+            .RequireMenuAccess([MenuCodes.Existencias], MenuCodes.LecturaStock);
 
         group.MapGet("/", ObtenerAlertasAsync)
             .WithName("ObtenerAlertasStock");

@@ -1,3 +1,4 @@
+using Clinica.Api.Shared.Authorization;
 using Clinica.Api.Modules.Servicios.Tarifas.Dtos;
 using Clinica.Api.Modules.Servicios.Tarifas.Services;
 using Clinica.Api.Shared.Pagination;
@@ -13,7 +14,8 @@ public static class TarifarioEndpoints
         var group = app
             .MapGroup("/tarifarios")
             .WithTags("Tarifarios")
-            .RequireAuthorization();
+            .RequireAuthorization()
+            .RequireMenuAccess([MenuCodes.Tarifarios], []);
 
         MapTarifarios(group);
         MapDetalles(group);

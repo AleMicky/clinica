@@ -1,3 +1,4 @@
+using Clinica.Api.Shared.Authorization;
 using Clinica.Api.Modules.Seguridad.Personas.Dtos;
 using Clinica.Api.Modules.Seguridad.Personas.Services;
 using Clinica.Api.Shared.Pagination;
@@ -13,7 +14,8 @@ public static class PersonaEndpoints
         var group = app
             .MapGroup("/personas")
             .WithTags("Personas")
-            .RequireAuthorization();
+            .RequireAuthorization()
+            .RequireMenuAccess([MenuCodes.Personas, MenuCodes.Pacientes, MenuCodes.Empleados], [MenuCodes.Personas, MenuCodes.Usuarios, MenuCodes.Pacientes, MenuCodes.Empleados, MenuCodes.Admisiones]);
 
         group.MapGet("/", ListarAsync).WithName("ListarPersonas");
         group.MapGet("/{id:int}", ObtenerAsync).WithName("ObtenerPersona");

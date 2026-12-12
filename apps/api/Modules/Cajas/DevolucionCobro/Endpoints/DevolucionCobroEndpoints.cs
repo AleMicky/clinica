@@ -1,3 +1,4 @@
+using Clinica.Api.Shared.Authorization;
 using Clinica.Api.Modules.Cajas.DevolucionCobro.Dtos;
 using Clinica.Api.Modules.Cajas.DevolucionCobro.Services;
 using Clinica.Api.Shared.Constants;
@@ -14,7 +15,8 @@ public static class DevolucionCobroEndpoints
         var group = app
             .MapGroup("/devoluciones-cobro")
             .WithTags("Devoluciones de Cobro")
-            .RequireAuthorization();
+            .RequireAuthorization()
+            .RequireMenuAccess([MenuCodes.Cobros, MenuCodes.ReportesCobros]);
 
         group.MapGet("/", ListarAsync).WithName("ListarDevolucionesCobro");
         group.MapGet("/{id:int}", ObtenerAsync).WithName("ObtenerDevolucionCobro");

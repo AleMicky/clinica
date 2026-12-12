@@ -1,3 +1,4 @@
+using Clinica.Api.Shared.Authorization;
 using Clinica.Api.Modules.Compras.OrdenCompra.Dtos;
 using Clinica.Api.Modules.Compras.OrdenCompra.Enums;
 using Clinica.Api.Modules.Compras.OrdenCompra.Services;
@@ -14,7 +15,8 @@ public static class OrdenCompraEndpoints
         var group = app
             .MapGroup("/ordenes-compra")
             .WithTags("Ordenes de Compra")
-            .RequireAuthorization();
+            .RequireAuthorization()
+            .RequireMenuAccess([MenuCodes.OrdenesCompra], MenuCodes.Compras);
 
         group.MapGet("/", ListarAsync)
             .WithName("ListarOrdenesCompra");

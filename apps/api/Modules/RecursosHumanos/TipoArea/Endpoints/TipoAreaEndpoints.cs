@@ -1,3 +1,4 @@
+using Clinica.Api.Shared.Authorization;
 using Clinica.Api.Modules.RecursosHumanos.TipoArea.Dtos;
 using Clinica.Api.Modules.RecursosHumanos.TipoArea.Services;
 using Clinica.Api.Shared.Pagination;
@@ -12,7 +13,8 @@ public static class TipoAreaEndpoints
         var group = app
             .MapGroup("/tipos-area")
             .WithTags("Tipos de Área")
-            .RequireAuthorization();
+            .RequireAuthorization()
+            .RequireMenuAccess([MenuCodes.TiposArea], []);
 
         group.MapGet("/", ListarAsync).WithName("ListarTiposArea");
         group.MapGet("/{id:int}", ObtenerAsync).WithName("ObtenerTipoArea");

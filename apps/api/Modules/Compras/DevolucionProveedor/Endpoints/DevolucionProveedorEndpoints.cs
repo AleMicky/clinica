@@ -1,3 +1,4 @@
+using Clinica.Api.Shared.Authorization;
 using Clinica.Api.Modules.Compras.DevolucionProveedor.Dtos;
 using Clinica.Api.Modules.Compras.DevolucionProveedor.Enums;
 using Clinica.Api.Modules.Compras.DevolucionProveedor.Services;
@@ -14,7 +15,8 @@ public static class DevolucionProveedorEndpoints
         var group = app
             .MapGroup("/devoluciones-proveedor")
             .WithTags("Devoluciones a Proveedor")
-            .RequireAuthorization();
+            .RequireAuthorization()
+            .RequireMenuAccess([MenuCodes.DevolucionesProveedor], MenuCodes.Compras);
 
         group.MapGet("/", ListarAsync)
             .WithName("ListarDevolucionesProveedor");

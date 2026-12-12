@@ -1,3 +1,4 @@
+using Clinica.Api.Shared.Authorization;
 using Clinica.Api.Modules.Almacenes.TransferenciaAlmacen.Dtos;
 using Clinica.Api.Modules.Almacenes.TransferenciaAlmacen.Enums;
 using Clinica.Api.Modules.Almacenes.TransferenciaAlmacen.Services;
@@ -14,7 +15,8 @@ public static class TransferenciaAlmacenEndpoints
         var group = app
             .MapGroup("/transferencias-almacen")
             .WithTags("Transferencias entre Almacenes")
-            .RequireAuthorization();
+            .RequireAuthorization()
+            .RequireMenuAccess([MenuCodes.TransferenciasAlmacen]);
 
         group.MapGet("/", ListarAsync)
             .WithName("ListarTransferenciasAlmacen");

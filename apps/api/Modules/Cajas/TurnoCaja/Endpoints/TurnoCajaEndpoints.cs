@@ -1,3 +1,4 @@
+using Clinica.Api.Shared.Authorization;
 using Clinica.Api.Modules.Cajas.TurnoCaja.Dtos;
 using Clinica.Api.Modules.Cajas.TurnoCaja.Services;
 using Clinica.Api.Shared.Pagination;
@@ -13,7 +14,8 @@ public static class TurnoCajaEndpoints
         var group = app
             .MapGroup("/turnos-caja")
             .WithTags("Turnos de Caja")
-            .RequireAuthorization();
+            .RequireAuthorization()
+            .RequireMenuAccess([MenuCodes.MiTurnoCaja, MenuCodes.TurnosCaja], [MenuCodes.MiTurnoCaja, MenuCodes.TurnosCaja, MenuCodes.Cobros, MenuCodes.ArqueosCierres, MenuCodes.MovimientosCaja]);
 
         group.MapGet("/", ListarAsync)
             .WithName("ListarTurnosCaja");

@@ -1,3 +1,4 @@
+using Clinica.Api.Shared.Authorization;
 using Clinica.Api.Modules.Compras.Proveedor.Dtos;
 using Clinica.Api.Modules.Compras.Proveedor.Services;
 using Clinica.Api.Shared.Pagination;
@@ -15,7 +16,8 @@ public static class ProveedorEndpoints
         var group = app
             .MapGroup("/proveedores")
             .WithTags("Proveedores")
-            .RequireAuthorization();
+            .RequireAuthorization()
+            .RequireMenuAccess([MenuCodes.Proveedores], MenuCodes.Compras);
 
         group.MapGet("/", ListarAsync)
             .WithName("ListarProveedores");

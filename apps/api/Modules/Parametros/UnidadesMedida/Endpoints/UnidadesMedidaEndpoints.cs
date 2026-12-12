@@ -1,3 +1,4 @@
+using Clinica.Api.Shared.Authorization;
 using Clinica.Api.Modules.Parametros.UnidadesMedida.Dtos;
 using Clinica.Api.Modules.Parametros.UnidadesMedida.Services;
 using Clinica.Api.Modules.Parametros.UnidadesMedida.Validators;
@@ -15,7 +16,8 @@ public static class UnidadesMedidaEndpoints
         var group = app
             .MapGroup("/unidades-medida")
             .WithTags("Unidades de Medida")
-            .RequireAuthorization();
+            .RequireAuthorization()
+            .RequireMenuAccess([MenuCodes.UnidadesMedida], []);
 
         group.MapGet("/", ListarAsync).WithName("ListarUnidadesMedida");
         group.MapGet("/{id:int}", ObtenerAsync).WithName("ObtenerUnidadMedida");

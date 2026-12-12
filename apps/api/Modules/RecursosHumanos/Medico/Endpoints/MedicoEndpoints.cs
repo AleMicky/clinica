@@ -1,3 +1,4 @@
+using Clinica.Api.Shared.Authorization;
 using Clinica.Api.Modules.RecursosHumanos.Medico.Dtos;
 using Clinica.Api.Modules.RecursosHumanos.Medico.Services;
 using Clinica.Api.Shared.Pagination;
@@ -14,7 +15,8 @@ public static class MedicoEndpoints
         var group = app
             .MapGroup("/medicos")
             .WithTags("Médicos")
-            .RequireAuthorization();
+            .RequireAuthorization()
+            .RequireMenuAccess([MenuCodes.Medicos], []);
 
         group.MapGet("/", ListarAsync)
             .WithName("ListarMedicos");

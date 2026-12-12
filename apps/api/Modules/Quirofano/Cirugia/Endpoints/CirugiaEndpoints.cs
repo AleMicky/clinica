@@ -1,3 +1,4 @@
+using Clinica.Api.Shared.Authorization;
 using Clinica.Api.Modules.Quirofano.Cirugia.Dtos;
 using Clinica.Api.Modules.Quirofano.Cirugia.Enums;
 using Clinica.Api.Modules.Quirofano.Cirugia.Services;
@@ -12,7 +13,8 @@ public static class CirugiaEndpoints
     {
         var group = app.MapGroup("/quirofano/cirugias")
             .WithTags("Quirofano - Cirugias")
-            .RequireAuthorization();
+            .RequireAuthorization()
+            .RequireMenuAccess([MenuCodes.QuirofanoCirugias]);
 
         group.MapGet("/", async (
             [FromQuery] EstadoCirugia? estado,

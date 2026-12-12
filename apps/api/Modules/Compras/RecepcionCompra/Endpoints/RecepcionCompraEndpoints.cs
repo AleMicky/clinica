@@ -1,3 +1,4 @@
+using Clinica.Api.Shared.Authorization;
 using Clinica.Api.Modules.Compras.RecepcionCompra.Dtos;
 using Clinica.Api.Modules.Compras.RecepcionCompra.Enums;
 using Clinica.Api.Modules.Compras.RecepcionCompra.Services;
@@ -14,7 +15,8 @@ public static class RecepcionCompraEndpoints
         var group = app
             .MapGroup("/recepciones-compra")
             .WithTags("Recepción de Compra")
-            .RequireAuthorization();
+            .RequireAuthorization()
+            .RequireMenuAccess([MenuCodes.RecepcionesCompra], MenuCodes.Compras);
 
         group.MapGet("/", ListarAsync)
             .WithName("ListarRecepcionesCompra");
