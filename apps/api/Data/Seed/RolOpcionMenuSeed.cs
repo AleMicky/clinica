@@ -1,5 +1,6 @@
 using Clinica.Api.Modules.Seguridad.OpcionMenu.Entity;
 using Clinica.Api.Modules.Seguridad.Roles.Entity;
+using Clinica.Api.Shared.Constants;
 using Microsoft.EntityFrameworkCore;
 
 namespace Clinica.Api.Data.Seed;
@@ -54,55 +55,63 @@ public static class RolOpcionMenuSeed
             await dbContext.SaveChangesAsync();
         }
 
-        // Asegurar opciones operativas de turno personal para el rol CAJA
-        var cajaRol = await dbContext.Roles
-            .FirstOrDefaultAsync(r => r.NormalizedName == "CAJA" || r.Name == "CAJA");
+        await AsignarAsync(dbContext, opciones, "CAJA",
+        [
+            "PRINCIPAL", "INICIO", "CAJA_VENTAS", "MI_TURNO_CAJA", "COBROS", "ARQUEOS_CIERRES", "MOVIMIENTOS_CAJA"
+        ]);
 
-        if (cajaRol != null)
-        {
-            var codigosCaja = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        // Caja central: opera y supervisa todas las cajas (la visibilidad global la da RolNombres.VisionGlobalCaja).
+        await AsignarAsync(dbContext, opciones, RolNombres.CajaCentral,
+        [
+            "PRINCIPAL", "INICIO", "CAJA_VENTAS", "COBROS", "REPORTES_COBROS", "ARQUEOS_CIERRES", "MI_TURNO_CAJA",
+            "TUR-CA", "MOVIMIENTOS_CAJA", "REPORTES_MOVIMIENTOS", "LIQUIDACIONES"
+        ]);
+
+        // Tesorería: consulta y reportes; sin opciones de escritura de caja.
+        await AsignarAsync(dbContext, opciones, RolNombres.Tesoreria,
+        [
+            "PRINCIPAL", "INICIO", "CAJA_VENTAS", "REPORTES_VENTAS", "REPORTES_COBROS", "REPORTES_MOVIMIENTOS",
+            "LIQUIDACIONES"
+        ]);
+    }
+
+    private static async Task AsignarAsync(
+        AppDbContext dbContext,
+        List<OpcionMenu> opciones,
+        string rolNombre,
+        string[] codigos)
+    {
+        var rol = await dbContext.Roles
+            .FirstOrDefaultAsync(r => r.NormalizedName == rolNombre || r.Name == rolNombre);
+
+        if (rol == null)
+            return;
+
+        var permitidos = new HashSet<string>(codigos, StringComparer.OrdinalIgnoreCase);
+
+        var existentes = await dbContext.Set<RolOpcionMenu>()
+            .Where(x => x.RolId == rol.Id)
+            .Select(x => x.OpcionMenuId)
+            .ToListAsync();
+
+        var existentesSet = new HashSet<int>(existentes);
+
+        var nuevas = opciones
+            .Where(o => permitidos.Contains(o.Codigo) && !existentesSet.Contains(o.Id))
+            .Select(o => new RolOpcionMenu
             {
-                "PRINCIPAL",
-                "INICIO",
-                "CAJA_VENTAS",
-                "MI_TURNO_CAJA",
-                "COBROS",
-                "ARQUEOS_CIERRES",
-                "MOVIMIENTOS_CAJA"
-            };
+                RolId = rol.Id,
+                OpcionMenuId = o.Id,
+                Activo = true,
+                FechaCreacion = DateTime.UtcNow,
+                CreadoPor = "Seed"
+            })
+            .ToList();
 
-            var opcionesCaja = opciones
-                .Where(o => codigosCaja.Contains(o.Codigo))
-                .ToList();
+        if (nuevas.Count == 0)
+            return;
 
-            var asignacionesCajaExistentes = await dbContext.Set<RolOpcionMenu>()
-                .Where(x => x.RolId == cajaRol.Id)
-                .Select(x => x.OpcionMenuId)
-                .ToListAsync();
-
-            var asignacionesCajaSet = new HashSet<int>(asignacionesCajaExistentes);
-            var nuevasAsignacionesCaja = new List<RolOpcionMenu>();
-
-            foreach (var opcion in opcionesCaja)
-            {
-                if (!asignacionesCajaSet.Contains(opcion.Id))
-                {
-                    nuevasAsignacionesCaja.Add(new RolOpcionMenu
-                    {
-                        RolId = cajaRol.Id,
-                        OpcionMenuId = opcion.Id,
-                        Activo = true,
-                        FechaCreacion = DateTime.UtcNow,
-                        CreadoPor = "Seed"
-                    });
-                }
-            }
-
-            if (nuevasAsignacionesCaja.Count > 0)
-            {
-                await dbContext.Set<RolOpcionMenu>().AddRangeAsync(nuevasAsignacionesCaja);
-                await dbContext.SaveChangesAsync();
-            }
-        }
+        await dbContext.Set<RolOpcionMenu>().AddRangeAsync(nuevas);
+        await dbContext.SaveChangesAsync();
     }
 }

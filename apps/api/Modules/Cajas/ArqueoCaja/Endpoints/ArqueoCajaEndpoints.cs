@@ -16,7 +16,7 @@ public static class ArqueoCajaEndpoints
             .MapGroup("/arqueos-caja")
             .WithTags("Arqueos de Caja")
             .RequireAuthorization()
-            .RequireMenuAccess([MenuCodes.ArqueosCierres, MenuCodes.TurnosCaja, MenuCodes.MiTurnoCaja]);
+            .RequireMenuAccess([MenuCodes.ArqueosCierres, MenuCodes.TurnosCaja, MenuCodes.MiTurnoCaja], [MenuCodes.ArqueosCierres, MenuCodes.TurnosCaja, MenuCodes.MiTurnoCaja, MenuCodes.ReportesCobros, MenuCodes.Liquidaciones]);
 
         group.MapGet("/", ListarAsync)
             .WithName("ListarArqueosCaja");

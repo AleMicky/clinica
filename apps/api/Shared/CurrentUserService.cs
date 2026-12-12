@@ -44,7 +44,7 @@ public sealed class CurrentUserService(IHttpContextAccessor accessor)
         User?.IsAdministrador() == true;
 
     public bool IsAdministradorCaja =>
-        IsAdministrador || IsInRole(RolNombres.AdminCaja);
+        IsAdministrador || RolNombres.VisionGlobalCaja.Any(IsInRole);
 
     public bool IsInRole(string role)
     {

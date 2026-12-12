@@ -16,7 +16,7 @@ public static class MovimientoCajaEndpoints
             .MapGroup("/movimientos-caja")
             .WithTags("Movimientos de Caja")
             .RequireAuthorization()
-            .RequireMenuAccess([MenuCodes.MovimientosCaja, MenuCodes.MiTurnoCaja], [MenuCodes.MovimientosCaja, MenuCodes.ReportesMovimientos, MenuCodes.MiTurnoCaja, MenuCodes.ArqueosCierres]);
+            .RequireMenuAccess([MenuCodes.MovimientosCaja, MenuCodes.MiTurnoCaja], [MenuCodes.MovimientosCaja, MenuCodes.ReportesMovimientos, MenuCodes.MiTurnoCaja, MenuCodes.ArqueosCierres, MenuCodes.Liquidaciones]);
 
         group.MapGet("/", ListarAsync)
             .WithName("ListarMovimientosCaja");

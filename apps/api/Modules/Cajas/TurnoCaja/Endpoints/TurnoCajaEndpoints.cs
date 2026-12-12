@@ -15,7 +15,7 @@ public static class TurnoCajaEndpoints
             .MapGroup("/turnos-caja")
             .WithTags("Turnos de Caja")
             .RequireAuthorization()
-            .RequireMenuAccess([MenuCodes.MiTurnoCaja, MenuCodes.TurnosCaja], [MenuCodes.MiTurnoCaja, MenuCodes.TurnosCaja, MenuCodes.Cobros, MenuCodes.ArqueosCierres, MenuCodes.MovimientosCaja]);
+            .RequireMenuAccess([MenuCodes.MiTurnoCaja, MenuCodes.TurnosCaja], [MenuCodes.MiTurnoCaja, MenuCodes.TurnosCaja, MenuCodes.Cobros, MenuCodes.ArqueosCierres, MenuCodes.MovimientosCaja, MenuCodes.ReportesCobros, MenuCodes.ReportesMovimientos, MenuCodes.Liquidaciones]);
 
         group.MapGet("/", ListarAsync)
             .WithName("ListarTurnosCaja");

@@ -26,6 +26,7 @@ public static class MenuCodes
     public const string ReportesMovimientos = "REPORTES_MOVIMIENTOS";
     public const string PuntosCaja = "PUNTOS_CAJA";
     public const string TiposMovimientoCaja = "TIPOS_MOVIMIENTO_CAJA";
+    public const string Liquidaciones = "LIQUIDACIONES";
 
     // Almacenes
     public const string AlmacenPuntos = "ALMACEN_PUNTOS";

@@ -17,7 +17,7 @@ public static class CobroEndpoints
             .MapGroup("/cobros")
             .WithTags("Cobros")
             .RequireAuthorization()
-            .RequireMenuAccess([MenuCodes.Cobros, MenuCodes.MiTurnoCaja], [MenuCodes.Cobros, MenuCodes.ReportesCobros, MenuCodes.MiTurnoCaja, MenuCodes.ArqueosCierres, MenuCodes.Ventas]);
+            .RequireMenuAccess([MenuCodes.Cobros, MenuCodes.MiTurnoCaja], [MenuCodes.Cobros, MenuCodes.ReportesCobros, MenuCodes.MiTurnoCaja, MenuCodes.ArqueosCierres, MenuCodes.Ventas, MenuCodes.Liquidaciones]);
 
         group.MapGet("/", ListarAsync)
             .WithName("ListarCobros");

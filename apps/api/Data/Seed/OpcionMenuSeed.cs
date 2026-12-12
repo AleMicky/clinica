@@ -312,11 +312,19 @@ public static class OpcionMenuSeed
                 "CAJA_VENTAS"),
 
             new(
+                "LIQUIDACIONES",
+                "Liquidaciones",
+                null,
+                "Landmark",
+                8,
+                "CAJA_VENTAS"),
+
+            new(
                 "CONF",
                 "Configuración de Caja",
                 null,
                 "Settings",
-                8,
+                9,
                 "CAJA_VENTAS"),
 
             new(
