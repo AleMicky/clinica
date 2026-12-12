@@ -21,6 +21,7 @@ dotnet test apps/api.Tests --filter "FullyQualifiedName~CobroTests.NombreDelTest
 # Web (desde apps/web) — gestor: bun
 bun install && bun dev          # http://localhost:3000
 bun run lint                    # eslint; debe quedar sin avisos
+bun run test                    # vitest (jsdom); un archivo: bunx vitest run src/hooks/use-derived-state.test.ts
 npx tsc --noEmit                # chequeo de tipos; debe quedar limpio
 bun run build
 
@@ -28,7 +29,7 @@ bun run build
 docker compose up               # sqlserver + api (5011) + web (3000)
 ```
 
-El frontend no tiene tests.
+CI (`.github/workflows/ci.yml`): el job `api` compila la solución y corre `dotnet test`; el job `web` corre lint, `tsc`, vitest y `next build`. Los tests del frontend son `*.test.ts(x)` junto al código y por ahora cubren utilidades y hooks (`useDerivedState`, `api-error`, `query-client`, `auth.api`), no componentes.
 
 ## Arquitectura del backend (`apps/api`)
 
@@ -51,7 +52,7 @@ Flujos de negocio que cruzan módulos (leer varios servicios para entenderlos):
 - Notificaciones en tiempo real por SignalR (`/hubs/notificaciones`, autenticado con la misma cookie).
 - Sesión: el login deja el JWT en la cookie HttpOnly `clinica_auth` (`Shared/Jwt/AuthCookie.cs`; `Secure` solo bajo HTTPS, `SameSite=Lax`, así que API y web deben ser del mismo sitio: mismo host o subdominios). El bearer por cabecera `Authorization` sigue aceptándose (Scalar, scripts). Login limitado a 10 intentos/min por IP y cuenta bloqueada 15 min tras 5 fallos; tras nginx hay que activar `ForwardedHeaders__Enabled=true` para que la IP sea la real. `Cors:AllowedOrigins` debe listar orígenes explícitos (se rechaza `*` o vacío).
 
-Tests (`apps/api.Tests`): `Infrastructure/TestApp` monta el contenedor DI real (`AddShared` + `AddModules`) sobre EF Core InMemory. Limitación: InMemory no soporta transacciones ni SQL relacional, por lo que `CorrelativoService` se sustituye por `FakeCorrelativoService` y no se verifican rollbacks. Cubre inventario, recepción de compra, cobros, dispensación, datos maestros y configuración segura; no hay tests de ventas, turnos ni arqueos.
+Tests (`apps/api.Tests`): `Infrastructure/TestApp` monta el contenedor DI real (`AddShared` + `AddModules`) sobre EF Core InMemory. Limitación: InMemory no soporta transacciones ni SQL relacional, por lo que `CorrelativoService` se sustituye por `FakeCorrelativoService` y no se verifican rollbacks. Cubre inventario, recepción de compra, cobros, dispensación, datos maestros, configuración segura, autorización por menú y sesión; también ventas (`Ventas/VentaTests`), turnos y arqueos (`Cajas/TurnoYArqueoTests`); `Infrastructure/EscenarioClinica` arma una clínica mínima (caja con turno, paciente con admisión, servicio) para escribir pruebas nuevas.
 
 ## Arquitectura del frontend (`apps/web`)
 
