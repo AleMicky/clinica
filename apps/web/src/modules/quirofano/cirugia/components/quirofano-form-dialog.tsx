@@ -339,6 +339,7 @@ export function QuirofanoFormDialog({
 
   const createMutation = useCreateCirugia();
 
+  // eslint-disable-next-line react-hooks/purity -- valor por defecto: hora actual + 1h
   const nowDateTime = new Date(Date.now() + 60 * 60 * 1000)
     .toISOString()
     .slice(0, 16);

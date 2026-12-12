@@ -77,7 +77,7 @@ export function BajaInventarioConfirmDialog({
             </span>{" "}
             por motivo de:{" "}
             <span className="font-semibold text-foreground">
-              "{bajaToConfirm?.motivo}"
+              &quot;{bajaToConfirm?.motivo}&quot;
             </span>
             ?
           </p>

@@ -77,7 +77,7 @@ export function ConsumoInternoConfirmDialog({
             </span>{" "}
             para el área de:{" "}
             <span className="font-semibold text-foreground">
-              "{consumoToConfirm?.areaNombre}"
+              &quot;{consumoToConfirm?.areaNombre}&quot;
             </span>
             ?
           </p>

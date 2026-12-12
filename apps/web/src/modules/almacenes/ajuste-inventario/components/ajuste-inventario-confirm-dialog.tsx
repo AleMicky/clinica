@@ -82,7 +82,7 @@ export function AjusteInventarioConfirmDialog({
             </span>{" "}
             por motivo de:{" "}
             <span className="font-semibold text-foreground">
-              "{ajusteToConfirm?.motivo}"
+              &quot;{ajusteToConfirm?.motivo}&quot;
             </span>
             ?
           </p>
