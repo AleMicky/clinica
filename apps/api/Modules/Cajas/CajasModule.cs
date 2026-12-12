@@ -1,3 +1,4 @@
+using Clinica.Api.Modules.Cajas.CobroMostrador.Services;
 using Clinica.Api.Modules.Cajas.ArqueoCaja.Endpoints;
 using Clinica.Api.Modules.Cajas.ArqueoCaja.Services;
 using Clinica.Api.Modules.Cajas.Caja.Endpoints;
@@ -22,6 +23,7 @@ public static class CajasModule
         services.AddScoped<ITurnoCajaService, TurnoCajaService>();
         services.AddScoped<IMovimientoCajaService, MovimientoCajaService>();
         services.AddScoped<ICobroService, CobroService>();
+        services.AddScoped<ICobroMostradorService, CobroMostradorService>();
         services.AddScoped<ICobroDetalleService, CobroDetalleService>();
         services.AddScoped<IDevolucionCobroService, DevolucionCobroService>();
         services.AddScoped<IArqueoCajaService, ArqueoCajaService>();

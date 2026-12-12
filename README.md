@@ -11,6 +11,7 @@ Monorepo del sistema integral de gestión hospitalaria y clínica, compuesto por
 │   │   ├── Migrations/      # Migraciones Code-First de base de datos
 │   │   ├── Modules/         # Módulos de dominio (Vertical Slices)
 │   │   └── Shared/          # Infraestructura transversal (CRUD, Paginación, JWT, Excel/PDF)
+│   ├── api.Tests/           # Pruebas automáticas del backend (xUnit)
 │   └── web/                 # Frontend Next.js 16 (React 19, Tailwind v4, TanStack Query)
 │       └── src/
 │           ├── app/         # App Router (rutas agrupadas en auth y dashboard)
@@ -62,6 +63,17 @@ bun install
 bun dev
 ```
 - **Web App**: `http://localhost:3000`
+
+## 🧪 Pruebas
+
+```bash
+dotnet test apps/api.Tests
+```
+
+Las pruebas llaman a los servicios reales de la API (inventario, recepción de compra, cobros y
+dispensación de farmacia) sobre una base de datos en memoria; no necesitan SQL Server ni Docker.
+Limitaciones conocidas: la base en memoria no soporta transacciones ni SQL relacional, así que el
+`CorrelativoService` se sustituye por un doble de prueba y no se verifican rollbacks.
 
 ## 📦 Módulos del Dominio
 
