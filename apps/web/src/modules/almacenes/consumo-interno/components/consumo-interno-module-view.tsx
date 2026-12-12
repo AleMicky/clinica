@@ -15,7 +15,6 @@ import {
   type ConsumoInternoResponse,
 } from "../types/consumo-interno.types";
 import { AuditDialog, type AuditInfo } from "@/components/shared";
-import type { LegacyFields } from "@/lib/legacy-fields";
 
 export function ConsumoInternoModuleView() {
   // Query state
@@ -128,26 +127,10 @@ export function ConsumoInternoModuleView() {
   const [auditInfo, setAuditInfo] = React.useState<AuditInfo | null>(null);
 
   const handleViewAudit = (c: ConsumoInternoResponse) => {
-    const rawCreated =
-      c.fechaCreacion ||
-      (c as LegacyFields).createdAt ||
-      (c as LegacyFields).created_at ||
-      (c as LegacyFields).creadoEn;
-    const rawUpdated =
-      c.fechaModificacion ||
-      (c as LegacyFields).updatedAt ||
-      (c as LegacyFields).updated_at ||
-      (c as LegacyFields).actualizadoEn;
-    const createdUser =
-      c.creadoPor ||
-      (c as LegacyFields).createdBy ||
-      (c as LegacyFields).created_by ||
-      (c as LegacyFields).usuarioCreacion;
-    const updatedUser =
-      c.modificadoPor ||
-      (c as LegacyFields).updatedBy ||
-      (c as LegacyFields).updated_by ||
-      (c as LegacyFields).usuarioModificacion;
+    const rawCreated = c.fechaCreacion;
+    const rawUpdated = c.fechaModificacion;
+    const createdUser = c.creadoPor;
+    const updatedUser = c.modificadoPor;
 
     setAuditInfo({
       title: "Auditoría de Consumo Interno",

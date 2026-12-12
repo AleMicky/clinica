@@ -16,7 +16,6 @@ import {
   type AjusteInventarioResponse,
 } from "../types/ajuste-inventario.types";
 import { AuditDialog, type AuditInfo } from "@/components/shared";
-import type { LegacyFields } from "@/lib/legacy-fields";
 
 export function AjusteInventarioModuleView() {
   // Query state
@@ -128,26 +127,10 @@ export function AjusteInventarioModuleView() {
   const [auditInfo, setAuditInfo] = React.useState<AuditInfo | null>(null);
 
   const handleViewAudit = (a: AjusteInventarioResponse) => {
-    const rawCreated =
-      a.fechaCreacion ||
-      (a as LegacyFields).createdAt ||
-      (a as LegacyFields).created_at ||
-      (a as LegacyFields).creadoEn;
-    const rawUpdated =
-      a.fechaModificacion ||
-      (a as LegacyFields).updatedAt ||
-      (a as LegacyFields).updated_at ||
-      (a as LegacyFields).actualizadoEn;
-    const createdUser =
-      a.creadoPor ||
-      (a as LegacyFields).createdBy ||
-      (a as LegacyFields).created_by ||
-      (a as LegacyFields).usuarioCreacion;
-    const updatedUser =
-      a.modificadoPor ||
-      (a as LegacyFields).updatedBy ||
-      (a as LegacyFields).updated_by ||
-      (a as LegacyFields).usuarioModificacion;
+    const rawCreated = a.fechaCreacion;
+    const rawUpdated = a.fechaModificacion;
+    const createdUser = a.creadoPor;
+    const updatedUser = a.modificadoPor;
 
     setAuditInfo({
       title: "Auditoría de Ajuste de Inventario",

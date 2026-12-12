@@ -12,7 +12,6 @@ import { AuditDialog, type AuditInfo } from "@/components/shared";
 import { ExistenciaPartidasModal } from "../../existencia-partida/components/existencia-partidas-modal";
 import { KardexModal } from "../../kardex";
 import { AlertasStockDialog, useAlertasStock } from "../../alertas-stock";
-import type { LegacyFields } from "@/lib/legacy-fields";
 
 export function ExistenciaModuleView() {
   // Query filters
@@ -97,26 +96,10 @@ export function ExistenciaModuleView() {
   const [auditInfo, setAuditInfo] = React.useState<AuditInfo | null>(null);
 
   const handleViewAudit = (item: ExistenciaResponse) => {
-    const rawCreated =
-      item.fechaCreacion ||
-      (item as LegacyFields).createdAt ||
-      (item as LegacyFields).created_at ||
-      (item as LegacyFields).creadoEn;
-    const rawUpdated =
-      item.fechaModificacion ||
-      (item as LegacyFields).updatedAt ||
-      (item as LegacyFields).updated_at ||
-      (item as LegacyFields).actualizadoEn;
-    const createdUser =
-      item.creadoPor ||
-      (item as LegacyFields).createdBy ||
-      (item as LegacyFields).created_by ||
-      (item as LegacyFields).usuarioCreacion;
-    const updatedUser =
-      item.modificadoPor ||
-      (item as LegacyFields).updatedBy ||
-      (item as LegacyFields).updated_by ||
-      (item as LegacyFields).usuarioModificacion;
+    const rawCreated = item.fechaCreacion;
+    const rawUpdated = item.fechaModificacion;
+    const createdUser = item.creadoPor;
+    const updatedUser = item.modificadoPor;
 
     setAuditInfo({
       title: "Auditoría de Existencia / Stock",

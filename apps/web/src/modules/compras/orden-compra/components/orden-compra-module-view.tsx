@@ -21,7 +21,6 @@ import {
 } from "../types/orden-compra.types";
 import { AuditDialog, type AuditInfo } from "@/components/shared";
 import { toast } from "sonner";
-import type { LegacyFields } from "@/lib/legacy-fields";
 import type { ApiErrorLike } from "@/lib/api/api-error";
 
 export function OrdenCompraModuleView() {
@@ -164,16 +163,8 @@ export function OrdenCompraModuleView() {
   const [auditInfo, setAuditInfo] = React.useState<AuditInfo | null>(null);
 
   const handleViewAudit = (o: OrdenCompraResponse) => {
-    const rawCreated =
-      o.fechaCreacion ||
-      (o as LegacyFields).createdAt ||
-      (o as LegacyFields).created_at ||
-      (o as LegacyFields).creadoEn;
-    const rawUpdated =
-      o.fechaModificacion ||
-      (o as LegacyFields).updatedAt ||
-      (o as LegacyFields).updated_at ||
-      (o as LegacyFields).actualizadoEn;
+    const rawCreated = o.fechaCreacion;
+    const rawUpdated = o.fechaModificacion;
 
     setAuditInfo({
       title: "Auditoría de Orden de Compra",
@@ -181,9 +172,9 @@ export function OrdenCompraModuleView() {
       entityCode: o.numero,
       id: o.id,
       createdAt: rawCreated,
-      createdBy: o.creadoPor || (o as LegacyFields).createdBy,
+      createdBy: o.creadoPor,
       updatedAt: rawUpdated,
-      updatedBy: o.modificadoPor || (o as LegacyFields).updatedBy,
+      updatedBy: o.modificadoPor,
       extraDetails: [
         { label: "Estado", value: getEstadoOrdenCompraLabel(o.estado) },
         { label: "Proveedor", value: o.proveedorRazonSocial || "-" },

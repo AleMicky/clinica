@@ -149,30 +149,14 @@ export function MovimientoInventarioModuleView() {
   const [auditInfo, setAuditInfo] = React.useState<AuditInfo | null>(null);
 
   const handleViewAudit = (mov: MovimientoInventarioResponse) => {
-    const movRecord = mov as unknown as Record<
-      string,
-      string | null | undefined
-    >;
     const rawCreated =
-      mov.fechaCreacion ||
-      movRecord.createdAt ||
-      movRecord.created_at ||
-      movRecord.creadoEn;
+      mov.fechaCreacion;
     const rawUpdated =
-      mov.fechaModificacion ||
-      movRecord.updatedAt ||
-      movRecord.updated_at ||
-      movRecord.actualizadoEn;
+      mov.fechaModificacion;
     const createdUser =
-      mov.creadoPor ||
-      movRecord.createdBy ||
-      movRecord.created_by ||
-      movRecord.usuarioCreacion;
+      mov.creadoPor;
     const updatedUser =
-      mov.modificadoPor ||
-      movRecord.updatedBy ||
-      movRecord.updated_by ||
-      movRecord.usuarioModificacion;
+      mov.modificadoPor;
 
     const normalizedEstado = normalizeEstadoMovimiento(mov.estado);
     const estadoTexto =

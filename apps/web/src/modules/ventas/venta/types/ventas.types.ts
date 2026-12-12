@@ -27,8 +27,8 @@ export enum EstadoVentaPagador {
 }
 
 export interface AuditableResponse {
-  createdAt?: string;
-  createdBy?: string;
+  fechaCreacion?: string;
+  creadoPor?: string;
   lastModifiedAt?: string;
   lastModifiedBy?: string;
 }

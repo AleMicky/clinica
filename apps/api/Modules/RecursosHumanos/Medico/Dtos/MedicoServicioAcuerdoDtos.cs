@@ -1,3 +1,4 @@
+using Clinica.Api.Shared.Abstractions;
 namespace Clinica.Api.Modules.RecursosHumanos.Medico.Dtos;
 
 public abstract record MedicoServicioAcuerdoRequest
@@ -19,7 +20,7 @@ public sealed record CreateMedicoServicioAcuerdoRequest
 public sealed record UpdateMedicoServicioAcuerdoRequest
     : MedicoServicioAcuerdoRequest;
 
-public sealed record MedicoServicioAcuerdoResponse
+public sealed record MedicoServicioAcuerdoResponse : AuditableResponse
 {
     public int Id { get; init; }
 
@@ -38,16 +39,6 @@ public sealed record MedicoServicioAcuerdoResponse
     public DateOnly FechaInicio { get; init; }
 
     public DateOnly? FechaFin { get; init; }
-
-    public bool Activo { get; init; }
-
-    public DateTime FechaCreacion { get; init; }
-
-    public DateTime? FechaModificacion { get; init; }
-
-    public string? CreadoPor { get; init; }
-
-    public string? ModificadoPor { get; init; }
 }
 
 public sealed record ServicioInfo

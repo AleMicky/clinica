@@ -9,7 +9,6 @@ import { ConvenioDeleteDialog } from "./convenio-delete-dialog";
 import { useConvenios } from "../hooks/use-convenio";
 import type { ConvenioItem } from "../types/convenio.types";
 import { AuditDialog, type AuditInfo } from "@/components/shared";
-import type { LegacyFields } from "@/lib/legacy-fields";
 
 export function ConvenioModuleView() {
   // Convenios state & query
@@ -47,10 +46,10 @@ export function ConvenioModuleView() {
   const [auditInfo, setAuditInfo] = React.useState<AuditInfo | null>(null);
 
   const handleViewConvenioAudit = (c: ConvenioItem) => {
-    const rawCreated = c.createdAt || (c as LegacyFields).fechaCreacion || (c as LegacyFields).created_at;
-    const rawUpdated = c.updatedAt || (c as LegacyFields).fechaModificacion || (c as LegacyFields).updated_at;
-    const createdUser = c.createdBy || (c as LegacyFields).creadoPor || (c as LegacyFields).created_by;
-    const updatedUser = c.updatedBy || (c as LegacyFields).modificadoPor || (c as LegacyFields).updated_by;
+    const rawCreated = c.fechaCreacion;
+    const rawUpdated = c.fechaModificacion;
+    const createdUser = c.creadoPor;
+    const updatedUser = c.modificadoPor;
 
     setAuditInfo({
       title: "Auditoría de Convenio",

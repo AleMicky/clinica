@@ -6,10 +6,6 @@ export interface PartidaInventarioResponse {
   numeroPartida?: string | null;
   fechaVencimiento?: string | null;
   costoUnitario: number;
-  createdAt?: string;
-  updatedAt?: string;
-  createdBy?: string;
-  updatedBy?: string;
   fechaCreacion?: string;
   fechaModificacion?: string;
   creadoPor?: string;

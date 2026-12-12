@@ -32,7 +32,6 @@ import {
 } from "@/components/ui/popover";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { ConvenioItem } from "../types/convenio.types";
-import type { LegacyFields } from "@/lib/legacy-fields";
 
 interface ConvenioListProps {
   convenios: ConvenioItem[];
@@ -159,10 +158,10 @@ export function ConvenioList({
             const isSelected = selectedConvenioId === c.id;
             const vigente = isVigente(c.fechaFin);
 
-            const rawCreated = c.createdAt || (c as LegacyFields).created_at || (c as LegacyFields).creadoEn;
-            const rawUpdated = c.updatedAt || (c as LegacyFields).updated_at || (c as LegacyFields).actualizadoEn;
-            const createdUser = c.createdBy || (c as LegacyFields).created_by || (c as LegacyFields).usuarioCreacion;
-            const updatedUser = c.updatedBy || (c as LegacyFields).updated_by || (c as LegacyFields).usuarioModificacion;
+            const rawCreated = c.fechaCreacion;
+            const rawUpdated = c.fechaModificacion;
+            const createdUser = c.creadoPor;
+            const updatedUser = c.modificadoPor;
 
             const formattedCreated = formatDate(rawCreated);
             const formattedUpdated = formatDate(rawUpdated);

@@ -1,3 +1,4 @@
+using Clinica.Api.Shared.Abstractions;
 using System.ComponentModel.DataAnnotations;
 
 namespace Clinica.Api.Modules.RecursosHumanos.Area.Dtos;
@@ -27,7 +28,7 @@ public sealed record CreateAreaRequest : AreaRequest;
 
 public sealed record UpdateAreaRequest : AreaRequest;
 
-public sealed record AreaResponse
+public sealed record AreaResponse : AuditableResponse
 {
     public int Id { get; init; }
     public string Codigo { get; init; } = string.Empty;
@@ -36,11 +37,6 @@ public sealed record AreaResponse
     public int TipoAreaId { get; init; }
     public string? TipoAreaNombre { get; init; }
     public int? AreaPadreId { get; init; }
-    public bool Activo { get; init; }
-    public DateTime FechaCreacion { get; init; }
-    public DateTime? FechaModificacion { get; init; }
-    public string? CreadoPor { get; init; }
-    public string? ModificadoPor { get; init; }
 }
 
 public sealed record AreaArbolResponse

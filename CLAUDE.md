@@ -64,7 +64,7 @@ Tests (`apps/api.Tests`): `Infrastructure/TestApp` monta el contenedor DI real (
 - UI con shadcn sobre `@base-ui/react` (no Radix: los triggers usan la prop `render`), formularios con react-hook-form + zod.
 
 Convenciones que el lint hace cumplir (el proyecto está en 0 errores/0 avisos; mantenlo):
-- Prohibido `any` (`no-explicit-any` es error). Para errores usa `ApiErrorLike`; para campos de auditoría con nombres alternativos del backend, `LegacyFields` (`lib/legacy-fields.ts`).
+- Prohibido `any` (`no-explicit-any` es error). Para errores usa `ApiErrorLike`. La auditoría de las respuestas siempre llega como `fechaCreacion`/`fechaModificacion`/`creadoPor`/`modificadoPor` (`AuditableResponse` en la API); no inventes alias.
 - Reglas del compilador de React: no hagas `setState` síncrono dentro de `useEffect` ni escribas refs durante el render. Para estado que depende de una prop usa `hooks/use-derived-state.ts` (`useDerivedState`); para valores derivados, calcúlalos en el render.
 - En formularios usa `useWatch({ control, name })` para leer valores al renderizar y `getValues` dentro de handlers; evita `watch()`.
 - Los fallbacks `?? []` de datos de React Query deben ir dentro de `useMemo` para no romper las dependencias de hooks.

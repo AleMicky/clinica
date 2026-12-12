@@ -21,7 +21,6 @@ import {
 } from "../types/devolucion-proveedor.types";
 import { AuditDialog, type AuditInfo } from "@/components/shared";
 import { toast } from "sonner";
-import type { LegacyFields } from "@/lib/legacy-fields";
 import type { ApiErrorLike } from "@/lib/api/api-error";
 
 export function DevolucionProveedorModuleView() {
@@ -180,16 +179,8 @@ export function DevolucionProveedorModuleView() {
   const [auditInfo, setAuditInfo] = React.useState<AuditInfo | null>(null);
 
   const handleViewAudit = (d: DevolucionProveedorResponse) => {
-    const rawCreated =
-      d.fechaCreacion ||
-      (d as LegacyFields).createdAt ||
-      (d as LegacyFields).created_at ||
-      (d as LegacyFields).creadoEn;
-    const rawUpdated =
-      d.fechaModificacion ||
-      (d as LegacyFields).updatedAt ||
-      (d as LegacyFields).updated_at ||
-      (d as LegacyFields).actualizadoEn;
+    const rawCreated = d.fechaCreacion;
+    const rawUpdated = d.fechaModificacion;
 
     setAuditInfo({
       title: "Auditoría de Devolución a Proveedor",
@@ -197,9 +188,9 @@ export function DevolucionProveedorModuleView() {
       entityCode: d.numero,
       id: d.id,
       createdAt: rawCreated,
-      createdBy: d.creadoPor || (d as LegacyFields).createdBy,
+      createdBy: d.creadoPor,
       updatedAt: rawUpdated,
-      updatedBy: d.modificadoPor || (d as LegacyFields).updatedBy,
+      updatedBy: d.modificadoPor,
       extraDetails: [
         { label: "Proveedor", value: d.proveedorRazonSocial || "-" },
         { label: "Almacén", value: d.almacenNombre || "-" },

@@ -18,7 +18,6 @@ import {
   type ServicioResponse,
 } from "../../servicio";
 import { AuditDialog, type AuditInfo } from "@/components/shared";
-import type { LegacyFields } from "@/lib/legacy-fields";
 
 export function CategoriaServicioModuleView() {
   // Category state & query
@@ -123,10 +122,10 @@ export function CategoriaServicioModuleView() {
   const [auditInfo, setAuditInfo] = React.useState<AuditInfo | null>(null);
 
   const handleViewCatAudit = (cat: CategoriaServicioResponse) => {
-    const rawCreated = cat.fechaCreacion || cat.createdAt || (cat as LegacyFields).created_at || (cat as LegacyFields).creadoEn;
-    const rawUpdated = cat.fechaModificacion || cat.updatedAt || (cat as LegacyFields).updated_at || (cat as LegacyFields).actualizadoEn;
-    const createdUser = cat.creadoPor || cat.createdBy || (cat as LegacyFields).created_by || (cat as LegacyFields).usuarioCreacion;
-    const updatedUser = cat.modificadoPor || cat.updatedBy || (cat as LegacyFields).updated_by || (cat as LegacyFields).usuarioModificacion;
+    const rawCreated = cat.fechaCreacion;
+    const rawUpdated = cat.fechaModificacion;
+    const createdUser = cat.creadoPor;
+    const updatedUser = cat.modificadoPor;
 
     setAuditInfo({
       title: "Auditoría de Categoría",
@@ -145,10 +144,10 @@ export function CategoriaServicioModuleView() {
   };
 
   const handleViewSrvAudit = (srv: ServicioItem) => {
-    const rawCreated = (srv as LegacyFields).fechaCreacion || srv.createdAt || (srv as LegacyFields).created_at;
-    const rawUpdated = (srv as LegacyFields).fechaModificacion || srv.updatedAt || (srv as LegacyFields).updated_at;
-    const createdUser = (srv as LegacyFields).creadoPor || srv.createdBy || (srv as LegacyFields).created_by;
-    const updatedUser = (srv as LegacyFields).modificadoPor || srv.updatedBy || (srv as LegacyFields).updated_by;
+    const rawCreated = srv.fechaCreacion;
+    const rawUpdated = srv.fechaModificacion;
+    const createdUser = srv.creadoPor;
+    const updatedUser = srv.modificadoPor;
 
     setAuditInfo({
       title: "Auditoría de Servicio",
@@ -161,7 +160,6 @@ export function CategoriaServicioModuleView() {
       updatedBy: updatedUser,
       extraDetails: [
         { label: "Categoría", value: srv.categoriaNombre || "Sin Categoría" },
-        ...((srv as LegacyFields).precioBase !== undefined ? [{ label: "Precio Base", value: `$${(srv as LegacyFields).precioBase}` }] : []),
       ],
     });
     setAuditDialogOpen(true);

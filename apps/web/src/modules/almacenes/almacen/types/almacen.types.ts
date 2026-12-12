@@ -4,10 +4,6 @@ export interface AlmacenResponse {
   nombre: string;
   descripcion?: string | null;
   ubicacion?: string | null;
-  createdAt?: string;
-  updatedAt?: string;
-  createdBy?: string;
-  updatedBy?: string;
   fechaCreacion?: string;
   fechaModificacion?: string;
   creadoPor?: string;

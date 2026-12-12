@@ -19,7 +19,6 @@ import {
 } from "../types/recepcion-compra.types";
 import { AuditDialog, type AuditInfo } from "@/components/shared";
 import { toast } from "sonner";
-import type { LegacyFields } from "@/lib/legacy-fields";
 import type { ApiErrorLike } from "@/lib/api/api-error";
 
 export function RecepcionCompraModuleView() {
@@ -143,16 +142,8 @@ export function RecepcionCompraModuleView() {
   const [auditInfo, setAuditInfo] = React.useState<AuditInfo | null>(null);
 
   const handleViewAudit = (r: RecepcionCompraResponse) => {
-    const rawCreated =
-      r.fechaCreacion ||
-      (r as LegacyFields).createdAt ||
-      (r as LegacyFields).created_at ||
-      (r as LegacyFields).creadoEn;
-    const rawUpdated =
-      r.fechaModificacion ||
-      (r as LegacyFields).updatedAt ||
-      (r as LegacyFields).updated_at ||
-      (r as LegacyFields).actualizadoEn;
+    const rawCreated = r.fechaCreacion;
+    const rawUpdated = r.fechaModificacion;
 
     setAuditInfo({
       title: "Auditoría de Recepción de Compra",
@@ -160,9 +151,9 @@ export function RecepcionCompraModuleView() {
       entityCode: r.numero,
       id: r.id,
       createdAt: rawCreated,
-      createdBy: r.creadoPor || (r as LegacyFields).createdBy,
+      createdBy: r.creadoPor,
       updatedAt: rawUpdated,
-      updatedBy: r.modificadoPor || (r as LegacyFields).updatedBy,
+      updatedBy: r.modificadoPor,
       extraDetails: [
         { label: "Estado", value: getEstadoRecepcionCompraLabel(r.estado) },
         { label: "Orden Compra", value: r.ordenCompraNumero || "-" },

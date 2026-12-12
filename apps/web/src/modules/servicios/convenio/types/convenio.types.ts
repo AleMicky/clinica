@@ -5,10 +5,10 @@ export interface ConvenioResponse {
   descripcion?: string | null;
   fechaInicio: string;
   fechaFin?: string | null;
-  createdAt?: string;
-  updatedAt?: string;
-  createdBy?: string;
-  updatedBy?: string;
+  fechaCreacion?: string;
+  fechaModificacion?: string;
+  creadoPor?: string;
+  modificadoPor?: string;
 }
 
 export interface CreateConvenioRequest {

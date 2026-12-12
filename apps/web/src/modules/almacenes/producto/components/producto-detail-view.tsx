@@ -456,10 +456,10 @@ export function ProductoDetailView({
 function buildPartidaAuditInfo(
   partida: PartidaInventarioResponse
 ): AuditInfo {
-  const rawCreated = partida.fechaCreacion || partida.createdAt;
-  const rawUpdated = partida.fechaModificacion || partida.updatedAt;
-  const createdUser = partida.creadoPor || partida.createdBy;
-  const updatedUser = partida.modificadoPor || partida.updatedBy;
+  const rawCreated = partida.fechaCreacion;
+  const rawUpdated = partida.fechaModificacion;
+  const createdUser = partida.creadoPor;
+  const updatedUser = partida.modificadoPor;
 
   const displayName = partida.numeroPartida
     ? `Partida ${partida.numeroPartida}`

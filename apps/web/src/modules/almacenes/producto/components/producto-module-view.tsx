@@ -262,10 +262,10 @@ export function ProductoModuleView() {
 // ---------------------------------------------------------------------------
 
 function buildProductoAuditInfo(producto: ProductoResponse): AuditInfo {
-  const rawCreated = producto.fechaCreacion || producto.createdAt;
-  const rawUpdated = producto.fechaModificacion || producto.updatedAt;
-  const createdUser = producto.creadoPor || producto.createdBy;
-  const updatedUser = producto.modificadoPor || producto.updatedBy;
+  const rawCreated = producto.fechaCreacion;
+  const rawUpdated = producto.fechaModificacion;
+  const createdUser = producto.creadoPor;
+  const updatedUser = producto.modificadoPor;
 
   return {
     title: "Auditoría de Producto",

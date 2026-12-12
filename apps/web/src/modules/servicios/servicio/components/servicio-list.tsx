@@ -34,7 +34,6 @@ import {
 } from "@/components/ui/popover";
 import { DataTablePagination } from "@/components/shared";
 import type { ServicioItem } from "../types/servicio.types";
-import type { LegacyFields } from "@/lib/legacy-fields";
 
 interface ServicioListProps {
   selectedCategoriaNombre?: string;
@@ -202,26 +201,10 @@ export function ServicioList({
           </div>
         ) : (
           servicios.map((srv) => {
-            const rawCreated =
-              srv.fechaCreacion ||
-              srv.createdAt ||
-              (srv as LegacyFields).created_at ||
-              (srv as LegacyFields).creadoEn;
-            const rawUpdated =
-              srv.fechaModificacion ||
-              srv.updatedAt ||
-              (srv as LegacyFields).updated_at ||
-              (srv as LegacyFields).actualizadoEn;
-            const createdUser =
-              srv.creadoPor ||
-              srv.createdBy ||
-              (srv as LegacyFields).created_by ||
-              (srv as LegacyFields).usuarioCreacion;
-            const updatedUser =
-              srv.modificadoPor ||
-              srv.updatedBy ||
-              (srv as LegacyFields).updated_by ||
-              (srv as LegacyFields).usuarioModificacion;
+            const rawCreated = srv.fechaCreacion;
+            const rawUpdated = srv.fechaModificacion;
+            const createdUser = srv.creadoPor;
+            const updatedUser = srv.modificadoPor;
 
             const formattedCreated = formatDate(rawCreated);
             const formattedUpdated = formatDate(rawUpdated);

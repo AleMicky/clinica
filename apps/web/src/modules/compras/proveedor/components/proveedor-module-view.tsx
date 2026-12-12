@@ -129,11 +129,11 @@ export function ProveedorModuleView() {
       entityName: item.razonSocial,
       entityCode: item.codigo,
       id: item.id,
-      createdAt: item.fechaCreacion || item.createdAt || item.creadoEn,
-      createdBy: item.creadoPor || item.createdBy || item.usuarioCreacion,
-      updatedAt: item.fechaModificacion || item.updatedAt || item.actualizadoEn,
+      createdAt: item.fechaCreacion,
+      createdBy: item.creadoPor,
+      updatedAt: item.fechaModificacion,
       updatedBy:
-        item.modificadoPor || item.updatedBy || item.usuarioModificacion,
+        item.modificadoPor,
       extraDetails: [
         ...(item.nombreComercial
           ? [{ label: "Nombre Comercial", value: item.nombreComercial }]

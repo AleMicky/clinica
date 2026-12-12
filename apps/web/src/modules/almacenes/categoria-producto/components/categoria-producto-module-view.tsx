@@ -65,10 +65,10 @@ export function CategoriaProductoModuleView() {
       entityName: categoria.nombre,
       entityCode: categoria.codigo,
       id: categoria.id,
-      createdAt: categoria.fechaCreacion || categoria.createdAt,
-      createdBy: categoria.creadoPor || categoria.createdBy,
-      updatedAt: categoria.fechaModificacion || categoria.updatedAt,
-      updatedBy: categoria.modificadoPor || categoria.updatedBy,
+      createdAt: categoria.fechaCreacion,
+      createdBy: categoria.creadoPor,
+      updatedAt: categoria.fechaModificacion,
+      updatedBy: categoria.modificadoPor,
       extraDetails: [
         ...(categoria.categoriaPadreNombre
           ? [{ label: "Categoría Padre", value: categoria.categoriaPadreNombre }]

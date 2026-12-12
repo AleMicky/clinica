@@ -259,25 +259,13 @@ export function MarcaList({
           marcas.map((marca) => {
             const isSelected = selectedIds.includes(marca.id);
             const rawCreated =
-              marca.fechaCreacion ||
-              marca.createdAt ||
-              marca.created_at ||
-              marca.creadoEn;
+              marca.fechaCreacion;
             const rawUpdated =
-              marca.fechaModificacion ||
-              marca.updatedAt ||
-              marca.updated_at ||
-              marca.actualizadoEn;
+              marca.fechaModificacion;
             const createdUser =
-              marca.creadoPor ||
-              marca.createdBy ||
-              marca.created_by ||
-              marca.usuarioCreacion;
+              marca.creadoPor;
             const updatedUser =
-              marca.modificadoPor ||
-              marca.updatedBy ||
-              marca.updated_by ||
-              marca.usuarioModificacion;
+              marca.modificadoPor;
 
             const formattedCreated = formatDate(rawCreated);
             const formattedUpdated = formatDate(rawUpdated);

@@ -34,7 +34,6 @@ import {
 } from "@/components/ui/popover";
 import { DataTablePagination } from "@/components/shared";
 import type { AlmacenResponse } from "../types/almacen.types";
-import type { LegacyFields } from "@/lib/legacy-fields";
 
 interface AlmacenListProps {
   almacenes: AlmacenResponse[];
@@ -175,26 +174,10 @@ export function AlmacenList({
           </div>
         ) : (
           almacenes.map((almacen) => {
-            const rawCreated =
-              almacen.fechaCreacion ||
-              almacen.createdAt ||
-              (almacen as LegacyFields).created_at ||
-              (almacen as LegacyFields).creadoEn;
-            const rawUpdated =
-              almacen.fechaModificacion ||
-              almacen.updatedAt ||
-              (almacen as LegacyFields).updated_at ||
-              (almacen as LegacyFields).actualizadoEn;
-            const createdUser =
-              almacen.creadoPor ||
-              almacen.createdBy ||
-              (almacen as LegacyFields).created_by ||
-              (almacen as LegacyFields).usuarioCreacion;
-            const updatedUser =
-              almacen.modificadoPor ||
-              almacen.updatedBy ||
-              (almacen as LegacyFields).updated_by ||
-              (almacen as LegacyFields).usuarioModificacion;
+            const rawCreated = almacen.fechaCreacion;
+            const rawUpdated = almacen.fechaModificacion;
+            const createdUser = almacen.creadoPor;
+            const updatedUser = almacen.modificadoPor;
 
             const formattedCreated = formatDate(rawCreated);
             const formattedUpdated = formatDate(rawUpdated);

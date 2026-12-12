@@ -12,7 +12,6 @@ import {
   type TipoMovimientoInventarioResponse,
 } from "../types/tipo-movimiento-inventario.types";
 import { AuditDialog, type AuditInfo } from "@/components/shared";
-import type { LegacyFields } from "@/lib/legacy-fields";
 
 export function TipoMovimientoInventarioModuleView() {
   // Query parameters state
@@ -76,26 +75,10 @@ export function TipoMovimientoInventarioModuleView() {
   const [auditInfo, setAuditInfo] = React.useState<AuditInfo | null>(null);
 
   const handleViewAudit = (tipo: TipoMovimientoInventarioResponse) => {
-    const rawCreated =
-      tipo.fechaCreacion ||
-      (tipo as LegacyFields).createdAt ||
-      (tipo as LegacyFields).created_at ||
-      (tipo as LegacyFields).creadoEn;
-    const rawUpdated =
-      tipo.fechaModificacion ||
-      (tipo as LegacyFields).updatedAt ||
-      (tipo as LegacyFields).updated_at ||
-      (tipo as LegacyFields).actualizadoEn;
-    const createdUser =
-      tipo.creadoPor ||
-      (tipo as LegacyFields).createdBy ||
-      (tipo as LegacyFields).created_by ||
-      (tipo as LegacyFields).usuarioCreacion;
-    const updatedUser =
-      tipo.modificadoPor ||
-      (tipo as LegacyFields).updatedBy ||
-      (tipo as LegacyFields).updated_by ||
-      (tipo as LegacyFields).usuarioModificacion;
+    const rawCreated = tipo.fechaCreacion;
+    const rawUpdated = tipo.fechaModificacion;
+    const createdUser = tipo.creadoPor;
+    const updatedUser = tipo.modificadoPor;
 
     setAuditInfo({
       title: "Auditoría de Tipo de Movimiento",

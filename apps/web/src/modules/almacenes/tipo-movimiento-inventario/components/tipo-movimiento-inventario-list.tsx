@@ -20,7 +20,6 @@ import {
   NaturalezaMovimiento,
   type TipoMovimientoInventarioResponse,
 } from "../types/tipo-movimiento-inventario.types";
-import type { LegacyFields } from "@/lib/legacy-fields";
 
 interface TipoMovimientoInventarioListProps {
   tiposMovimiento: TipoMovimientoInventarioResponse[];
@@ -255,11 +254,7 @@ export function TipoMovimientoInventarioList({
         ) : (
           tiposMovimiento.map((tipo) => {
             const isEntrada = tipo.naturaleza === NaturalezaMovimiento.Entrada;
-            const rawCreated =
-              tipo.fechaCreacion ||
-              (tipo as LegacyFields).createdAt ||
-              (tipo as LegacyFields).created_at ||
-              (tipo as LegacyFields).creadoEn;
+            const rawCreated = tipo.fechaCreacion;
             const formattedCreated = formatDate(rawCreated);
 
             return (

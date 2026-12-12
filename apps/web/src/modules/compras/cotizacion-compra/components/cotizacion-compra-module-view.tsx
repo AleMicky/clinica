@@ -21,7 +21,6 @@ import {
 } from "../types/cotizacion-compra.types";
 import { AuditDialog, type AuditInfo } from "@/components/shared";
 import { toast } from "sonner";
-import type { LegacyFields } from "@/lib/legacy-fields";
 import type { ApiErrorLike } from "@/lib/api/api-error";
 
 export function CotizacionCompraModuleView() {
@@ -163,16 +162,8 @@ export function CotizacionCompraModuleView() {
   const [auditInfo, setAuditInfo] = React.useState<AuditInfo | null>(null);
 
   const handleViewAudit = (c: CotizacionCompraResponse) => {
-    const rawCreated =
-      c.fechaCreacion ||
-      (c as LegacyFields).createdAt ||
-      (c as LegacyFields).created_at ||
-      (c as LegacyFields).creadoEn;
-    const rawUpdated =
-      c.fechaModificacion ||
-      (c as LegacyFields).updatedAt ||
-      (c as LegacyFields).updated_at ||
-      (c as LegacyFields).actualizadoEn;
+    const rawCreated = c.fechaCreacion;
+    const rawUpdated = c.fechaModificacion;
 
     setAuditInfo({
       title: "Auditoría de Cotización de Compra",
@@ -180,9 +171,9 @@ export function CotizacionCompraModuleView() {
       entityCode: c.numero,
       id: c.id,
       createdAt: rawCreated,
-      createdBy: c.creadoPor || (c as LegacyFields).createdBy,
+      createdBy: c.creadoPor,
       updatedAt: rawUpdated,
-      updatedBy: c.modificadoPor || (c as LegacyFields).updatedBy,
+      updatedBy: c.modificadoPor,
       extraDetails: [
         { label: "Estado", value: getEstadoCotizacionCompraLabel(c.estado) },
         { label: "Proveedor", value: c.proveedorRazonSocial || "-" },

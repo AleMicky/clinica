@@ -10,10 +10,6 @@ export interface ProveedorResponse {
   email?: string | null;
   contacto?: string | null;
   observacion?: string | null;
-  createdAt?: string;
-  updatedAt?: string;
-  createdBy?: string;
-  updatedBy?: string;
   fechaCreacion?: string;
   fechaModificacion?: string;
   creadoPor?: string;

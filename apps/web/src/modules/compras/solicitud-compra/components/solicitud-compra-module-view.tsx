@@ -16,7 +16,6 @@ import {
   type SolicitudCompraResponse,
 } from "../types/solicitud-compra.types";
 import { AuditDialog, type AuditInfo } from "@/components/shared";
-import type { LegacyFields } from "@/lib/legacy-fields";
 
 export function SolicitudCompraModuleView() {
   // Query state
@@ -120,26 +119,10 @@ export function SolicitudCompraModuleView() {
   const [auditInfo, setAuditInfo] = React.useState<AuditInfo | null>(null);
 
   const handleViewAudit = (s: SolicitudCompraResponse) => {
-    const rawCreated =
-      s.fechaCreacion ||
-      (s as LegacyFields).createdAt ||
-      (s as LegacyFields).created_at ||
-      (s as LegacyFields).creadoEn;
-    const rawUpdated =
-      s.fechaModificacion ||
-      (s as LegacyFields).updatedAt ||
-      (s as LegacyFields).updated_at ||
-      (s as LegacyFields).actualizadoEn;
-    const createdUser =
-      s.creadoPor ||
-      (s as LegacyFields).createdBy ||
-      (s as LegacyFields).created_by ||
-      (s as LegacyFields).usuarioCreacion;
-    const updatedUser =
-      s.modificadoPor ||
-      (s as LegacyFields).updatedBy ||
-      (s as LegacyFields).updated_by ||
-      (s as LegacyFields).usuarioModificacion;
+    const rawCreated = s.fechaCreacion;
+    const rawUpdated = s.fechaModificacion;
+    const createdUser = s.creadoPor;
+    const updatedUser = s.modificadoPor;
 
     setAuditInfo({
       title: "Auditoría de Solicitud de Compra",

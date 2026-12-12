@@ -18,7 +18,6 @@ import {
   type TransferenciaAlmacenResponse,
 } from "../types/transferencia-almacen.types";
 import { AuditDialog, type AuditInfo } from "@/components/shared";
-import type { LegacyFields } from "@/lib/legacy-fields";
 
 export function TransferenciaAlmacenModuleView() {
   // Form Dialog (Create / Edit)
@@ -162,26 +161,10 @@ export function TransferenciaAlmacenModuleView() {
   const [auditInfo, setAuditInfo] = React.useState<AuditInfo | null>(null);
 
   const handleViewAudit = (t: TransferenciaAlmacenResponse) => {
-    const rawCreated =
-      t.fechaCreacion ||
-      (t as LegacyFields).createdAt ||
-      (t as LegacyFields).created_at ||
-      (t as LegacyFields).creadoEn;
-    const rawUpdated =
-      t.fechaModificacion ||
-      (t as LegacyFields).updatedAt ||
-      (t as LegacyFields).updated_at ||
-      (t as LegacyFields).actualizadoEn;
-    const createdUser =
-      t.creadoPor ||
-      (t as LegacyFields).createdBy ||
-      (t as LegacyFields).created_by ||
-      (t as LegacyFields).usuarioCreacion;
-    const updatedUser =
-      t.modificadoPor ||
-      (t as LegacyFields).updatedBy ||
-      (t as LegacyFields).updated_by ||
-      (t as LegacyFields).usuarioModificacion;
+    const rawCreated = t.fechaCreacion;
+    const rawUpdated = t.fechaModificacion;
+    const createdUser = t.creadoPor;
+    const updatedUser = t.modificadoPor;
 
     setAuditInfo({
       title: "Auditoría de Transferencia entre Almacenes",

@@ -7,10 +7,10 @@ export interface TarifarioResponse {
   fechaFin?: string | null;
   monedaId: number;
   esPrincipal: boolean;
-  createdAt?: string;
-  updatedAt?: string;
-  createdBy?: string;
-  updatedBy?: string;
+  fechaCreacion?: string;
+  fechaModificacion?: string;
+  creadoPor?: string;
+  modificadoPor?: string;
 }
 
 export interface CreateTarifarioRequest {

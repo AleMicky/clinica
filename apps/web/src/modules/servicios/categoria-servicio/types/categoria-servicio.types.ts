@@ -6,10 +6,6 @@ export interface CategoriaServicioResponse {
   cantidadServicios?: number;
   totalServicios?: number;
   serviciosCount?: number;
-  createdAt?: string;
-  updatedAt?: string;
-  createdBy?: string;
-  updatedBy?: string;
   fechaCreacion?: string;
   fechaModificacion?: string;
   creadoPor?: string;

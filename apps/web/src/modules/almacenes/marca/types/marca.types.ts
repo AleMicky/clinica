@@ -4,10 +4,6 @@ export interface MarcaResponse {
   nombre: string;
   descripcion?: string | null;
   activo?: boolean;
-  createdAt?: string;
-  updatedAt?: string;
-  createdBy?: string;
-  updatedBy?: string;
   fechaCreacion?: string;
   fechaModificacion?: string;
   creadoPor?: string;
