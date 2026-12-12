@@ -296,7 +296,7 @@ export function ExistenciaFormDialog({
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {/* Cantidad Total */}
               <div className="space-y-1">
                 <Label
@@ -357,7 +357,7 @@ export function ExistenciaFormDialog({
             </div>
 
             {/* Costo y Valorización */}
-            <div className="grid grid-cols-2 gap-3 pt-2 border-t border-border/40">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-border/40">
               <div className="space-y-1">
                 <Label
                   htmlFor="costoPromedio"
