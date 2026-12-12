@@ -28,12 +28,16 @@ export function ThemeProvider({
   storageKey = "clinica-theme",
   ...props
 }: ThemeProviderProps) {
-  const [theme, setThemeState] = React.useState<Theme>(() => {
-    if (typeof window !== "undefined") {
-      return (localStorage.getItem(storageKey) as Theme) || defaultTheme;
+  // Mismo valor en servidor y cliente durante la hidratación; el tema guardado
+  // se aplica después del montaje para evitar desajustes de hidratación.
+  const [theme, setThemeState] = React.useState<Theme>(defaultTheme);
+
+  React.useEffect(() => {
+    const stored = localStorage.getItem(storageKey) as Theme | null;
+    if (stored === "light" || stored === "dark" || stored === "system") {
+      setThemeState(stored);
     }
-    return defaultTheme;
-  });
+  }, [storageKey]);
 
   React.useEffect(() => {
     const root = window.document.documentElement;
