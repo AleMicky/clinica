@@ -73,7 +73,6 @@ public sealed class EmergenciaConfiguration : AuditableEntityConfiguration<Emerg
         builder.Property(x => x.MotivoConsulta).HasMaxLength(500).IsRequired();
         builder.Property(x => x.Prioridad).IsRequired();
         builder.Property(x => x.Estado).IsRequired();
-        builder.Property(x => x.Temperatura).HasPrecision(4, 1);
         builder.Property(x => x.Conducta).HasMaxLength(500);
 
         builder.HasIndex(x => x.Numero).IsUnique();

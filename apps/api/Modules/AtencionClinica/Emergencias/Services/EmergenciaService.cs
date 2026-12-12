@@ -7,6 +7,7 @@ using Clinica.Api.Modules.AtencionClinica.Internaciones.Services;
 using Clinica.Api.Modules.Parametros.Correlativo.Dtos;
 using Clinica.Api.Modules.Parametros.Correlativo.Services;
 using Clinica.Api.Modules.Recepcion.Admision.Enums;
+using Clinica.Api.Modules.Recepcion.Pacientes.Entity;
 using Clinica.Api.Shared.Exceptions;
 using Clinica.Api.Shared.Pagination;
 using Microsoft.EntityFrameworkCore;
@@ -90,23 +91,34 @@ public sealed class EmergenciaService(
 
     public async Task<EmergenciaResponse> RegistrarAsync(RegistrarEmergenciaRequest request, CancellationToken ct = default)
     {
-        var admision = await dbContext.Admisiones
-            .FirstOrDefaultAsync(x => x.Id == request.AdmisionId && x.Activo, ct)
-            ?? throw new NotFoundException("Admision", request.AdmisionId);
+        int? admisionId = null;
+        if (request.AdmisionId is > 0)
+        {
+            var admision = await dbContext.Admisiones
+                .FirstOrDefaultAsync(x => x.Id == request.AdmisionId && x.Activo, ct)
+                ?? throw new NotFoundException("Admision", request.AdmisionId.Value);
 
-        if (admision.Estado == EstadoAdmision.Cancelada)
-            throw new ConflictException("No se puede registrar una emergencia con una admisión cancelada.");
+            if (admision.Estado == EstadoAdmision.Cancelada)
+                throw new ConflictException("No se puede registrar una emergencia con una admisión cancelada.");
+
+            if (admision.PacienteId != request.PacienteId)
+                throw new ConflictException("La admisión no pertenece al paciente seleccionado.");
+
+            admisionId = admision.Id;
+        }
+
+        await using var tx = await dbContext.Database.BeginTransactionAsync(ct);
+
+        var pacienteId = await ResolverPacienteAsync(request, ct);
 
         var enCurso = await Entities.AnyAsync(
             x => x.Activo &&
-                 x.PacienteId == admision.PacienteId &&
+                 x.PacienteId == pacienteId &&
                  (x.Estado == EstadoEmergencia.EnEspera || x.Estado == EstadoEmergencia.EnAtencion), ct);
         if (enCurso)
             throw new ConflictException("El paciente ya tiene una emergencia en curso.");
 
         var fecha = DateTime.UtcNow;
-
-        await using var tx = await dbContext.Database.BeginTransactionAsync(ct);
 
         var correlativo = await correlativoService.GenerarAsync(
             new GenerarCorrelativoRequest { Codigo = "EME", Gestion = fecha.Year, Prefijo = "EME", Longitud = 6 }, ct);
@@ -114,15 +126,14 @@ public sealed class EmergenciaService(
         var entity = new Emergencia
         {
             Numero = correlativo.NumeroFormateado,
-            AdmisionId = admision.Id,
-            PacienteId = admision.PacienteId,
+            AdmisionId = admisionId,
+            PacienteId = pacienteId,
             FechaHoraIngreso = fecha,
             MotivoConsulta = request.MotivoConsulta.Trim(),
             Prioridad = request.Prioridad,
             Estado = EstadoEmergencia.EnEspera,
             Activo = true
         };
-        AplicarSignos(entity, request.Signos);
 
         await Entities.AddAsync(entity, ct);
         await dbContext.SaveChangesAsync(ct);
@@ -137,7 +148,6 @@ public sealed class EmergenciaService(
         var entity = await ObtenerEnCursoAsync(id, ct);
 
         entity.Prioridad = request.Prioridad;
-        AplicarSignos(entity, request.Signos);
 
         await dbContext.SaveChangesAsync(ct);
         return await ObtenerAsync(id, ct);
@@ -180,12 +190,10 @@ public sealed class EmergenciaService(
             var motivo = $"Emergencia {entity.Numero}: {entity.MotivoConsulta}";
             await internacionService.IngresarDesdeEmergenciaAsync(
                 entity.Id,
-                new IngresarInternacionRequest
-                {
-                    AdmisionId = entity.AdmisionId,
-                    CamaId = request.CamaId!.Value,
-                    MotivoIngreso = motivo.Length > 500 ? motivo[..500] : motivo
-                },
+                entity.PacienteId,
+                entity.AdmisionId,
+                request.CamaId!.Value,
+                motivo.Length > 500 ? motivo[..500] : motivo,
                 ct);
         }
 
@@ -211,17 +219,10 @@ public sealed class EmergenciaService(
         return entity;
     }
 
-    private static void AplicarSignos(Emergencia entity, SignosVitalesRequest? signos)
+    private async Task<int> ResolverPacienteAsync(RegistrarEmergenciaRequest request, CancellationToken ct)
     {
-        if (signos is null)
-            return;
-
-        entity.Temperatura = signos.Temperatura;
-        entity.FrecuenciaCardiaca = signos.FrecuenciaCardiaca;
-        entity.FrecuenciaRespiratoria = signos.FrecuenciaRespiratoria;
-        entity.PresionSistolica = signos.PresionSistolica;
-        entity.PresionDiastolica = signos.PresionDiastolica;
-        entity.SaturacionOxigeno = signos.SaturacionOxigeno;
+        var existe = await dbContext.Set<Paciente>().AnyAsync(x => x.Id == request.PacienteId && x.Activo, ct);
+        return existe ? request.PacienteId : throw new NotFoundException("Paciente", request.PacienteId);
     }
 
     private IQueryable<Emergencia> BuildQuery() =>
@@ -234,7 +235,7 @@ public sealed class EmergenciaService(
         Id = x.Id,
         Numero = x.Numero,
         AdmisionId = x.AdmisionId,
-        AdmisionNumero = x.Admision.Numero,
+        AdmisionNumero = x.Admision?.Numero,
         PacienteId = x.PacienteId,
         PacienteNombre = string.Join(" ",
             new[] { x.Paciente.Persona.Nombres, x.Paciente.Persona.ApellidoPaterno, x.Paciente.Persona.ApellidoMaterno }
@@ -244,12 +245,6 @@ public sealed class EmergenciaService(
         MotivoConsulta = x.MotivoConsulta,
         Prioridad = x.Prioridad,
         Estado = x.Estado,
-        Temperatura = x.Temperatura,
-        FrecuenciaCardiaca = x.FrecuenciaCardiaca,
-        FrecuenciaRespiratoria = x.FrecuenciaRespiratoria,
-        PresionSistolica = x.PresionSistolica,
-        PresionDiastolica = x.PresionDiastolica,
-        SaturacionOxigeno = x.SaturacionOxigeno,
         FechaHoraAtencion = x.FechaHoraAtencion,
         FechaHoraEgreso = x.FechaHoraEgreso,
         Conducta = x.Conducta,

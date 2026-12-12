@@ -128,14 +128,15 @@ public sealed class InternacionService(
     }
 
     public Task<InternacionResponse> IngresarAsync(IngresarInternacionRequest request, CancellationToken ct = default) =>
-        IngresarCoreAsync(request, null, ct);
+        IngresarCoreAsync(request, ct);
 
     public Task<InternacionResponse> IngresarDesdeEmergenciaAsync(
-        int emergenciaId, IngresarInternacionRequest request, CancellationToken ct = default) =>
-        IngresarCoreAsync(request, emergenciaId, ct);
+        int emergenciaId, int pacienteId, int? admisionId, int camaId, string motivoIngreso,
+        CancellationToken ct = default) =>
+        IngresarCoreAsync(pacienteId, admisionId, camaId, motivoIngreso, null, emergenciaId, ct);
 
     private async Task<InternacionResponse> IngresarCoreAsync(
-        IngresarInternacionRequest request, int? emergenciaId, CancellationToken ct)
+        IngresarInternacionRequest request, CancellationToken ct)
     {
         var admision = await dbContext.Admisiones
             .FirstOrDefaultAsync(x => x.Id == request.AdmisionId && x.Activo, ct)
@@ -144,8 +145,16 @@ public sealed class InternacionService(
         if (admision.Estado == EstadoAdmision.Cancelada)
             throw new ConflictException("No se puede internar con una admisión cancelada.");
 
+        return await IngresarCoreAsync(
+            admision.PacienteId, admision.Id, request.CamaId, request.MotivoIngreso, request.Diagnostico, null, ct);
+    }
+
+    private async Task<InternacionResponse> IngresarCoreAsync(
+        int pacienteId, int? admisionId, int camaId, string motivoIngreso, string? diagnostico,
+        int? emergenciaId, CancellationToken ct)
+    {
         var yaInternado = await dbContext.Set<Internacion>().AnyAsync(
-            x => x.Activo && x.Estado == EstadoInternacion.Activa && x.PacienteId == admision.PacienteId, ct);
+            x => x.Activo && x.Estado == EstadoInternacion.Activa && x.PacienteId == pacienteId, ct);
         if (yaInternado)
             throw new ConflictException("El paciente ya tiene una internación activa.");
 
@@ -155,7 +164,7 @@ public sealed class InternacionService(
             : null;
         await using var _ = tx;
 
-        var cama = await ObtenerCamaDisponibleAsync(request.CamaId, ct);
+        var cama = await ObtenerCamaDisponibleAsync(camaId, ct);
         var fecha = DateTime.UtcNow;
 
         var correlativo = await correlativoService.GenerarAsync(
@@ -164,13 +173,13 @@ public sealed class InternacionService(
         var entity = new Internacion
         {
             Numero = correlativo.NumeroFormateado,
-            AdmisionId = admision.Id,
-            PacienteId = admision.PacienteId,
+            AdmisionId = admisionId,
+            PacienteId = pacienteId,
             EmergenciaId = emergenciaId,
             CamaId = cama.Id,
             FechaIngreso = fecha,
-            MotivoIngreso = request.MotivoIngreso.Trim(),
-            Diagnostico = Normalizar(request.Diagnostico),
+            MotivoIngreso = motivoIngreso.Trim(),
+            Diagnostico = Normalizar(diagnostico),
             Estado = EstadoInternacion.Activa,
             Activo = true
         };
@@ -297,7 +306,7 @@ public sealed class InternacionService(
         Numero = x.Numero,
         EmergenciaId = x.EmergenciaId,
         AdmisionId = x.AdmisionId,
-        AdmisionNumero = x.Admision.Numero,
+        AdmisionNumero = x.Admision?.Numero,
         PacienteId = x.PacienteId,
         PacienteNombre = NombrePaciente(x.Paciente),
         NumeroHistoriaClinica = x.Paciente.NumeroHistoriaClinica,

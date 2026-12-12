@@ -1,6 +1,8 @@
 "use client";
 
 import * as React from "react";
+import { Controller, useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeftRight, BedDouble, LogOut, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { FormDialog } from "@/components/shared";
@@ -16,15 +18,26 @@ import {
   useIngresarInternacion,
   useTrasladarInternacion,
 } from "../hooks/use-internaciones";
-import type {
-  CamaResponse,
-  EstadoCama,
-  InternacionResponse,
-} from "../types/internacion.types";
+import {
+  altaSchema,
+  camaSchema,
+  ingresoSchema,
+  trasladoSchema,
+  type AltaFormValues,
+  type CamaFormValues,
+  type IngresoFormValues,
+  type TrasladoFormValues,
+} from "../schemas/internacion.schema";
+import type { CamaResponse, InternacionResponse } from "../types/internacion.types";
 
 interface BaseProps {
   readonly open: boolean;
   readonly onOpenChange: (open: boolean) => void;
+}
+
+export function FieldError({ message }: { readonly message?: string }) {
+  if (!message) return null;
+  return <p className="text-[11px] font-medium text-destructive">{message}</p>;
 }
 
 const SELECT_CLASS = "h-9 w-full rounded-md border border-input bg-background px-2 text-sm";
@@ -62,30 +75,35 @@ export function CamaSelect({
 
 export function IngresoDialog({ open, onOpenChange }: BaseProps) {
   const ingresar = useIngresarInternacion();
-  const [admisionId, setAdmisionId] = React.useState("");
-  const [camaId, setCamaId] = React.useState("");
-  const [motivo, setMotivo] = React.useState("");
-  const [diagnostico, setDiagnostico] = React.useState("");
+  const {
+    control,
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm<IngresoFormValues>({
+    resolver: zodResolver(ingresoSchema),
+    defaultValues: { admisionId: "", camaId: "", motivoIngreso: "", diagnostico: "" },
+  });
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!admisionId || !camaId || !motivo.trim()) {
-      toast.error("Admisión, cama y motivo de ingreso son obligatorios.");
-      return;
-    }
+  React.useEffect(() => {
+    if (open) reset();
+  }, [open, reset]);
+
+  const onSubmit = handleSubmit(async (values) => {
     try {
       const r = await ingresar.mutateAsync({
-        admisionId: Number(admisionId),
-        camaId: Number(camaId),
-        motivoIngreso: motivo.trim(),
-        diagnostico: diagnostico.trim() || null,
+        admisionId: Number(values.admisionId),
+        camaId: Number(values.camaId),
+        motivoIngreso: values.motivoIngreso,
+        diagnostico: values.diagnostico || null,
       });
       toast.success(`Internación ${r.numero} registrada.`);
       onOpenChange(false);
     } catch (error) {
       toast.error(getApiErrorMessage(error));
     }
-  };
+  });
 
   return (
     <FormDialog
@@ -95,26 +113,38 @@ export function IngresoDialog({ open, onOpenChange }: BaseProps) {
       description="El paciente debe tener una admisión registrada en Recepción."
       icon={Plus}
       size="lg"
-      onSubmit={handleSubmit}
+      onSubmit={onSubmit}
       isSubmitting={ingresar.isPending}
       submitLabel="Registrar ingreso"
     >
       <div className="space-y-3">
         <div className="space-y-1.5">
-          <Label>Admisión</Label>
-          <AdmisionSelect value={admisionId} onValueChange={setAdmisionId} />
+          <Label>Admisión <span className="text-destructive">*</span></Label>
+          <Controller
+            control={control}
+            name="admisionId"
+            render={({ field }) => <AdmisionSelect value={field.value} onValueChange={field.onChange} />}
+          />
+          <FieldError message={errors.admisionId?.message} />
         </div>
         <div className="space-y-1.5">
-          <Label>Cama</Label>
-          <CamaSelect value={camaId} onChange={setCamaId} />
+          <Label>Cama <span className="text-destructive">*</span></Label>
+          <Controller
+            control={control}
+            name="camaId"
+            render={({ field }) => <CamaSelect value={field.value} onChange={field.onChange} />}
+          />
+          <FieldError message={errors.camaId?.message} />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="int-motivo">Motivo de ingreso</Label>
-          <Textarea id="int-motivo" rows={2} maxLength={500} value={motivo} onChange={(e) => setMotivo(e.target.value)} />
+          <Label htmlFor="int-motivo">Motivo de ingreso <span className="text-destructive">*</span></Label>
+          <Textarea id="int-motivo" rows={2} aria-invalid={Boolean(errors.motivoIngreso)} {...register("motivoIngreso")} />
+          <FieldError message={errors.motivoIngreso?.message} />
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="int-diag">Diagnóstico</Label>
-          <Input id="int-diag" maxLength={500} value={diagnostico} onChange={(e) => setDiagnostico(e.target.value)} />
+          <Input id="int-diag" aria-invalid={Boolean(errors.diagnostico)} {...register("diagnostico")} />
+          <FieldError message={errors.diagnostico?.message} />
         </div>
       </div>
     </FormDialog>
@@ -127,22 +157,29 @@ interface InternacionDialogProps extends BaseProps {
 
 export function TrasladoDialog({ open, onOpenChange, internacion }: InternacionDialogProps) {
   const trasladar = useTrasladarInternacion();
-  const [camaId, setCamaId] = React.useState("");
+  const {
+    control,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm<TrasladoFormValues>({
+    resolver: zodResolver(trasladoSchema),
+    defaultValues: { camaId: "" },
+  });
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!camaId) {
-      toast.error("Seleccione la cama de destino.");
-      return;
-    }
+  React.useEffect(() => {
+    if (open) reset();
+  }, [open, reset]);
+
+  const onSubmit = handleSubmit(async (values) => {
     try {
-      await trasladar.mutateAsync({ id: internacion.id, camaId: Number(camaId) });
+      await trasladar.mutateAsync({ id: internacion.id, camaId: Number(values.camaId) });
       toast.success("Paciente trasladado.");
       onOpenChange(false);
     } catch (error) {
       toast.error(getApiErrorMessage(error));
     }
-  };
+  });
 
   return (
     <FormDialog
@@ -152,13 +189,20 @@ export function TrasladoDialog({ open, onOpenChange, internacion }: InternacionD
       description={`Cama actual: ${internacion.camaCodigo}`}
       icon={ArrowLeftRight}
       size="md"
-      onSubmit={handleSubmit}
+      onSubmit={onSubmit}
       isSubmitting={trasladar.isPending}
       submitLabel="Trasladar"
     >
       <div className="space-y-1.5">
-        <Label>Cama de destino</Label>
-        <CamaSelect value={camaId} onChange={setCamaId} excluirId={internacion.camaId} />
+        <Label>Cama de destino <span className="text-destructive">*</span></Label>
+        <Controller
+          control={control}
+          name="camaId"
+          render={({ field }) => (
+            <CamaSelect value={field.value} onChange={field.onChange} excluirId={internacion.camaId} />
+          )}
+        />
+        <FieldError message={errors.camaId?.message} />
       </div>
     </FormDialog>
   );
@@ -166,22 +210,29 @@ export function TrasladoDialog({ open, onOpenChange, internacion }: InternacionD
 
 export function AltaDialog({ open, onOpenChange, internacion }: InternacionDialogProps) {
   const alta = useAltaInternacion();
-  const [motivo, setMotivo] = React.useState("");
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm<AltaFormValues>({
+    resolver: zodResolver(altaSchema),
+    defaultValues: { motivoAlta: "" },
+  });
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!motivo.trim()) {
-      toast.error("El motivo del alta es obligatorio.");
-      return;
-    }
+  React.useEffect(() => {
+    if (open) reset();
+  }, [open, reset]);
+
+  const onSubmit = handleSubmit(async (values) => {
     try {
-      await alta.mutateAsync({ id: internacion.id, motivoAlta: motivo.trim() });
+      await alta.mutateAsync({ id: internacion.id, motivoAlta: values.motivoAlta });
       toast.success("Alta registrada. La cama quedó disponible.");
       onOpenChange(false);
     } catch (error) {
       toast.error(getApiErrorMessage(error));
     }
-  };
+  });
 
   return (
     <FormDialog
@@ -191,13 +242,14 @@ export function AltaDialog({ open, onOpenChange, internacion }: InternacionDialo
       description={`Internación ${internacion.numero} · cama ${internacion.camaCodigo}`}
       icon={LogOut}
       size="md"
-      onSubmit={handleSubmit}
+      onSubmit={onSubmit}
       isSubmitting={alta.isPending}
       submitLabel="Registrar alta"
     >
       <div className="space-y-1.5">
-        <Label htmlFor="alta-motivo">Motivo del alta</Label>
-        <Textarea id="alta-motivo" rows={3} maxLength={500} value={motivo} onChange={(e) => setMotivo(e.target.value)} />
+        <Label htmlFor="alta-motivo">Motivo del alta <span className="text-destructive">*</span></Label>
+        <Textarea id="alta-motivo" rows={3} aria-invalid={Boolean(errors.motivoAlta)} {...register("motivoAlta")} />
+        <FieldError message={errors.motivoAlta?.message} />
       </div>
     </FormDialog>
   );
@@ -209,28 +261,39 @@ interface CamaDialogProps extends BaseProps {
 
 export function CamaDialog({ open, onOpenChange, cama }: CamaDialogProps) {
   const guardar = useGuardarCama();
-  const [codigo, setCodigo] = React.useState(cama?.codigo ?? "");
-  const [ubicacion, setUbicacion] = React.useState(cama?.ubicacion ?? "");
-  const [estado, setEstado] = React.useState<EstadoCama>(cama?.estado ?? "disponible");
   const ocupada = cama?.estado === "ocupada";
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm<CamaFormValues>({
+    resolver: zodResolver(camaSchema),
+    defaultValues: { codigo: "", ubicacion: "", estado: "disponible" },
+  });
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!codigo.trim()) {
-      toast.error("El código de la cama es obligatorio.");
-      return;
+  React.useEffect(() => {
+    if (open) {
+      reset({
+        codigo: cama?.codigo ?? "",
+        ubicacion: cama?.ubicacion ?? "",
+        estado: cama?.estado ?? "disponible",
+      });
     }
+  }, [open, cama, reset]);
+
+  const onSubmit = handleSubmit(async (values) => {
     try {
       await guardar.mutateAsync({
         id: cama?.id,
-        data: { codigo: codigo.trim(), ubicacion: ubicacion.trim() || null, estado },
+        data: { codigo: values.codigo, ubicacion: values.ubicacion || null, estado: values.estado },
       });
       toast.success(cama ? "Cama actualizada." : "Cama creada.");
       onOpenChange(false);
     } catch (error) {
       toast.error(getApiErrorMessage(error));
     }
-  };
+  });
 
   return (
     <FormDialog
@@ -239,32 +302,34 @@ export function CamaDialog({ open, onOpenChange, cama }: CamaDialogProps) {
       title={cama ? `Editar cama ${cama.codigo}` : "Nueva cama"}
       icon={BedDouble}
       size="md"
-      onSubmit={handleSubmit}
+      onSubmit={onSubmit}
       isSubmitting={guardar.isPending}
       submitLabel="Guardar"
     >
       <div className="space-y-3">
         <div className="space-y-1.5">
-          <Label htmlFor="cama-codigo">Código</Label>
-          <Input id="cama-codigo" maxLength={20} value={codigo} onChange={(e) => setCodigo(e.target.value)} />
+          <Label htmlFor="cama-codigo">Código <span className="text-destructive">*</span></Label>
+          <Input id="cama-codigo" aria-invalid={Boolean(errors.codigo)} {...register("codigo")} />
+          <FieldError message={errors.codigo?.message} />
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="cama-ubic">Ubicación</Label>
-          <Input id="cama-ubic" maxLength={100} placeholder="Piso, sala o servicio" value={ubicacion} onChange={(e) => setUbicacion(e.target.value)} />
+          <Input
+            id="cama-ubic"
+            placeholder="Piso, sala o servicio"
+            aria-invalid={Boolean(errors.ubicacion)}
+            {...register("ubicacion")}
+          />
+          <FieldError message={errors.ubicacion?.message} />
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="cama-estado">Estado</Label>
-          <select
-            id="cama-estado"
-            value={estado}
-            onChange={(e) => setEstado(e.target.value as EstadoCama)}
-            disabled={ocupada}
-            className={SELECT_CLASS}
-          >
+          <select id="cama-estado" disabled={ocupada} className={SELECT_CLASS} {...register("estado")}>
             {ocupada && <option value="ocupada">Ocupada (por una internación)</option>}
             <option value="disponible">Disponible</option>
             <option value="mantenimiento">En mantenimiento</option>
           </select>
+          <FieldError message={errors.estado?.message} />
         </div>
       </div>
     </FormDialog>

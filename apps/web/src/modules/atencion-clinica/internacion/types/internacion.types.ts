@@ -35,8 +35,8 @@ export interface InternacionResponse {
   id: number;
   numero: string;
   emergenciaId?: number | null;
-  admisionId: number;
-  admisionNumero: string;
+  admisionId?: number | null;
+  admisionNumero?: string | null;
   pacienteId: number;
   pacienteNombre: string;
   numeroHistoriaClinica: string;

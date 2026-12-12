@@ -9,7 +9,7 @@ import { DataTablePagination, SearchInput } from "@/components/shared";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { getApiErrorMessage } from "@/lib/api/api-error";
-import { formatDatetime, resumenSignos } from "../../shared/format";
+import { formatDatetime } from "../../shared/format";
 import { useEmergencias, useIniciarAtencion } from "../hooks/use-emergencias";
 import {
   ESTADOS_EMERGENCIA,
@@ -154,7 +154,7 @@ export function EmergenciaModuleView() {
                     <p className="text-xs text-foreground/80 truncate">{e.motivoConsulta}</p>
                     <p className="text-[11px] text-muted-foreground">
                       {e.numero} · Ingreso {formatDatetime(e.fechaHoraIngreso)}
-                      {activa && ` · ${minutosEnEspera(e.fechaHoraIngreso)} min`} · {resumenSignos(e)}
+                      {activa && ` · ${minutosEnEspera(e.fechaHoraIngreso)} min`}
                     </p>
                     {!activa && e.conducta && (
                       <p className="text-[11px] text-muted-foreground">

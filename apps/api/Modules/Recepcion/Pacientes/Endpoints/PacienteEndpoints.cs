@@ -16,7 +16,7 @@ public static class PacienteEndpoints
             .MapGroup("/pacientes")
             .WithTags("Pacientes")
             .RequireAuthorization()
-            .RequireMenuAccess([MenuCodes.Pacientes, MenuCodes.Admisiones], MenuCodes.LecturaPacientes);
+            .RequireMenuAccess([MenuCodes.Pacientes, MenuCodes.Admisiones, MenuCodes.Emergencias], MenuCodes.LecturaPacientes);
 
         MapConvenios(group);
 

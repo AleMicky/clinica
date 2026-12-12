@@ -27,8 +27,9 @@ public sealed class Emergencia : AuditableEntity
 {
     public string Numero { get; set; } = string.Empty;
 
-    public int AdmisionId { get; set; }
-    public Admision Admision { get; set; } = null!;
+    /// <summary>Admisión opcional: una emergencia puede atenderse sin admisión previa.</summary>
+    public int? AdmisionId { get; set; }
+    public Admision? Admision { get; set; }
 
     public int PacienteId { get; set; }
     public Paciente Paciente { get; set; } = null!;
@@ -38,13 +39,6 @@ public sealed class Emergencia : AuditableEntity
 
     public PrioridadTriaje Prioridad { get; set; }
     public EstadoEmergencia Estado { get; set; }
-
-    public decimal? Temperatura { get; set; }
-    public int? FrecuenciaCardiaca { get; set; }
-    public int? FrecuenciaRespiratoria { get; set; }
-    public int? PresionSistolica { get; set; }
-    public int? PresionDiastolica { get; set; }
-    public int? SaturacionOxigeno { get; set; }
 
     public DateTime? FechaHoraAtencion { get; set; }
     public DateTime? FechaHoraEgreso { get; set; }

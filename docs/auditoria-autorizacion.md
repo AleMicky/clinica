@@ -62,7 +62,7 @@ Generada leyendo `Modules/**/*Endpoints.cs` en `apps/api`. **Estado: implementad
 | Parametros | `/unidades-medida` | 7 | 3 | 4 | Solo autenticado | UNIDADES_MEDIDA |
 | Quirofano | `/quirofano/cirugias` | 10 | 4 | 6 | Solo autenticado | QUIROFANO_CIRUGIAS |
 | Recepcion | `/admisiones` | 14 | 7 | 7 | Solo autenticado | ADMISIONES, REPORTES_ADMISIONES |
-| Recepcion | `/pacientes` | 12 | 5 | 7 | Solo autenticado | PACIENTES |
+| Recepcion | `/pacientes` | 12 | 5 | 7 | Solo autenticado | PACIENTES, ADMISIONES, EMERGENCIAS |
 | RecursosHumanos | `/areas` | 10 | 6 | 4 | Solo autenticado | AREAS |
 | RecursosHumanos | `/asignaciones-empleado` | 5 | 2 | 3 | Solo autenticado | ASIGNACIONES_EMPLEADO |
 | RecursosHumanos | `/cargos` | 8 | 4 | 4 | Solo autenticado | CARGOS |
@@ -105,7 +105,7 @@ Roles sembrados en `RolNombres`, con visibilidad sobre todas las cajas (`VisionG
 
 ## Roles de enfermería y emergencias
 
-Sembrados en `RolNombres`. `INTERNACION` y `EMERGENCIAS` son las opciones de menú de las pantallas `/atencion/internacion` (ingresos, traslados, altas y notas de enfermería) y `/atencion/emergencias` (triaje y atención) del grupo "Atención Clínica". Consultan pacientes y stock por lectura compartida (`LecturaPacientes`, `LecturaStock`) y consumen insumos con CONSUMOS_INTERNOS.
+Sembrados en `RolNombres`. `INTERNACION` y `EMERGENCIAS` son las opciones de menú de las pantallas `/atencion/internacion` (ingresos, traslados, altas y notas de enfermería) y `/atencion/emergencias` (triaje y atención) del grupo "Atención Clínica". Consultan pacientes (EMERGENCIAS también puede registrarlos desde el formulario de emergencia) y stock por lectura compartida (`LecturaPacientes`, `LecturaStock`) y consumen insumos con CONSUMOS_INTERNOS.
 
 - `ENFERMERIA_QUIROFANO`: QUIROFANO_CIRUGIAS (operar cirugías) y CONSUMOS_INTERNOS.
 - `ENFERMERIA_INTERNACION`: INTERNACION, CAMAS (pantalla `/atencion/camas`, gestión de camas) y CONSUMOS_INTERNOS.

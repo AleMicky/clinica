@@ -14,8 +14,9 @@ public sealed class Internacion : AuditableEntity
 {
     public string Numero { get; set; } = string.Empty;
 
-    public int AdmisionId { get; set; }
-    public Admision Admision { get; set; } = null!;
+    /// <summary>Nula cuando la internación nace de una emergencia sin admisión.</summary>
+    public int? AdmisionId { get; set; }
+    public Admision? Admision { get; set; }
 
     public int PacienteId { get; set; }
     public Paciente Paciente { get; set; } = null!;

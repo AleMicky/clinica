@@ -70,7 +70,7 @@ public static class RolOpcionMenuSeed
         // Enfermería de quirófano: opera cirugías y consume insumos; consulta pacientes y stock por lectura compartida.
         await AsignarAsync(dbContext, opciones, RolNombres.EnfermeriaQuirofano,
         [
-            "PRINCIPAL", "INICIO", "LOGISTICA_ALMACENES", "QUIROFANO_OPERACIONES", "QUIROFANO_CIRUGIAS",
+            "PRINCIPAL", "INICIO", "ATENCION_CLINICA", "QUIROFANO_OPERACIONES", "QUIROFANO_CIRUGIAS", "LOGISTICA_ALMACENES",
             "CONSUMOS_INTERNOS"
         ]);
 

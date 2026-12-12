@@ -1,4 +1,4 @@
-import type { PagedResult, SignosVitales } from "../../shared/format";
+import type { PagedResult } from "../../shared/format";
 
 export type { PagedResult };
 
@@ -12,11 +12,11 @@ export type PrioridadTriaje =
 
 export type EstadoEmergencia = "enEspera" | "enAtencion" | "alta" | "internado" | "derivado";
 
-export interface EmergenciaResponse extends SignosVitales {
+export interface EmergenciaResponse {
   id: number;
   numero: string;
-  admisionId: number;
-  admisionNumero: string;
+  admisionId?: number | null;
+  admisionNumero?: string | null;
   pacienteId: number;
   pacienteNombre: string;
   numeroHistoriaClinica: string;
@@ -32,15 +32,14 @@ export interface EmergenciaResponse extends SignosVitales {
 }
 
 export interface RegistrarEmergenciaRequest {
-  admisionId: number;
+  pacienteId: number;
+  admisionId?: number | null;
   motivoConsulta: string;
   prioridad: PrioridadTriaje;
-  signos?: SignosVitales;
 }
 
 export interface ActualizarTriajeRequest {
   prioridad: PrioridadTriaje;
-  signos?: SignosVitales;
 }
 
 export interface CerrarEmergenciaRequest {
