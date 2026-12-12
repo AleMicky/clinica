@@ -104,7 +104,6 @@ export function AjusteInventarioFormDialog({
   });
 
   const watchedDetalles = watch("detalles") || [];
-  const watchedTipo = watch("tipo");
 
   const totalItemsCount = watchedDetalles.length;
   const totalCantidad = watchedDetalles.reduce(
@@ -477,7 +476,6 @@ export function AjusteInventarioFormDialog({
                     </tr>
                   ) : (
                     fields.map((field, idx) => {
-                      const currentProdId = watch(`detalles.${idx}.productoId`);
                       return (
                         <tr
                           key={field.id}

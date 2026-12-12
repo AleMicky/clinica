@@ -28,7 +28,7 @@ export async function getMe(): Promise<MeResponse | null> {
     try {
         const response = await apiClient.get<MeResponse>("/auth/me");
         return response.data;
-    } catch (error) {
+    } catch {
         if (typeof window !== "undefined") {
             localStorage.removeItem("auth_token");
         }

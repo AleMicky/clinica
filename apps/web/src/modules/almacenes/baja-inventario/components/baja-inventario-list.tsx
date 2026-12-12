@@ -180,7 +180,6 @@ export function BajaInventarioList({
   onConfirm,
   onAnular,
   onDelete,
-  onRefresh,
   onViewAudit,
 }: BajaInventarioListProps) {
   const [localSearch, setLocalSearch] = React.useState(searchTerm);

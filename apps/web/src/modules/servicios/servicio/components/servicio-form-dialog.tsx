@@ -54,7 +54,6 @@ export function ServicioFormDialog({
     register,
     handleSubmit,
     reset,
-    setValue,
     watch,
     formState: { errors, isSubmitting },
   } = useForm<ServicioFormValues>({

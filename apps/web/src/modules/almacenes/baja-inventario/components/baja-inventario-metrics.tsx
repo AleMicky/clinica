@@ -34,9 +34,6 @@ export function BajaInventarioMetrics({
   const confirmados = bajas.filter(
     (b) => b.estado === EstadoBajaInventario.Confirmado
   ).length;
-  const anulados = bajas.filter(
-    (b) => b.estado === EstadoBajaInventario.Anulado
-  ).length;
 
   const metrics = [
     {

@@ -21,9 +21,6 @@ export function SolicitudCompraMetrics({
   const borradores = solicitudes.filter(
     (s) => s.estado === EstadoSolicitudCompra.Borrador
   ).length;
-  const pendientes = solicitudes.filter(
-    (s) => s.estado === EstadoSolicitudCompra.PendienteAprobacion
-  ).length;
   const aprobadas = solicitudes.filter(
     (s) => s.estado === EstadoSolicitudCompra.Aprobada
   ).length;

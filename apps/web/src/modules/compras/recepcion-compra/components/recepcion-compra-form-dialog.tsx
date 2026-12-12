@@ -514,7 +514,6 @@ export function RecepcionCompraFormDialog({
                     </tr>
                   ) : (
                     fields.map((field, idx) => {
-                      const currentProdId = watch(`detalles.${idx}.productoId`);
 
                       return (
                         <tr

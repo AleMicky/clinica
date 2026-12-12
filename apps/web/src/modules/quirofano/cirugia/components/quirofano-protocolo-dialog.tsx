@@ -17,17 +17,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 
-import {
-  useFinalizarCirugia,
-  useRegistrarGastosMaterialesCirugia,
-  useMaterialesQuirofanoStock,
-} from "../hooks/use-quirofano";
+import { useFinalizarCirugia, useRegistrarGastosMaterialesCirugia } from "../hooks/use-quirofano";
 import { MaterialQuirofanoAutocomplete } from "./material-quirofano-autocomplete";
-import type {
-  CirugiaResponse,
-  FinalizarCirugiaRequest,
-  MaterialQuirofanoStockResponse,
-} from "../types/quirofano.types";
+import type { CirugiaResponse, FinalizarCirugiaRequest } from "../types/quirofano.types";
 
 interface QuirofanoProtocoloDialogProps {
   readonly open: boolean;
@@ -57,13 +49,10 @@ export function QuirofanoProtocoloDialog({
   isFinalizeMode = false,
   onSuccessCallback,
 }: QuirofanoProtocoloDialogProps) {
-  const { data: materialesStock = [], isLoading: loadingMateriales } =
-    useMaterialesQuirofanoStock(cirugia?.almacenId);
-
   const registrarGastosMutation = useRegistrarGastosMaterialesCirugia();
   const finalizarMutation = useFinalizarCirugia();
 
-  const { register, handleSubmit, control, setValue, reset, watch } =
+  const { register, handleSubmit, control, setValue, reset } =
     useForm<FormValues>({
       defaultValues: {
         diagnosticoPostOperatorio: "",
@@ -77,7 +66,6 @@ export function QuirofanoProtocoloDialog({
     name: "gastos",
   });
 
-  const watchedGastos = watch("gastos") || [];
 
   React.useEffect(() => {
     if (open && cirugia) {
@@ -91,18 +79,6 @@ export function QuirofanoProtocoloDialog({
       });
     }
   }, [open, cirugia, reset]);
-
-  const handleAddMaterial = (mat: MaterialQuirofanoStockResponse) => {
-    const lot = mat.lotes[0];
-    append({
-      productoId: mat.productoId,
-      partidaInventarioId: lot?.partidaInventarioId,
-      cantidad: 1,
-      precioUnitario: mat.precioReferencial,
-      momentoQuirurgico: "Tiempo Quirúrgico",
-      observaciones: "",
-    });
-  };
 
   const onSubmit = async (values: FormValues) => {
     if (!cirugia) return;

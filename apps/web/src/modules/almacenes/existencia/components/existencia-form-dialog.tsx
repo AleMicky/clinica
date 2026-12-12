@@ -58,7 +58,6 @@ export function ExistenciaFormDialog({
     control,
     reset,
     watch,
-    setValue,
     formState: { errors, isSubmitting },
   } = useForm<ExistenciaFormValues>({
     resolver: zodResolver(existenciaSchema),

@@ -1,8 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import {
   ListPlus,
@@ -43,10 +41,6 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
-import {
-  tarifarioDetalleSchema,
-  type TarifarioDetalleFormValues,
-} from "../schemas/tarifario.schema";
 import {
   useCreateTarifarioDetalle,
   useCreateTarifarioDetalleCatalogo,
@@ -102,21 +96,6 @@ export function TarifarioPreciosPanel({
   const servicios = React.useMemo(() => serviciosData?.items ?? [], [serviciosData]);
 
   const [searchTerm, setSearchTerm] = React.useState("");
-
-  const {
-    register,
-    handleSubmit,
-    reset,
-    setValue,
-    watch,
-    formState: { errors },
-  } = useForm<TarifarioDetalleFormValues>({
-    resolver: zodResolver(tarifarioDetalleSchema),
-    defaultValues: {
-      servicioId: 0,
-      precio: 0,
-    },
-  });
 
   const [selectedServicioId, setSelectedServicioId] = React.useState<number>(0);
   const [precioInput, setPrecioInput] = React.useState<string>("");

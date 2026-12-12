@@ -22,7 +22,6 @@ interface TransferenciaAlmacenMetricsProps {
 
 export function TransferenciaAlmacenMetrics({
   transferencias,
-  totalItems = 0,
   isLoading = false,
 }: TransferenciaAlmacenMetricsProps) {
   const borradores = transferencias.filter(

@@ -9,7 +9,6 @@ interface TipoMovimientoInventarioHeaderProps {
 }
 
 export function TipoMovimientoInventarioHeader({
-  totalItems = 0,
 }: TipoMovimientoInventarioHeaderProps) {
   return (
     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-border/40 pb-3.5">

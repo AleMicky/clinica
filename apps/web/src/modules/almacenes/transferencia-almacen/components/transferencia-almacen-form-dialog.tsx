@@ -420,7 +420,6 @@ export function TransferenciaAlmacenFormDialog({
                     </tr>
                   ) : (
                     fields.map((field, idx) => {
-                      const currentProdId = watch(`detalles.${idx}.productoId`);
 
                       return (
                         <tr

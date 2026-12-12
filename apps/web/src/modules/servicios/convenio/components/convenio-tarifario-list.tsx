@@ -40,7 +40,6 @@ interface ConvenioTarifarioListProps {
 
 export function ConvenioTarifarioList({
   selectedConvenio,
-  onRefreshConvenio,
   onViewAudit,
 }: ConvenioTarifarioListProps) {
   const convenioId = selectedConvenio?.id ?? 0;
@@ -67,7 +66,6 @@ export function ConvenioTarifarioList({
   }, [allTarifarios]);
 
   const {
-    register,
     handleSubmit,
     reset,
     setValue,

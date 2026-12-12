@@ -178,7 +178,6 @@ export function CotizacionCompraList({
   onRechazar,
   onCancel,
   onDelete,
-  onRefresh,
   onViewAudit,
 }: CotizacionCompraListProps) {
   // Compute best offer per SolicitudCompraId among active/selected quotations with total > 0

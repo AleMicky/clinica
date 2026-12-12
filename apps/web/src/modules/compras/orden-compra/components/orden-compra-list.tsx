@@ -183,12 +183,9 @@ export function OrdenCompraList({
   onAddOrden,
   onViewDetail,
   onEdit,
-  onSendApproval,
-  onApprove,
   onSendProveedor,
   onCancel,
   onDelete,
-  onRefresh,
   onViewAudit,
 }: OrdenCompraListProps) {
   // Export CSV

@@ -69,7 +69,6 @@ export function AjusteInventarioDetailDialog({
 
   const isBorrador = ajuste?.estado === EstadoAjusteInventario.Borrador;
   const isConfirmado = ajuste?.estado === EstadoAjusteInventario.Confirmado;
-  const isAnulado = ajuste?.estado === EstadoAjusteInventario.Anulado;
 
   const totalCantidad = (ajuste?.detalles || []).reduce(
     (acc, d) => acc + (Number(d.cantidad) || 0),

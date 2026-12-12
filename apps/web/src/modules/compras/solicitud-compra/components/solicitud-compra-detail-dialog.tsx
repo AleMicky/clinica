@@ -70,8 +70,6 @@ export function SolicitudCompraDetailDialog({
   onOpenChange,
   solicitudId,
   onSendApproval,
-  onApprove,
-  onReject,
   onCancel,
 }: SolicitudCompraDetailDialogProps) {
   const { data: solicitud, isLoading } = useSolicitudCompra(

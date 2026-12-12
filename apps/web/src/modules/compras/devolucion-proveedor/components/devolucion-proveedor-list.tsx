@@ -180,7 +180,6 @@ export function DevolucionProveedorList({
   onConfirm,
   onAnular,
   onDelete,
-  onRefresh,
   onViewAudit,
 }: DevolucionProveedorListProps) {
   // Export CSV

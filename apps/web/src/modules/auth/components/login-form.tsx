@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AlertCircle, Eye, EyeOff, LoaderCircle, Lock, LogIn, Receipt, ShieldCheck, User } from "lucide-react";
 import { useForm } from "react-hook-form";
@@ -25,7 +24,6 @@ import { useLogin } from "../hooks/use-login";
 import { loginSchema, type LoginFormValues } from "../schemas/login.schema";
 
 export function LoginForm() {
-  const router = useRouter();
   const { isAuthenticated, isLoading: isAuthLoading } = useAuth();
   const loginMutation = useLogin();
 

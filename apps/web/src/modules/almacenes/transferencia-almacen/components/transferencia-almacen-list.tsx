@@ -160,7 +160,6 @@ export function TransferenciaAlmacenList({
   onRecibir,
   onCancelar,
   onDelete,
-  onRefresh,
   onViewAudit,
 }: TransferenciaAlmacenListProps) {
   const [localSearch, setLocalSearch] = React.useState(searchTerm);

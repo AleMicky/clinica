@@ -142,7 +142,6 @@ export function ConsumoInternoList({
   onConfirm,
   onAnular,
   onDelete,
-  onRefresh,
   onViewAudit,
 }: ConsumoInternoListProps) {
   const [localSearch, setLocalSearch] = React.useState(searchTerm);
@@ -445,8 +444,6 @@ export function ConsumoInternoList({
                   consumo.estado === EstadoConsumoInterno.Borrador;
                 const isConfirmado =
                   consumo.estado === EstadoConsumoInterno.Confirmado;
-                const isAnulado =
-                  consumo.estado === EstadoConsumoInterno.Anulado;
 
                 return (
                   <tr

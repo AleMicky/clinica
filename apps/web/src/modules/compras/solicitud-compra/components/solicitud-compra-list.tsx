@@ -186,11 +186,8 @@ export function SolicitudCompraList({
   onViewDetail,
   onEdit,
   onSendApproval,
-  onApprove,
-  onReject,
   onCancel,
   onDelete,
-  onRefresh,
   onViewAudit,
 }: SolicitudCompraListProps) {
   // Export CSV handler

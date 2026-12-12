@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { Plus, ArrowLeftRight, RefreshCw, ShieldCheck, UserCheck, Store } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";

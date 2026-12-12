@@ -69,8 +69,6 @@ export function OrdenCompraDetailDialog({
   open,
   onOpenChange,
   ordenId,
-  onSendApproval,
-  onApprove,
   onSendProveedor,
   onCancel,
 }: OrdenCompraDetailDialogProps) {

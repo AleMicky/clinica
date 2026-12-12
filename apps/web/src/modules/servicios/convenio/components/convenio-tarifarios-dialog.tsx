@@ -77,7 +77,6 @@ export function ConvenioTarifariosDialog({
   }, [allTarifarios]);
 
   const {
-    register,
     handleSubmit,
     reset,
     setValue,

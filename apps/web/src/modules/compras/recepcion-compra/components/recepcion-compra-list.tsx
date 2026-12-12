@@ -128,7 +128,6 @@ export function RecepcionCompraList({
   onConfirm,
   onAnular,
   onDelete,
-  onRefresh,
   onViewAudit,
 }: RecepcionCompraListProps) {
   // Export CSV

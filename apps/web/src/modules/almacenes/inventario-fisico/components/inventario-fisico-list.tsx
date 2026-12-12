@@ -153,7 +153,6 @@ export function InventarioFisicoList({
   onCerrar,
   onAnular,
   onDelete,
-  onRefresh,
   onViewAudit,
 }: InventarioFisicoListProps) {
   const [localSearch, setLocalSearch] = React.useState(searchTerm);

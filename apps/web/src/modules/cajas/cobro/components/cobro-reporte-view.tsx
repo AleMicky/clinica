@@ -115,7 +115,6 @@ export function CobroReporteView() {
   const {
     data: apiMetrics,
     isLoading: isMetricsLoading,
-    isFetching: isMetricsFetching,
     refetch: refetchMetrics,
   } = useCobroMetrics(metricsQueryParams);
 

@@ -57,7 +57,6 @@ export function ExistenciaPartidaList({
   onDelete,
   onRefresh,
   onViewAudit,
-  isCompact = false,
 }: ExistenciaPartidaListProps) {
   const getVencimientoBadge = (fechaVencimiento?: string | null) => {
     if (!fechaVencimiento) {

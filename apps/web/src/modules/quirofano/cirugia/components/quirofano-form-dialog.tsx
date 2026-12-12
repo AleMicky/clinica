@@ -328,10 +328,9 @@ export function QuirofanoFormDialog({
     register,
     handleSubmit,
     control,
-    watch,
     setValue,
     reset,
-    formState: { errors, isSubmitting },
+    formState: { isSubmitting },
   } = useForm<FormValues>({
     defaultValues: {
       tipo: "Programada",

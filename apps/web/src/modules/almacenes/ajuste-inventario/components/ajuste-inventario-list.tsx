@@ -170,7 +170,6 @@ export function AjusteInventarioList({
   onConfirm,
   onAnular,
   onDelete,
-  onRefresh,
   onViewAudit,
 }: AjusteInventarioListProps) {
   const [localSearch, setLocalSearch] = React.useState(searchTerm);
