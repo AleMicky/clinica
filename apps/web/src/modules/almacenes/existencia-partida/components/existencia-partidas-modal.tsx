@@ -43,7 +43,7 @@ export function ExistenciaPartidasModal({
     { enabled: Boolean(existencia && open) }
   );
 
-  const items = partidasData?.items ?? [];
+  const items = React.useMemo(() => partidasData?.items ?? [], [partidasData]);
 
   const totalFisicoPartidas = React.useMemo(
     () => items.reduce((acc, curr) => acc + (curr.cantidad || 0), 0),

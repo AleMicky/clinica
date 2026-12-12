@@ -68,7 +68,7 @@ export function TipoMovimientoInventarioAutocomplete({
 
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [isOpen, selectedTipo, value, onValueChange]);
+  }, [isOpen, selectedTipo, value, onValueChange, setQuery]);
 
   const filteredTipos = React.useMemo(() => {
     if (

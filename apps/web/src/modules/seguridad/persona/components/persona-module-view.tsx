@@ -54,7 +54,7 @@ export function PersonaModuleView() {
     setCurrentPage(1);
   };
 
-  const allPersonas: PersonaResponse[] = apiData?.items ?? [];
+  const allPersonas: PersonaResponse[] = React.useMemo(() => apiData?.items ?? [], [apiData]);
 
   // Filter by status tab
   const filteredPersonas = React.useMemo(() => {

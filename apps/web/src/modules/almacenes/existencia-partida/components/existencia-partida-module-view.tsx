@@ -34,7 +34,7 @@ export function ExistenciaPartidaModuleView() {
     almacenId: selectedAlmacenId ?? undefined,
   });
 
-  const items = partidasData?.items ?? [];
+  const items = React.useMemo(() => partidasData?.items ?? [], [partidasData]);
 
   // KPI calculations
   const totalFisico = React.useMemo(

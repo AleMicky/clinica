@@ -75,7 +75,7 @@ export function PacienteConveniosDialog({
   const deleteMutation = useDeletePacienteConvenio();
 
   const pacienteConvenios = conveniosData?.items ?? [];
-  const disponibleConvenios = catConveniosData?.items ?? [];
+  const disponibleConvenios = React.useMemo(() => catConveniosData?.items ?? [], [catConveniosData]);
 
   const {
     register,

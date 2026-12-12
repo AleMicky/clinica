@@ -130,7 +130,7 @@ export function EmpleadoAsignacionesDrawer({
     name: ["areaId", "cargoId", "fechaInicio", "fechaFin"],
   });
 
-  const cargos = cargosQuery.data?.items ?? [];
+  const cargos = React.useMemo(() => cargosQuery.data?.items ?? [], [cargosQuery.data]);
   const cargoOptions = React.useMemo<AutocompleteOption[]>(
     () =>
       cargos.map((c) => ({

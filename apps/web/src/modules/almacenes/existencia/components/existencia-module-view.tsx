@@ -39,7 +39,7 @@ export function ExistenciaModuleView() {
     almacenId: selectedAlmacenId ?? undefined,
   });
 
-  const existencias = existenciasData?.items ?? [];
+  const existencias = React.useMemo(() => existenciasData?.items ?? [], [existenciasData]);
 
   // Aggregated KPI calculations for current page / data
   const totalFisico = React.useMemo(

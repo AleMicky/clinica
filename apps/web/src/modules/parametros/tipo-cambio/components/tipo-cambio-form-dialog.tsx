@@ -59,7 +59,7 @@ export function TipoCambioFormDialog({
 
   // Fetch currencies list for select dropdowns
   const { data: monedasData } = useMonedas({ pageSize: 100 });
-  const monedas = monedasData?.items || [];
+  const monedas = React.useMemo(() => monedasData?.items || [], [monedasData]);
 
   const getTodayDate = () => {
     const d = new Date();

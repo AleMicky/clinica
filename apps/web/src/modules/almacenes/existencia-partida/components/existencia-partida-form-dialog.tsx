@@ -65,7 +65,7 @@ export function ExistenciaPartidaFormDialog({
   const { data: existenciasData, isLoading: isLoadingExistencias } = useExistencias({
     pageSize: 1000,
   });
-  const existenciasList = existenciasData?.items ?? [];
+  const existenciasList = React.useMemo(() => existenciasData?.items ?? [], [existenciasData]);
 
   const {
     register,
@@ -118,7 +118,7 @@ export function ExistenciaPartidaFormDialog({
     currentProductoId ? { productoId: currentProductoId, pageSize: 100 } : undefined,
     { enabled: Boolean(currentProductoId) }
   );
-  const partidasList = partidasData?.items ?? [];
+  const partidasList = React.useMemo(() => partidasData?.items ?? [], [partidasData]);
 
   // Selected partida details for information card
   const selectedPartida = React.useMemo(() => {

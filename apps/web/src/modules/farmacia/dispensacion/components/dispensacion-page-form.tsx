@@ -1761,7 +1761,7 @@ export function DispensacionPageForm({
     useDispensacion(editId ?? 0);
 
   const { data: almacenesData } = useAlmacenes({ pageSize: 50 });
-  const almacenes = almacenesData?.items ?? [];
+  const almacenes = React.useMemo(() => almacenesData?.items ?? [], [almacenesData]);
 
   const [pacienteSearch, setPacienteSearch] = React.useState("");
   const debouncedPacienteSearch = useDebouncedValue(pacienteSearch);

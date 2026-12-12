@@ -58,7 +58,7 @@ export function CategoriaProductoFormDialog({
     categorias ? undefined : { pageSize: 500 }
   );
 
-  const allCategorias = categorias ?? categoriasData?.items ?? [];
+  const allCategorias = React.useMemo(() => categorias ?? categoriasData?.items ?? [], [categorias, categoriasData]);
 
   const {
     register,

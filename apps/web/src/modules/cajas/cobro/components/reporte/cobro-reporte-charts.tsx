@@ -140,8 +140,8 @@ export function CobroReporteCharts({
   const [activeTab, setActiveTab] = React.useState<"metodos" | "cajas">("metodos");
 
   const tendencia = metrics?.tendenciaDiaria ?? [];
-  const metodosPago = metrics?.metodosPago ?? [];
-  const porCaja = metrics?.porCaja ?? [];
+  const metodosPago = React.useMemo(() => metrics?.metodosPago ?? [], [metrics]);
+  const porCaja = React.useMemo(() => metrics?.porCaja ?? [], [metrics]);
   const montoTotal = metrics?.totalMontoCobrado ?? 0;
 
   const chartData = React.useMemo(() => {

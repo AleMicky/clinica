@@ -307,13 +307,13 @@ export function QuirofanoFormDialog({
   onSuccessCallback,
 }: QuirofanoFormDialogProps) {
   const { data: pacientesData } = usePacientes({ pageSize: 150 });
-  const pacientes = pacientesData?.items ?? [];
+  const pacientes = React.useMemo(() => pacientesData?.items ?? [], [pacientesData]);
 
   const { data: admisionesData } = useAdmisiones({ pageSize: 150 });
   const admisiones = admisionesData?.items ?? [];
 
   const { data: medicosData } = useMedicos({ pageSize: 150 });
-  const medicos = medicosData?.items ?? [];
+  const medicos = React.useMemo(() => medicosData?.items ?? [], [medicosData]);
 
   const { data: materialesStock = [], isLoading: loadingMateriales } =
     useMaterialesQuirofanoStock();

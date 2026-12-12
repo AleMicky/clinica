@@ -73,8 +73,8 @@ export function VentaReporteCharts({
   const [activeTab, setActiveTab] = React.useState<"servicios" | "vendedores">("servicios");
 
   const tendencia = metrics?.tendenciaDiaria ?? [];
-  const topServicios = metrics?.topServicios ?? [];
-  const topVendedores = metrics?.topVendedores ?? [];
+  const topServicios = React.useMemo(() => metrics?.topServicios ?? [], [metrics]);
+  const topVendedores = React.useMemo(() => metrics?.topVendedores ?? [], [metrics]);
   const montoTotal = metrics?.montoTotal ?? 0;
   const total = metrics?.totalVentas ?? 0;
 

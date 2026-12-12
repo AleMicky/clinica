@@ -46,11 +46,15 @@ export function CajaModuleView() {
 
   const deleteMutation = useDeleteCaja();
 
-  const allCajas: CajaResponse[] = Array.isArray(apiData?.items)
-    ? apiData.items
-    : Array.isArray(apiData)
-      ? (apiData as unknown as CajaResponse[])
-      : [];
+  const allCajas: CajaResponse[] = React.useMemo(
+    () =>
+      Array.isArray(apiData?.items)
+        ? apiData.items
+        : Array.isArray(apiData)
+          ? (apiData as unknown as CajaResponse[])
+          : [],
+    [apiData],
+  );
 
   const totalItems = apiData?.totalItems ?? allCajas.length;
 

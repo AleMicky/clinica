@@ -65,7 +65,7 @@ export function PacienteModuleView() {
     setCurrentPage(1);
   };
 
-  const allPacientes: PacienteResponse[] = apiData?.items ?? [];
+  const allPacientes: PacienteResponse[] = React.useMemo(() => apiData?.items ?? [], [apiData]);
 
   // Filter by status tab
   const filteredPacientes = React.useMemo(() => {

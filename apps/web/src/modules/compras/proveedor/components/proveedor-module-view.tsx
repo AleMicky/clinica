@@ -33,7 +33,7 @@ export function ProveedorModuleView() {
     search: searchTerm.trim() || undefined,
   });
 
-  const proveedores = proveedoresData?.items ?? [];
+  const proveedores = React.useMemo(() => proveedoresData?.items ?? [], [proveedoresData]);
 
   // Keep map updated with current page proveedores
   const handleSelectionChange = (newSelectedIds: number[]) => {
