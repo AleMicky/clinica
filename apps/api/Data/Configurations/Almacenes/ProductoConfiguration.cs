@@ -27,6 +27,10 @@ public sealed class ProductoConfiguration
         builder.Property(x => x.PrecioVenta)
             .HasPrecision(18, 2);
 
+        builder.Property(x => x.PorcentajeVenta)
+            .HasPrecision(9, 2)
+            .HasDefaultValue(0m);
+
         builder.Property(x => x.StockMinimo)
             .HasPrecision(18, 2)
             .IsRequired();

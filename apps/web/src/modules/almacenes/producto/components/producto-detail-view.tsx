@@ -258,6 +258,17 @@ export function ProductoDetailView({
           </div>
           <div className="flex flex-col p-2 rounded-lg bg-muted/20 border border-border/30">
             <span className="text-[10px] text-muted-foreground uppercase tracking-wider font-semibold">
+              Precio de Venta
+            </span>
+            <span className="font-mono text-sm font-bold text-foreground mt-0.5">
+              Bs. {Number(producto.precioVenta ?? 0).toFixed(2)}
+              <span className="ml-1 text-[10px] font-normal text-muted-foreground">
+                ({Number(producto.porcentajeVenta ?? 0).toFixed(2)}%)
+              </span>
+            </span>
+          </div>
+          <div className="flex flex-col p-2 rounded-lg bg-muted/20 border border-border/30">
+            <span className="text-[10px] text-muted-foreground uppercase tracking-wider font-semibold">
               Stock Máximo
             </span>
             <span className="font-mono text-sm font-bold text-foreground mt-0.5">

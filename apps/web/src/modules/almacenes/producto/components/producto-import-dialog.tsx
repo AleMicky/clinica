@@ -318,6 +318,7 @@ export function ProductoImportDialog({
                           <li><span className="font-mono">MARCA</span>: Nombre o código (Opcional)</li>
                           <li><span className="font-mono">PROVEEDOR</span>: Razón social o NIT (Opcional)</li>
                           <li><span className="font-mono">PRECIO_VENTA</span>: Precio de venta (Opcional)</li>
+                          <li><span className="font-mono">PORCENTAJE_VENTA</span>: % de ganancia sobre costo (Opcional; si falta se calcula con el costo)</li>
                           <li><span className="font-mono">CONTROLA_VENCIMIENTO</span>: SI / NO (Opcional)</li>
                           <li><span className="font-mono">STOCK_MINIMO</span> / <span className="font-mono">STOCK_MAXIMO</span></li>
                         </ul>

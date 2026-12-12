@@ -333,6 +333,8 @@ public sealed class ProductoService(
             builder.AddColumn("Proveedor", x => x.Proveedor?.RazonSocial ?? "Sin proveedor");
             builder.AddColumn("Cód. Proveedor", x => x.Proveedor?.Codigo ?? string.Empty, ExcelColumnAlignment.Center);
             builder.AddBooleanColumn("Controla Venc.", x => x.ControlaVencimiento, trueText: "SÍ", falseText: "NO");
+            builder.AddNumberColumn("Precio Venta", x => x.PrecioVenta, "#,##0.00");
+            builder.AddNumberColumn("% Venta", x => x.PorcentajeVenta, "#,##0.00");
             builder.AddNumberColumn("Stock Mínimo", x => x.StockMinimo, "#,##0.00");
             builder.AddNumberColumn("Stock Máximo", x => x.StockMaximo, "#,##0.00");
             builder.AddBooleanColumn("Estado", x => x.Activo, trueText: "Activo", falseText: "Inactivo");

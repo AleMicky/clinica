@@ -205,6 +205,7 @@ public sealed class ProductoImportacionService(
         var proveedorTexto = NormalizarTexto(fila.Get("PROVEEDOR"));
         var unidadTexto = NormalizarTexto(fila.Get("UNIDAD_MEDIDA"));
         var precioVentaTexto = NormalizarTexto(fila.Get("PRECIO_VENTA") ?? fila.Get("PRECIO"));
+        var porcentajeVentaTexto = NormalizarTexto(fila.Get("PORCENTAJE_VENTA"));
         var controlaVencimientoTexto = NormalizarTexto(fila.Get("CONTROLA_VENCIMIENTO"));
         var stockMinimoTexto = NormalizarTexto(fila.Get("STOCK_MINIMO"));
         var stockMaximoTexto = NormalizarTexto(fila.Get("STOCK_MAXIMO"));
@@ -509,6 +510,31 @@ public sealed class ProductoImportacionService(
             }
         }
 
+        // Parsing Porcentaje de Venta (si falta, se deriva del costo cuando hay costo y precio)
+        decimal porcentajeVenta = 0;
+        if (!string.IsNullOrWhiteSpace(porcentajeVentaTexto))
+        {
+            if (!TryParseDecimal(porcentajeVentaTexto, out porcentajeVenta) ||
+                porcentajeVenta < 0 || porcentajeVenta > 10_000m)
+            {
+                AgregarError(
+                    resultado,
+                    fila.RowNumber,
+                    "PORCENTAJE_VENTA",
+                    porcentajeVentaTexto,
+                    "El porcentaje de venta debe ser un número entre 0 y 10000.");
+                tieneError = true;
+                porcentajeVenta = 0;
+            }
+        }
+        else if (costoUnitario is > 0 && precioVenta > 0)
+        {
+            porcentajeVenta = Math.Min(
+                10_000m,
+                Math.Round((precioVenta / costoUnitario.Value - 1m) * 100m, 2));
+            porcentajeVenta = Math.Max(0, porcentajeVenta);
+        }
+
         var tieneDatosPartida = !string.IsNullOrWhiteSpace(numeroPartida) ||
                                 fechaVencimiento.HasValue ||
                                 costoUnitario.HasValue;
@@ -612,6 +638,7 @@ public sealed class ProductoImportacionService(
                 UnidadMedidaId = unidadMedidaId,
                 ControlaVencimiento = controlaVencimiento,
                 PrecioVenta = precioVenta,
+                PorcentajeVenta = porcentajeVenta,
                 StockMinimo = stockMinimo,
                 StockMaximo = stockMaximo,
                 Activo = true

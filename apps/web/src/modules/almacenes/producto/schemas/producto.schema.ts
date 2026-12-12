@@ -37,6 +37,13 @@ export const productoSchema = z
       .int()
       .positive("La unidad de medida es obligatoria"),
     controlaVencimiento: z.boolean(),
+    precioVenta: z
+      .number({ message: "El precio de venta debe ser un número" })
+      .min(0, "El precio de venta no puede ser negativo"),
+    porcentajeVenta: z
+      .number({ message: "El porcentaje debe ser un número" })
+      .min(0, "El porcentaje no puede ser negativo")
+      .max(10000, "El porcentaje no puede superar 10000"),
     stockMinimo: z
       .number({ message: "El stock mínimo es obligatorio" })
       .min(0, "El stock mínimo no puede ser negativo"),

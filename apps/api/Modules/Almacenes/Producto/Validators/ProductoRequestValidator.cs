@@ -44,6 +44,14 @@ public abstract class ProductoRequestValidator<TRequest>
             .WithMessage("El proveedor seleccionado no es válido.")
             .When(x => x.ProveedorId.HasValue);
 
+        RuleFor(x => x.PrecioVenta)
+            .InclusiveBetween(0, 9_999_999_999_999_999m)
+            .WithMessage("El precio de venta no puede ser negativo.");
+
+        RuleFor(x => x.PorcentajeVenta)
+            .InclusiveBetween(0, 10_000m)
+            .WithMessage("El porcentaje de venta debe estar entre 0 y 10000.");
+
         RuleFor(x => x.StockMinimo)
             .GreaterThanOrEqualTo(0)
             .WithMessage("El stock mínimo no puede ser negativo.");

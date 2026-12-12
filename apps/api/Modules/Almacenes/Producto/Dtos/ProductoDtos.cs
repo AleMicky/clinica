@@ -15,6 +15,9 @@ public abstract record ProductoRequest
 
     public bool ControlaVencimiento { get; init; }
 
+    public decimal PrecioVenta { get; init; }
+    public decimal PorcentajeVenta { get; init; }
+
     public decimal StockMinimo { get; init; }
     public decimal? StockMaximo { get; init; }
 }
@@ -47,6 +50,9 @@ public sealed record ProductoResponse : AuditableResponse
     public string? ProveedorCodigo { get; init; }
 
     public bool ControlaVencimiento { get; init; }
+
+    public decimal PrecioVenta { get; init; }
+    public decimal PorcentajeVenta { get; init; }
 
     public decimal StockMinimo { get; init; }
     public decimal? StockMaximo { get; init; }

@@ -43,6 +43,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import { getApiErrorMessage } from "@/lib/api/api-error";
 
+import { precioDesdePorcentaje, porcentajeDesdePrecio } from "./producto-form.logic";
 import { productoSchema, type ProductoFormValues } from "../schemas/producto.schema";
 import { useCreateProducto, useUpdateProducto } from "../hooks/use-producto";
 import { useCategoriasProducto } from "../../categoria-producto/hooks/use-categoria-producto";
@@ -383,6 +384,8 @@ function ProductoIndividualForm({
       proveedorId: null,
       unidadMedidaId: 0,
       controlaVencimiento: false,
+      precioVenta: 0,
+      porcentajeVenta: 0,
       stockMinimo: 0,
       stockMaximo: null,
     },
@@ -393,6 +396,7 @@ function ProductoIndividualForm({
   const selectedProveedorId = useWatch({ control, name: "proveedorId" });
   const selectedUnidadId = useWatch({ control, name: "unidadMedidaId" });
   const controlaVencimiento = useWatch({ control, name: "controlaVencimiento" });
+  const costoReferencia = Number(productoToEdit?.ultimoCostoUnitario ?? 0);
 
   React.useEffect(() => {
     if (productoToEdit) {
@@ -405,6 +409,8 @@ function ProductoIndividualForm({
         proveedorId: productoToEdit.proveedorId ?? null,
         unidadMedidaId: productoToEdit.unidadMedidaId,
         controlaVencimiento: productoToEdit.controlaVencimiento,
+        precioVenta: Number(productoToEdit.precioVenta ?? 0),
+        porcentajeVenta: Number(productoToEdit.porcentajeVenta ?? 0),
         stockMinimo: Number(productoToEdit.stockMinimo),
         stockMaximo:
           productoToEdit.stockMaximo !== null && productoToEdit.stockMaximo !== undefined
@@ -421,6 +427,8 @@ function ProductoIndividualForm({
         proveedorId: null,
         unidadMedidaId: 0,
         controlaVencimiento: false,
+        precioVenta: 0,
+        porcentajeVenta: 0,
         stockMinimo: 0,
         stockMaximo: null,
       });
@@ -438,6 +446,8 @@ function ProductoIndividualForm({
         proveedorId: values.proveedorId ? Number(values.proveedorId) : null,
         unidadMedidaId: values.unidadMedidaId,
         controlaVencimiento: values.controlaVencimiento,
+        precioVenta: values.precioVenta,
+        porcentajeVenta: values.porcentajeVenta,
         stockMinimo: values.stockMinimo,
         stockMaximo: values.stockMaximo ?? null,
       };
@@ -467,6 +477,8 @@ function ProductoIndividualForm({
           proveedorId: values.proveedorId ? Number(values.proveedorId) : null,
           unidadMedidaId: values.unidadMedidaId,
           controlaVencimiento: values.controlaVencimiento,
+          precioVenta: 0,
+          porcentajeVenta: 0,
           stockMinimo: 0,
           stockMaximo: null,
         });
@@ -596,6 +608,78 @@ function ProductoIndividualForm({
             {errors.proveedorId && (
               <p className="text-[11px] text-destructive font-medium">{errors.proveedorId.message}</p>
             )}
+          </div>
+        </div>
+
+        {/* Precio de venta y porcentaje de ganancia */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="space-y-1.5">
+            <Label htmlFor="porcentajeVenta" className="text-xs">
+              % de ganancia sobre costo
+            </Label>
+            <Input
+              id="porcentajeVenta"
+              type="number"
+              step="any"
+              placeholder="0"
+              className={cn(
+                "text-xs h-9 font-mono",
+                errors.porcentajeVenta && "border-destructive focus-visible:ring-destructive"
+              )}
+              {...register("porcentajeVenta", {
+                setValueAs: (v) => (v === "" || isNaN(v) ? 0 : Number(v)),
+                onChange: (e) => {
+                  const pct = e.target.value === "" ? 0 : Number(e.target.value);
+                  if (costoReferencia > 0 && Number.isFinite(pct)) {
+                    setValue("precioVenta", precioDesdePorcentaje(costoReferencia, pct), {
+                      shouldValidate: true,
+                    });
+                  }
+                },
+              })}
+            />
+            {errors.porcentajeVenta && (
+              <p className="text-[11px] text-destructive font-medium">
+                {errors.porcentajeVenta.message}
+              </p>
+            )}
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="precioVenta" className="text-xs">
+              Precio de venta
+            </Label>
+            <Input
+              id="precioVenta"
+              type="number"
+              step="any"
+              placeholder="0.00"
+              className={cn(
+                "text-xs h-9 font-mono",
+                errors.precioVenta && "border-destructive focus-visible:ring-destructive"
+              )}
+              {...register("precioVenta", {
+                setValueAs: (v) => (v === "" || isNaN(v) ? 0 : Number(v)),
+                onChange: (e) => {
+                  const precio = e.target.value === "" ? 0 : Number(e.target.value);
+                  if (costoReferencia > 0 && Number.isFinite(precio)) {
+                    setValue("porcentajeVenta", porcentajeDesdePrecio(costoReferencia, precio), {
+                      shouldValidate: true,
+                    });
+                  }
+                },
+              })}
+            />
+            {errors.precioVenta && (
+              <p className="text-[11px] text-destructive font-medium">
+                {errors.precioVenta.message}
+              </p>
+            )}
+            <p className="text-[11px] text-muted-foreground">
+              {costoReferencia > 0
+                ? `Costo de referencia: Bs. ${costoReferencia.toFixed(2)}. Cambiar uno recalcula el otro.`
+                : "Sin costo registrado: precio y porcentaje se guardan por separado."}
+            </p>
           </div>
         </div>
 

@@ -30,6 +30,7 @@ public sealed class Producto : AuditableEntity
     public bool ControlaVencimiento { get; set; } = false;
 
     public decimal PrecioVenta { get; set; } = 0;
+    public decimal PorcentajeVenta { get; set; } = 0;
     
     public decimal StockMinimo { get; set; } = 0;
     public decimal? StockMaximo { get; set; }

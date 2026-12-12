@@ -16,6 +16,8 @@ export interface ProductoResponse {
   unidadMedidaSimbolo?: string | null;
   unidadMedidaCategoria?: string | null;
   controlaVencimiento: boolean;
+  precioVenta: number;
+  porcentajeVenta: number;
   stockMinimo: number;
   stockMaximo?: number | null;
   ultimoCostoUnitario?: number | null;
@@ -34,6 +36,8 @@ export interface CreateProductoRequest {
   proveedorId?: number | null;
   unidadMedidaId: number;
   controlaVencimiento: boolean;
+  precioVenta?: number;
+  porcentajeVenta?: number;
   stockMinimo: number;
   stockMaximo?: number | null;
 }

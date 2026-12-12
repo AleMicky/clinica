@@ -235,6 +235,7 @@ public static class ProductoEndpoints
             "PROVEEDOR",
             "UNIDAD_MEDIDA",
             "PRECIO_VENTA",
+            "PORCENTAJE_VENTA",
             "CONTROLA_VENCIMIENTO",
             "STOCK_MINIMO",
             "STOCK_MAXIMO",
@@ -262,12 +263,13 @@ public static class ProductoEndpoints
         worksheet.Cell(2, 6).Value = "DROGUERIA INTI S.A.";
         worksheet.Cell(2, 7).Value = "CAJA";
         worksheet.Cell(2, 8).Value = 25.50;
-        worksheet.Cell(2, 9).Value = "SI";
-        worksheet.Cell(2, 10).Value = 10;
-        worksheet.Cell(2, 11).Value = 500;
-        worksheet.Cell(2, 12).Value = "PAR-2026-001";
-        worksheet.Cell(2, 13).Value = "2027-12-31";
-        worksheet.Cell(2, 14).Value = 15.00;
+        worksheet.Cell(2, 9).Value = 70;
+        worksheet.Cell(2, 10).Value = "SI";
+        worksheet.Cell(2, 11).Value = 10;
+        worksheet.Cell(2, 12).Value = 500;
+        worksheet.Cell(2, 13).Value = "PAR-2026-001";
+        worksheet.Cell(2, 14).Value = "2027-12-31";
+        worksheet.Cell(2, 15).Value = 15.00;
 
         // Fila 2 de ejemplo: Insumo general
         worksheet.Cell(3, 1).Value = "INS-001";
@@ -278,12 +280,13 @@ public static class ProductoEndpoints
         worksheet.Cell(3, 6).Value = "";
         worksheet.Cell(3, 7).Value = "PAQUETE";
         worksheet.Cell(3, 8).Value = 5.00;
-        worksheet.Cell(3, 9).Value = "NO";
-        worksheet.Cell(3, 10).Value = 20;
-        worksheet.Cell(3, 11).Value = 1000;
-        worksheet.Cell(3, 12).Value = "";
+        worksheet.Cell(3, 9).Value = 43;
+        worksheet.Cell(3, 10).Value = "NO";
+        worksheet.Cell(3, 11).Value = 20;
+        worksheet.Cell(3, 12).Value = 1000;
         worksheet.Cell(3, 13).Value = "";
-        worksheet.Cell(3, 14).Value = 3.50;
+        worksheet.Cell(3, 14).Value = "";
+        worksheet.Cell(3, 15).Value = 3.50;
 
         worksheet.Columns().AdjustToContents();
 
