@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { Tag, Loader2, Coins, Star } from "lucide-react";
@@ -62,7 +62,7 @@ export function TarifarioFormDialog({
     handleSubmit,
     reset,
     setValue,
-    watch,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<TarifarioFormValues>({
     resolver: zodResolver(tarifarioSchema),
@@ -77,8 +77,8 @@ export function TarifarioFormDialog({
     },
   });
 
-  const selectedMonedaId = watch("monedaId");
-  const esPrincipal = watch("esPrincipal");
+  const selectedMonedaId = useWatch({ control, name: "monedaId" });
+  const esPrincipal = useWatch({ control, name: "esPrincipal" });
 
   const selectedMoneda = React.useMemo(
     () => monedas.find((m) => Number(m.id) === Number(selectedMonedaId)),

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import {
@@ -80,11 +80,10 @@ export function AsignacionEmpleadoFormDialog({
     const cargosQuery = useCargos({ page: 1, pageSize: 200 });
 
     const {
-        register,
+        register, control,
         handleSubmit,
         reset,
         setValue,
-        watch,
         formState: { errors, isSubmitting },
     } = useForm<AsignacionEmpleadoFormValues>({
         resolver: zodResolver(asignacionEmpleadoSchema),
@@ -98,9 +97,9 @@ export function AsignacionEmpleadoFormDialog({
         },
     });
 
-    const empleadoIdWatch = watch("empleadoId");
-    const areaIdWatch = watch("areaId");
-    const cargoIdWatch = watch("cargoId");
+    const empleadoIdWatch = useWatch({ control, name: "empleadoId" });
+    const areaIdWatch = useWatch({ control, name: "areaId" });
+    const cargoIdWatch = useWatch({ control, name: "cargoId" });
 
     React.useEffect(() => {
         if (open) {

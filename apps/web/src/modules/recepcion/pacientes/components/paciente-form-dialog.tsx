@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import {
@@ -57,7 +57,7 @@ export function PacienteFormDialog({
     handleSubmit,
     reset,
     setValue,
-    watch,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<PacienteFormValues>({
     resolver: zodResolver(pacienteSchema),
@@ -77,11 +77,11 @@ export function PacienteFormDialog({
     },
   });
 
-  const tipoDocumentoValue = watch("tipoDocumento") || "";
-  const extensionDocumentoValue = watch("extensionDocumento") || "";
-  const generoValue = watch("genero") || "";
-  const estadoCivilValue = watch("estadoCivil") || "";
-  const fechaNacimientoValue = watch("fechaNacimiento") || "";
+  const tipoDocumentoValue = useWatch({ control, name: "tipoDocumento" }) || "";
+  const extensionDocumentoValue = useWatch({ control, name: "extensionDocumento" }) || "";
+  const generoValue = useWatch({ control, name: "genero" }) || "";
+  const estadoCivilValue = useWatch({ control, name: "estadoCivil" }) || "";
+  const fechaNacimientoValue = useWatch({ control, name: "fechaNacimiento" }) || "";
 
   // Register custom autocompletes / pickers
   React.useEffect(() => {

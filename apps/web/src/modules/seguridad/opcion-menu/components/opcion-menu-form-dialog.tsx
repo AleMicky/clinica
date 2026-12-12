@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import {
@@ -47,6 +47,7 @@ import type {
   OpcionMenuResponse,
   OpcionMenuTreeResponse,
 } from "../types/opcion-menu.types";
+import { useDerivedState } from "@/hooks/use-derived-state";
 
 interface OpcionMenuFormDialogProps {
   open: boolean;
@@ -79,7 +80,7 @@ export function OpcionMenuFormDialog({
   allOptions = [],
 }: OpcionMenuFormDialogProps) {
   const isEditing = Boolean(opcionToEdit);
-  const [iconSearch, setIconSearch] = React.useState("");
+  const [iconSearch, setIconSearch] = useDerivedState(open, () => "");
 
   const createMutation = useCreateOpcionMenu();
   const updateMutation = useUpdateOpcionMenu();
@@ -88,7 +89,7 @@ export function OpcionMenuFormDialog({
     register,
     handleSubmit,
     setValue,
-    watch,
+    control,
     reset,
     formState: { errors, isSubmitting },
   } = useForm<OpcionMenuFormValues>({
@@ -103,12 +104,12 @@ export function OpcionMenuFormDialog({
     },
   });
 
-  const selectedIcon = watch("icono");
-  const currentNombre = watch("nombre");
-  const currentRuta = watch("ruta");
-  const currentCodigo = watch("codigo");
-  const currentPadreId = watch("padreId");
-  const currentOrden = watch("orden");
+  const selectedIcon = useWatch({ control, name: "icono" });
+  const currentNombre = useWatch({ control, name: "nombre" });
+  const currentRuta = useWatch({ control, name: "ruta" });
+  const currentCodigo = useWatch({ control, name: "codigo" });
+  const currentPadreId = useWatch({ control, name: "padreId" });
+  const currentOrden = useWatch({ control, name: "orden" });
 
   // Filter out self when editing
   const availableParents = React.useMemo(() => {
@@ -157,7 +158,6 @@ export function OpcionMenuFormDialog({
           orden: autoOrder,
         });
       }
-      setIconSearch("");
     }
   }, [open, opcionToEdit, defaultParentId, allOptions, setValue, reset]);
 

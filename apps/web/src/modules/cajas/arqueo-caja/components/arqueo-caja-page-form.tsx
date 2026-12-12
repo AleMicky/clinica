@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { useForm, useFieldArray } from "react-hook-form";
+import { useForm, useFieldArray, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import {
@@ -115,7 +115,6 @@ export function ArqueoCajaPageForm({
     control,
     handleSubmit,
     setValue,
-    watch,
     formState: { errors, isSubmitting },
   } = useForm<RegistrarArqueoCajaFormValues>({
     resolver: zodResolver(registrarArqueoCajaSchema),
@@ -138,8 +137,8 @@ export function ArqueoCajaPageForm({
     name: "detalles",
   });
 
-  const selectedTurnoId = watch("turnoCajaId");
-  const detallesWatch = watch("detalles");
+  const selectedTurnoId = useWatch({ control, name: "turnoCajaId" });
+  const detallesWatch = useWatch({ control, name: "detalles" });
 
   // Si no se especificó defaultTurnoId y el cajero en sesión tiene un turno abierto, preseleccionarlo
   React.useEffect(() => {
@@ -493,8 +492,8 @@ export function ArqueoCajaPageForm({
                   </div>
                 ) : (
                   fields.map((field, index) => {
-                    const curMetodoId = Number(watch(`detalles.${index}.metodoPagoId`));
-                    const curMonedaId = Number(watch(`detalles.${index}.monedaId`));
+                    const curMetodoId = Number(detallesWatch?.[index]?.metodoPagoId);
+                    const curMonedaId = Number(detallesWatch?.[index]?.monedaId);
                     const curMetodo = metodosList.find((m) => m.id === curMetodoId);
                     const curMoneda = monedasList.find((m) => m.id === curMonedaId);
 

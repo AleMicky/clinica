@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { Activity, Loader2, Tag } from "lucide-react";
@@ -55,7 +55,7 @@ export function ServicioFormDialog({
     register,
     handleSubmit,
     reset,
-    watch,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<ServicioFormValues>({
     resolver: zodResolver(servicioSchema),
@@ -67,7 +67,7 @@ export function ServicioFormDialog({
     },
   });
 
-  const selectedCategoriaId = watch("categoriaServicioId");
+  const selectedCategoriaId = useWatch({ control, name: "categoriaServicioId" });
 
   React.useEffect(() => {
     if (open) {

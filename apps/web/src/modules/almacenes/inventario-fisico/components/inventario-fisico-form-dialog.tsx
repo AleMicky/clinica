@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useForm, useFieldArray, Controller } from "react-hook-form";
+import { useForm, useFieldArray, Controller, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import {
@@ -73,7 +73,6 @@ export function InventarioFisicoFormDialog({
     handleSubmit,
     control,
     reset,
-    watch,
     setValue,
     formState: { errors, isSubmitting },
   } = useForm<InventarioFisicoFormValues>({
@@ -91,8 +90,8 @@ export function InventarioFisicoFormDialog({
     name: "detalles",
   });
 
-  const watchedDetalles = watch("detalles") || [];
-  const selectedAlmacenId = watch("almacenId");
+  const watchedDetalles = useWatch({ control, name: "detalles" }) || [];
+  const selectedAlmacenId = useWatch({ control, name: "almacenId" });
 
   // Obtener existencias actuales del almacén seleccionado para autocompletar la cantidad en sistema
   const { data: existenciasData } = useExistencias(
@@ -454,7 +453,7 @@ export function InventarioFisicoFormDialog({
                               type="number"
                               disabled
                               readOnly
-                              value={watch(`detalles.${idx}.cantidadSistema`) ?? 0}
+                              value={watchedDetalles[idx]?.cantidadSistema ?? 0}
                               className="h-7 text-xs font-mono text-center bg-muted/60 text-foreground cursor-not-allowed font-semibold opacity-90"
                             />
                           </td>

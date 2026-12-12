@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { Scale, Loader2, Tag } from "lucide-react";
@@ -27,6 +27,7 @@ import {
 import { useCreateUnidadMedida, useUpdateUnidadMedida } from "../hooks/use-unidades-medida";
 import { useCatalogoItemsByCodigo, type CatalogoItemResponse } from "@/modules/parametros/catalogo";
 import type { UnidadMedidaItem, UnidadMedidaResponse } from "../types/unidad-medida.types";
+import { useDerivedState } from "@/hooks/use-derived-state";
 
 interface UnidadMedidaFormDialogProps {
   open: boolean;
@@ -87,7 +88,7 @@ export function UnidadMedidaFormDialog({
     handleSubmit,
     reset,
     setValue,
-    watch,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<UnidadMedidaFormValues>({
     resolver: zodResolver(unidadMedidaSchema),
@@ -99,13 +100,12 @@ export function UnidadMedidaFormDialog({
     },
   });
 
-  const categoriaValue = watch("categoria");
+  const categoriaValue = useWatch({ control, name: "categoria" });
 
-  const [keepOpen, setKeepOpen] = React.useState(false);
+  const [keepOpen, setKeepOpen] = useDerivedState(open, () => false);
 
   React.useEffect(() => {
     if (open) {
-      setKeepOpen(false);
       if (unidadToEdit) {
         reset({
           codigo: unidadToEdit.codigo,

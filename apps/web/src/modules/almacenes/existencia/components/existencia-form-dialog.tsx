@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useForm, Controller } from "react-hook-form";
+import { useForm, Controller, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { Boxes, Loader2, Warehouse, Package, Calculator, Info } from "lucide-react";
@@ -58,7 +58,6 @@ export function ExistenciaFormDialog({
     handleSubmit,
     control,
     reset,
-    watch,
     formState: { errors, isSubmitting },
   } = useForm<ExistenciaFormValues>({
     resolver: zodResolver(existenciaSchema),
@@ -71,11 +70,11 @@ export function ExistenciaFormDialog({
     },
   });
 
-  const selectedAlmacenId = watch("almacenId");
-  const selectedProductoId = watch("productoId");
-  const watchedCantidad = watch("cantidad") || 0;
-  const watchedReservada = watch("cantidadReservada") || 0;
-  const watchedCostoPromedio = watch("costoPromedio") || 0;
+  const selectedAlmacenId = useWatch({ control, name: "almacenId" });
+  const selectedProductoId = useWatch({ control, name: "productoId" });
+  const watchedCantidad = useWatch({ control, name: "cantidad" }) || 0;
+  const watchedReservada = useWatch({ control, name: "cantidadReservada" }) || 0;
+  const watchedCostoPromedio = useWatch({ control, name: "costoPromedio" }) || 0;
   const calculatedDisponible = Math.max(0, watchedCantidad - watchedReservada);
   const calculatedValorInventario = watchedCantidad * watchedCostoPromedio;
 

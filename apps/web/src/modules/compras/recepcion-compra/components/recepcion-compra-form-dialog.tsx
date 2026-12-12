@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useForm, useFieldArray, Controller } from "react-hook-form";
+import { useForm, useFieldArray, Controller, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { Trash2, Plus, Package, PackageCheck, Loader2, AlertCircle, FileSpreadsheet } from "lucide-react";
@@ -34,6 +34,7 @@ import { ProductoAutocomplete } from "@/modules/almacenes/producto";
 import { OrdenCompraAutocomplete, getOrdenCompraById } from "@/modules/compras/orden-compra";
 import type { OrdenCompraResponse } from "@/modules/compras/orden-compra/types/orden-compra.types";
 import type { ApiErrorLike } from "@/lib/api/api-error";
+import { useDerivedState } from "@/hooks/use-derived-state";
 
 interface RecepcionCompraFormDialogProps {
   open: boolean;
@@ -59,11 +60,10 @@ export function RecepcionCompraFormDialog({
   const updateMutation = useUpdateRecepcionCompra();
 
   const {
-    register,
+    register, getValues,
     handleSubmit,
     control,
     reset,
-    watch,
     setValue,
     formState: { errors, isSubmitting },
   } = useForm<RecepcionCompraFormValues>({
@@ -84,14 +84,15 @@ export function RecepcionCompraFormDialog({
     name: "detalles",
   });
 
-  const watchedDetalles = watch("detalles") || [];
+  const watchedDetalles = useWatch({ control, name: "detalles" }) || [];
+  const ordenCompraIdWatch = useWatch({ control, name: "ordenCompraId" });
 
   const totalCantidad = watchedDetalles.reduce(
     (acc, curr) => acc + (Number(curr.cantidadRecibida) || 0),
     0
   );
 
-  const [ordenCompraActual, setOrdenCompraActual] = React.useState<OrdenCompraResponse | null>(null);
+  const [ordenCompraActual, setOrdenCompraActual] = useDerivedState<boolean, OrdenCompraResponse | null>(open, () => null);
 
   React.useEffect(() => {
     if (!open) return;
@@ -120,7 +121,6 @@ export function RecepcionCompraFormDialog({
         });
       }
     } else {
-      setOrdenCompraActual(null);
       reset({
         ordenCompraId: 0,
         almacenId: 0,
@@ -139,7 +139,7 @@ export function RecepcionCompraFormDialog({
       return;
     }
 
-    const yaAgregados = new Set((watch("detalles") || []).map((d) => d.ordenCompraDetalleId));
+    const yaAgregados = new Set((getValues("detalles") || []).map((d) => d.ordenCompraDetalleId));
     const candidato = ordenCompraActual?.detalles?.find((d) => !yaAgregados.has(d.id));
 
     if (candidato) {
@@ -491,16 +491,16 @@ export function RecepcionCompraFormDialog({
                         <div className="flex flex-col items-center justify-center gap-1.5 py-2">
                           <FileSpreadsheet className="size-5 text-muted-foreground/60" />
                           <span className="font-medium text-xs text-foreground">
-                            {!watch("ordenCompraId")
+                            {!ordenCompraIdWatch
                               ? "Selecciona una orden de compra para cargar los ítems"
                               : "No hay productos en esta recepción"}
                           </span>
                           <p className="text-[11px] text-muted-foreground max-w-sm text-center">
-                            {!watch("ordenCompraId")
+                            {!ordenCompraIdWatch
                               ? "Los productos y cantidades pendientes se cargarán automáticamente al elegir la orden."
                               : "Puedes reincorporar los ítems pendientes de la orden de compra."}
                           </p>
-                          {watch("ordenCompraId") > 0 && (
+                          {ordenCompraIdWatch > 0 && (
                             <Button
                               type="button"
                               size="sm"

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { Tag, Loader2, Plus, Trash2, Inbox, Calendar, Handshake, RefreshCw, History } from "lucide-react";
@@ -70,7 +70,7 @@ export function ConvenioTarifarioList({
     handleSubmit,
     reset,
     setValue,
-    watch,
+    control,
     formState: { errors },
   } = useForm<ConvenioTarifarioFormValues>({
     resolver: zodResolver(convenioTarifarioSchema),
@@ -81,7 +81,7 @@ export function ConvenioTarifarioList({
     },
   });
 
-  const selectedTarifarioId = watch("tarifarioId");
+  const selectedTarifarioId = useWatch({ control, name: "tarifarioId" });
 
   const onSubmitAddTarifario = async (values: ConvenioTarifarioFormValues) => {
     if (!convenioId) return;

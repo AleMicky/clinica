@@ -20,6 +20,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Separator } from "@/components/ui/separator";
 import type { ApiErrorLike } from "@/lib/api/api-error";
+import { hardNavigate } from "@/lib/navigation";
 
 function getInitials(name?: string | null): string {
   if (!name || !name.trim()) return "US";
@@ -77,7 +78,7 @@ export function PerfilView() {
     try {
       await logoutMutation.mutateAsync();
     } finally {
-      window.location.assign(`${window.location.origin}/login`);
+      hardNavigate("/login");
     }
   }
 

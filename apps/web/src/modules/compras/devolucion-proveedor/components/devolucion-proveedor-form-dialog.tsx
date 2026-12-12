@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useForm, useFieldArray, Controller } from "react-hook-form";
+import { useForm, useFieldArray, Controller, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { Trash2, Plus, Package, Undo2, Loader2, AlertCircle, FileSpreadsheet } from "lucide-react";
@@ -62,11 +62,10 @@ export function DevolucionProveedorFormDialog({
   const updateMutation = useUpdateDevolucionProveedor();
 
   const {
-    register,
+    register, getValues,
     handleSubmit,
     control,
     reset,
-    watch,
     setValue,
     formState: { errors, isSubmitting },
   } = useForm<DevolucionProveedorFormValues>({
@@ -87,7 +86,9 @@ export function DevolucionProveedorFormDialog({
     name: "detalles",
   });
 
-  const watchedDetalles = watch("detalles") || [];
+  const watchedDetalles = useWatch({ control, name: "detalles" }) || [];
+  const proveedorIdWatch = useWatch({ control, name: "proveedorId" });
+  const almacenIdWatch = useWatch({ control, name: "almacenId" });
 
   const totalCantidad = watchedDetalles.reduce(
     (acc, curr) => acc + (Number(curr.cantidad) || 0),
@@ -318,8 +319,8 @@ export function DevolucionProveedorFormDialog({
                   render={({ field }) => (
                     <RecepcionCompraAutocomplete
                       value={field.value || null}
-                      proveedorId={watch("proveedorId") || undefined}
-                      almacenId={watch("almacenId") || undefined}
+                      proveedorId={proveedorIdWatch || undefined}
+                      almacenId={almacenIdWatch || undefined}
                       placeholder="Buscar recepción..."
                       className="h-7.5 text-xs"
                       onValueChange={async (id) => {
@@ -328,12 +329,12 @@ export function DevolucionProveedorFormDialog({
                         try {
                           const fullRecepcion = await getRecepcionCompraById(id);
                           if (fullRecepcion) {
-                            if (fullRecepcion.proveedorId && !watch("proveedorId")) {
+                            if (fullRecepcion.proveedorId && !getValues("proveedorId")) {
                               setValue("proveedorId", fullRecepcion.proveedorId, {
                                 shouldValidate: true,
                               });
                             }
-                            if (fullRecepcion.almacenId && !watch("almacenId")) {
+                            if (fullRecepcion.almacenId && !getValues("almacenId")) {
                               setValue("almacenId", fullRecepcion.almacenId, {
                                 shouldValidate: true,
                               });

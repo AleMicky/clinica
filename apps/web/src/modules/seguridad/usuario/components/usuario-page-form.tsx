@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import {
@@ -72,7 +72,7 @@ export function UsuarioPageForm({ id }: UsuarioPageFormProps) {
     handleSubmit,
     reset,
     setValue,
-    watch,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<UsuarioFormValues>({
     resolver: zodResolver(usuarioSchema),
@@ -96,15 +96,15 @@ export function UsuarioPageForm({ id }: UsuarioPageFormProps) {
     },
   });
 
-  const rolesValue: string[] = watch("roles") || [];
-  const tipoDocumentoValue: string = watch("tipoDocumento") || "";
-  const extensionDocumentoValue: string = watch("extensionDocumento") || "";
-  const generoValue: string = watch("genero") || "";
-  const estadoCivilValue: string = watch("estadoCivil") || "";
-  const activoValue: boolean = watch("activo") ?? true;
-  const fechaNacimientoValue: string = watch("fechaNacimiento") || "";
-  const fechaIngresoValue: string = watch("fechaIngreso") || "";
-  const passwordValue: string = watch("password") || "";
+  const rolesValue: string[] = useWatch({ control, name: "roles" }) || [];
+  const tipoDocumentoValue: string = useWatch({ control, name: "tipoDocumento" }) || "";
+  const extensionDocumentoValue: string = useWatch({ control, name: "extensionDocumento" }) || "";
+  const generoValue: string = useWatch({ control, name: "genero" }) || "";
+  const estadoCivilValue: string = useWatch({ control, name: "estadoCivil" }) || "";
+  const activoValue: boolean = useWatch({ control, name: "activo" }) ?? true;
+  const fechaNacimientoValue: string = useWatch({ control, name: "fechaNacimiento" }) || "";
+  const fechaIngresoValue: string = useWatch({ control, name: "fechaIngreso" }) || "";
+  const passwordValue: string = useWatch({ control, name: "password" }) || "";
 
   const passwordRequirements = React.useMemo(
     () => [

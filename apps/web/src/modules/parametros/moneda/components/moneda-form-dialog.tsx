@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { Coins, Loader2, Star, CheckCircle2, XCircle, Hash, Tag } from "lucide-react";
@@ -57,7 +57,7 @@ export function MonedaFormDialog({
     handleSubmit,
     reset,
     setValue,
-    watch,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<MonedaFormValues>({
     resolver: zodResolver(monedaSchema),
@@ -71,9 +71,9 @@ export function MonedaFormDialog({
     },
   });
 
-  const decimalesValue = watch("decimales");
-  const estadoValue = watch("estado");
-  const esMonedaBaseValue = watch("esMonedaBase");
+  const decimalesValue = useWatch({ control, name: "decimales" });
+  const estadoValue = useWatch({ control, name: "estado" });
+  const esMonedaBaseValue = useWatch({ control, name: "esMonedaBase" });
 
   // Reset form when dialog opens or editing item changes
   React.useEffect(() => {

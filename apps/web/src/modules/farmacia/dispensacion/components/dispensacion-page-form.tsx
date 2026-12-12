@@ -1823,7 +1823,6 @@ export function DispensacionPageForm({
     register,
     handleSubmit,
     control,
-    watch,
     setValue,
     reset,
     formState: { isSubmitting },
@@ -1849,23 +1848,20 @@ export function DispensacionPageForm({
   });
 
   // Si estamos en modo edición, poblar el formulario con la orden existente
-  const [loadedDispensacionId, setLoadedDispensacionId] = React.useState<
-    number | null
-  >(null);
+  const loadedDispensacionIdRef = React.useRef<number | null>(null);
 
   React.useEffect(() => {
     if (
       isEditMode &&
       dispensacionExistente &&
-      loadedDispensacionId !== dispensacionExistente.id
+      loadedDispensacionIdRef.current !== dispensacionExistente.id
     ) {
       reset(mapDispensacionToFormValues(dispensacionExistente));
-      setLoadedDispensacionId(dispensacionExistente.id);
+      loadedDispensacionIdRef.current = dispensacionExistente.id;
     }
   }, [
     isEditMode,
     dispensacionExistente,
-    loadedDispensacionId,
     reset,
   ]);
 
@@ -1874,11 +1870,11 @@ export function DispensacionPageForm({
     name: "detalles",
   });
 
-  const selectedAlmacenId = Number(watch("almacenId")) || 0;
-  const isWalkIn = watch("isWalkIn");
-  const selectedTipo = watch("tipo");
-  const watchedPacienteId = watch("pacienteId");
-  const watchedAdmisionId = watch("admisionId");
+  const selectedAlmacenId = Number(useWatch({ control, name: "almacenId" })) || 0;
+  const isWalkIn = useWatch({ control, name: "isWalkIn" });
+  const selectedTipo = useWatch({ control, name: "tipo" });
+  const watchedPacienteId = useWatch({ control, name: "pacienteId" });
+  const watchedAdmisionId = useWatch({ control, name: "admisionId" });
   const rawDetalles = useWatch({
     control,
     name: "detalles",
@@ -1928,16 +1924,19 @@ export function DispensacionPageForm({
   const [quickAddKey, setQuickAddKey] = React.useState(0);
 
   // Verificar si hay datos cargados para evitar pérdida accidental
+  const clienteNombreWatch = useWatch({ control, name: "clienteNombre" });
+  const clienteDocumentoWatch = useWatch({ control, name: "clienteDocumento" });
+  const observacionesWatch = useWatch({ control, name: "observaciones" });
   const isFormDirty = React.useMemo(
     () =>
       checkIsFormDirty(
         watchedDetalles,
-        watch("clienteNombre"),
-        watch("clienteDocumento"),
-        watch("observaciones"),
-        watch("pacienteId")
+        clienteNombreWatch,
+        clienteDocumentoWatch,
+        observacionesWatch,
+        watchedPacienteId
       ),
-    [watchedDetalles, watch]
+    [watchedDetalles, clienteNombreWatch, clienteDocumentoWatch, observacionesWatch, watchedPacienteId]
   );
 
   const handleBackNavigation = React.useCallback(() => {
@@ -2218,7 +2217,9 @@ export function DispensacionPageForm({
   };
 
   const handleSaveOrderRef = React.useRef(handleSaveOrder);
-  handleSaveOrderRef.current = handleSaveOrder;
+  React.useEffect(() => {
+    handleSaveOrderRef.current = handleSaveOrder;
+  });
 
   // Atajos de teclado: F2 para agregar fila, Ctrl+Enter / Cmd+Enter para emitir
   React.useEffect(() => {

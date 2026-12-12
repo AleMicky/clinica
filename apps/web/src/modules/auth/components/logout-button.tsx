@@ -4,6 +4,7 @@ import { LoaderCircle, LogOut } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { useLogout } from "../hooks/use-logout";
+import { hardNavigate } from "@/lib/navigation";
 
 export function LogoutButton() {
     const logoutMutation = useLogout();
@@ -12,7 +13,7 @@ export function LogoutButton() {
         try {
             await logoutMutation.mutateAsync();
         } finally {
-            window.location.assign(`${window.location.origin}/login`);
+            hardNavigate("/login");
         }
     }
 

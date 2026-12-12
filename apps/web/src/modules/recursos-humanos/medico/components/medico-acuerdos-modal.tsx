@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2, Plus, Trash2, Handshake, Edit2, DollarSign, Building2, User, Search, X, AlertCircle, Stethoscope, FolderTree, Calculator, Save } from "lucide-react";
 
@@ -47,6 +47,7 @@ import type {
   MedicoResponse,
   MedicoServicioAcuerdoResponse,
 } from "../types/medico.types";
+import { useDerivedState } from "@/hooks/use-derived-state";
 
 interface MedicoAcuerdosModalProps {
   open: boolean;
@@ -93,15 +94,17 @@ export function MedicoAcuerdosModal({
   const medicoId = medico?.id ?? 0;
 
   // Inline Form State (Panel de creación/edición sin abrir segundo modal)
-  const [isFormOpen, setIsFormOpen] = React.useState(false);
-  const [editingAcuerdo, setEditingAcuerdo] =
-    React.useState<MedicoServicioAcuerdoResponse | null>(null);
+  const [isFormOpen, setIsFormOpen] = useDerivedState(open, () => false);
+  const [editingAcuerdo, setEditingAcuerdo] = useDerivedState<
+    boolean,
+    MedicoServicioAcuerdoResponse | null
+  >(open, () => null);
 
   // Selected Service Category for Filter
-  const [selectedCategoriaId, setSelectedCategoriaId] = React.useState<number>(0);
+  const [selectedCategoriaId, setSelectedCategoriaId] = useDerivedState(open, () => 0);
 
   // Search & Filters inside modal
-  const [searchTerm, setSearchTerm] = React.useState("");
+  const [searchTerm, setSearchTerm] = useDerivedState(open, () => "");
   const [filterVigencia, setFilterVigencia] = React.useState<
     "ALL" | "ACTIVOS" | "FINALIZADOS"
   >("ALL");
@@ -170,7 +173,7 @@ export function MedicoAcuerdosModal({
     handleSubmit,
     reset,
     setValue,
-    watch,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<MedicoServicioAcuerdoFormValues>({
     resolver: zodResolver(medicoServicioAcuerdoSchema),
@@ -183,9 +186,9 @@ export function MedicoAcuerdosModal({
     },
   });
 
-  const selectedServicioId = watch("servicioId");
-  const rawImporteServicio = watch("importeServicio");
-  const rawImporteMedico = watch("importeMedico");
+  const selectedServicioId = useWatch({ control, name: "servicioId" });
+  const rawImporteServicio = useWatch({ control, name: "importeServicio" });
+  const rawImporteMedico = useWatch({ control, name: "importeMedico" });
   const watchImporteServicio =
     typeof rawImporteServicio === "number" && !isNaN(rawImporteServicio)
       ? rawImporteServicio
@@ -237,16 +240,6 @@ export function MedicoAcuerdosModal({
       return matchSearch;
     });
   }, [acuerdos, searchTerm, filterVigencia]);
-
-  // Reset states when modal opens/closes
-  React.useEffect(() => {
-    if (!open) {
-      setIsFormOpen(false);
-      setEditingAcuerdo(null);
-      setSearchTerm("");
-      setSelectedCategoriaId(0);
-    }
-  }, [open]);
 
   const handleOpenAdd = () => {
     setEditingAcuerdo(null);

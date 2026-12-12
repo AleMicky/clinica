@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { ArrowLeft, Loader2, Save, User, Phone, HeartPulse } from "lucide-react";
@@ -46,7 +46,7 @@ export function PacientePageForm({ id }: PacientePageFormProps) {
     handleSubmit,
     reset,
     setValue,
-    watch,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<PacienteFormValues>({
     resolver: zodResolver(pacienteSchema),
@@ -66,11 +66,11 @@ export function PacientePageForm({ id }: PacientePageFormProps) {
     },
   });
 
-  const tipoDocumentoValue: string = watch("tipoDocumento") || "";
-  const extensionDocumentoValue: string = watch("extensionDocumento") || "";
-  const generoValue: string = watch("genero") || "";
-  const estadoCivilValue: string = watch("estadoCivil") || "";
-  const fechaNacimientoValue: string = watch("fechaNacimiento") || "";
+  const tipoDocumentoValue: string = useWatch({ control, name: "tipoDocumento" }) || "";
+  const extensionDocumentoValue: string = useWatch({ control, name: "extensionDocumento" }) || "";
+  const generoValue: string = useWatch({ control, name: "genero" }) || "";
+  const estadoCivilValue: string = useWatch({ control, name: "estadoCivil" }) || "";
+  const fechaNacimientoValue: string = useWatch({ control, name: "fechaNacimiento" }) || "";
 
   // Register custom autocompletes
   React.useEffect(() => {

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { TrendingUp, Loader2 } from "lucide-react";
@@ -71,7 +71,7 @@ export function TipoCambioFormDialog({
     handleSubmit,
     reset,
     setValue,
-    watch,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<TipoCambioFormValues>({
     resolver: zodResolver(tipoCambioSchema),
@@ -84,8 +84,8 @@ export function TipoCambioFormDialog({
     },
   });
 
-  const origenIdValue = watch("monedaOrigenId");
-  const destinoIdValue = watch("monedaDestinoId");
+  const origenIdValue = useWatch({ control, name: "monedaOrigenId" });
+  const destinoIdValue = useWatch({ control, name: "monedaDestinoId" });
 
   const selectedOrigen = React.useMemo(
     () => monedas.find((m) => Number(m.id) === Number(origenIdValue)),

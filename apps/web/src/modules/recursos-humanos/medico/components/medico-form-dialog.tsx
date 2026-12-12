@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Stethoscope,
@@ -53,6 +53,7 @@ import { useEspecialidades } from "@/modules/recursos-humanos/especialidad/hooks
 import { useEmpleados } from "@/modules/recursos-humanos/empleado";
 import { getMedicoFullName } from "./medico-list";
 import type { MedicoResponse } from "../types/medico.types";
+import { useDerivedState } from "@/hooks/use-derived-state";
 
 interface MedicoFormDialogProps {
   open: boolean;
@@ -123,7 +124,7 @@ export function MedicoFormDialog({
     handleSubmit,
     reset,
     setValue,
-    watch,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<MedicoFormValues>({
     resolver: zodResolver(medicoSchema),
@@ -134,18 +135,27 @@ export function MedicoFormDialog({
     },
   });
 
-  const empleadoIdWatch = watch("empleadoId");
+  const empleadoIdWatch = useWatch({ control, name: "empleadoId" });
 
   // =============================
   // ESPECIALIDADES (Maestro - Detalle en memoria)
   // =============================
-  const [especialidadesList, setEspecialidadesList] = React.useState<
+  const [especialidadesList, setEspecialidadesList] = useDerivedState<
+    MedicoResponse | null | undefined,
     EspecialidadItemState[]
-  >([]);
-  const [selectedEspId, setSelectedEspId] = React.useState<number>(0);
-  const [isPrincipalSelected, setIsPrincipalSelected] =
-    React.useState<boolean>(false);
-  const [espError, setEspError] = React.useState<string | null>(null);
+  >(open ? (medicoToEdit ?? null) : undefined, (medico) =>
+    (medico?.especialidades ?? [])
+      .filter((e) => e.activo)
+      .map((e) => ({
+        especialidadId: e.especialidadId,
+        nombre: e.especialidad?.nombre || `Especialidad #${e.especialidadId}`,
+        codigo: e.especialidad?.codigo,
+        esPrincipal: e.esPrincipal,
+      })),
+  );
+  const [selectedEspId, setSelectedEspId] = useDerivedState(open, () => 0);
+  const [isPrincipalSelected, setIsPrincipalSelected] = useDerivedState(open, () => false);
+  const [espError, setEspError] = useDerivedState<boolean, string | null>(open, () => null);
 
   const { data: catalogoEspData, isLoading: isLoadingCatalogoEsp } =
     useEspecialidades({ pageSize: 200 });
@@ -179,31 +189,13 @@ export function MedicoFormDialog({
           matriculaProfesional: medicoToEdit.matriculaProfesional ?? "",
           registroMinisterioSalud: medicoToEdit.registroMinisterioSalud ?? "",
         });
-
-        const initialEsp: EspecialidadItemState[] = (
-          medicoToEdit.especialidades ?? []
-        )
-          .filter((e) => e.activo)
-          .map((e) => ({
-            especialidadId: e.especialidadId,
-            nombre:
-              e.especialidad?.nombre || `Especialidad #${e.especialidadId}`,
-            codigo: e.especialidad?.codigo,
-            esPrincipal: e.esPrincipal,
-          }));
-
-        setEspecialidadesList(initialEsp);
       } else {
         reset({
           empleadoId: 0,
           matriculaProfesional: "",
           registroMinisterioSalud: "",
         });
-        setEspecialidadesList([]);
       }
-      setSelectedEspId(0);
-      setIsPrincipalSelected(false);
-      setEspError(null);
     }
   }, [open, medicoToEdit, reset]);
 

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AlertCircle, Eye, EyeOff, LoaderCircle, Lock, LogIn, Receipt, ShieldCheck, User } from "lucide-react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -22,6 +22,7 @@ import { useAuth } from "@/providers/auth-provider";
 
 import { useLogin } from "../hooks/use-login";
 import { loginSchema, type LoginFormValues } from "../schemas/login.schema";
+import { hardNavigate } from "@/lib/navigation";
 
 export function LoginForm() {
   const { isAuthenticated, isLoading: isAuthLoading } = useAuth();
@@ -32,7 +33,7 @@ export function LoginForm() {
 
   useEffect(() => {
     if (!isAuthLoading && isAuthenticated) {
-      window.location.assign(`${window.location.origin}/dashboard`);
+      hardNavigate("/dashboard");
     }
   }, [isAuthenticated, isAuthLoading]);
 
@@ -40,7 +41,7 @@ export function LoginForm() {
     register,
     handleSubmit,
     setValue,
-    watch,
+    control,
     formState: { errors },
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -51,14 +52,14 @@ export function LoginForm() {
     },
   });
 
-  const rememberMe = watch("rememberMe");
+  const rememberMe = useWatch({ control, name: "rememberMe" });
 
   async function onSubmit(values: LoginFormValues): Promise<void> {
     setServerError(null);
 
     try {
       await loginMutation.mutateAsync(values);
-      window.location.assign(`${window.location.origin}/dashboard`);
+      hardNavigate("/dashboard");
     } catch (error) {
       setServerError(getApiErrorMessage(error));
     }

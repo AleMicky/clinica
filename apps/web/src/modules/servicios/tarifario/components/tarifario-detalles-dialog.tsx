@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import {
@@ -78,13 +78,10 @@ export function TarifarioDetallesDialog({
   const { data: categoriesData } = useCategoriasServicio({ pageSize: 100 });
   const categorias = React.useMemo(() => categoriesData?.items ?? [], [categoriesData]);
 
-  const [selectedCatId, setSelectedCatId] = React.useState<number>(0);
+  const [selectedCatIdState, setSelectedCatId] = React.useState<number>(0);
 
-  React.useEffect(() => {
-    if (categorias.length > 0 && selectedCatId === 0) {
-      setSelectedCatId(categorias[0].id);
-    }
-  }, [categorias, selectedCatId]);
+  // Si no hay categoría elegida, se usa la primera disponible
+  const selectedCatId = selectedCatIdState || categorias[0]?.id || 0;
 
   const { data: serviciosData } = useServicios(selectedCatId, { pageSize: 100 }, selectedCatId > 0);
   const servicios = React.useMemo(() => serviciosData?.items ?? [], [serviciosData]);
@@ -94,7 +91,7 @@ export function TarifarioDetallesDialog({
     handleSubmit,
     reset,
     setValue,
-    watch,
+    control,
     formState: { errors },
   } = useForm<TarifarioDetalleFormValues>({
     resolver: zodResolver(tarifarioDetalleSchema),
@@ -104,7 +101,7 @@ export function TarifarioDetallesDialog({
     },
   });
 
-  const selectedServicioId = watch("servicioId");
+  const selectedServicioId = useWatch({ control, name: "servicioId" });
 
   const onSubmitAddPrice = async (values: TarifarioDetalleFormValues) => {
     if (!tarifarioId) return;

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useForm, useFieldArray, Controller } from "react-hook-form";
+import { useForm, useFieldArray, Controller, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { Trash2, Plus, Package, FileSpreadsheet, Loader2, AlertCircle } from "lucide-react";
@@ -66,7 +66,6 @@ export function CotizacionCompraFormDialog({
     handleSubmit,
     control,
     reset,
-    watch,
     setValue,
     formState: { errors, isSubmitting },
   } = useForm<CotizacionCompraFormValues>({
@@ -88,7 +87,7 @@ export function CotizacionCompraFormDialog({
     name: "detalles",
   });
 
-  const watchedDetalles = watch("detalles") || [];
+  const watchedDetalles = useWatch({ control, name: "detalles" }) || [];
 
   const subtotalSum = watchedDetalles.reduce((acc, curr) => {
     const cant = Number(curr.cantidad) || 0;

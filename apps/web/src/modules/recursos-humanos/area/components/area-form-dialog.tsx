@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { Network, Loader2, Tag, FileText, Layers } from "lucide-react";
@@ -55,12 +55,12 @@ export function AreaFormDialog({
     const createAreaMutation = useCreateArea();
     const updateAreaMutation = useUpdateArea();
 
+
     const {
-        register,
+        register, control,
         handleSubmit,
         reset,
         setValue,
-        watch,
         formState: { errors, isSubmitting },
     } = useForm<AreaFormValues>({
         resolver: zodResolver(areaSchema),
@@ -72,6 +72,9 @@ export function AreaFormDialog({
             areaPadreId: null,
         },
     });
+
+    const tipoAreaIdWatch = useWatch({ control, name: "tipoAreaId" });
+    const areaPadreIdWatch = useWatch({ control, name: "areaPadreId" });
 
     const tiposAreaQuery = useTiposArea({ page: 1, pageSize: 100 });
     const tiposArea = tiposAreaQuery.data?.items ?? [];
@@ -168,7 +171,7 @@ export function AreaFormDialog({
                                 Tipo de Área <span className="text-destructive">*</span>
                             </Label>
                             <Select
-                                value={String(watch("tipoAreaId") ?? 0)}
+                                value={String(tipoAreaIdWatch ?? 0)}
                                 onValueChange={(val) => {
                                     setValue("tipoAreaId", Number(val));
                                 }}
@@ -176,7 +179,7 @@ export function AreaFormDialog({
                                 <SelectTrigger id="tipoAreaId" className={cn("w-full h-9 text-sm", errors.tipoAreaId && "border-destructive")}>
                                     <SelectValue placeholder="Seleccione un tipo de área">
                                         {(() => {
-                                            const taId = watch("tipoAreaId");
+                                            const taId = tipoAreaIdWatch;
                                             const selected = tiposArea.find((t) => t.id === taId);
                                             if (!selected) return null;
                                             return (
@@ -207,7 +210,7 @@ export function AreaFormDialog({
                         </div>
 
                         {(() => {
-                            const pid = watch("areaPadreId");
+                            const pid = areaPadreIdWatch;
                             const esSubarea = pid != null && pid > 0;
                             if (!esSubarea) return null;
                             return (

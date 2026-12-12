@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import {
@@ -51,6 +51,7 @@ import {
 import type { PacienteResponse } from "../types/paciente.types";
 import { getPacienteFullName, getPacienteDocument } from "./paciente-list";
 import { cn } from "@/lib/utils";
+import { useDerivedState } from "@/hooks/use-derived-state";
 
 interface PacienteConveniosDialogProps {
   open: boolean;
@@ -63,7 +64,7 @@ export function PacienteConveniosDialog({
   onOpenChange,
   paciente,
 }: PacienteConveniosDialogProps) {
-  const [showAddForm, setShowAddForm] = React.useState(false);
+  const [showAddForm, setShowAddForm] = useDerivedState(open, () => false);
 
   const pacienteId = paciente?.id ?? 0;
   const { data: conveniosData, isLoading: isLoadingPacienteConvenios } =
@@ -82,7 +83,7 @@ export function PacienteConveniosDialog({
     handleSubmit,
     reset,
     setValue,
-    watch,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<PacienteConvenioFormValues>({
     resolver: zodResolver(pacienteConvenioSchema),
@@ -95,8 +96,8 @@ export function PacienteConveniosDialog({
     },
   });
 
-  const convenioIdVal = watch("convenioId");
-  const esPrincipalVal = watch("esPrincipal");
+  const convenioIdVal = useWatch({ control, name: "convenioId" });
+  const esPrincipalVal = useWatch({ control, name: "esPrincipal" });
 
   const selectedConvenio = React.useMemo(() => {
     if (!convenioIdVal) return null;
@@ -109,7 +110,6 @@ export function PacienteConveniosDialog({
 
   React.useEffect(() => {
     if (open) {
-      setShowAddForm(false);
       reset({
         convenioId: 0,
         numeroAfiliado: "",

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useForm, Controller } from "react-hook-form";
+import { useForm, Controller, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { Layers, Loader2, Warehouse, Calculator, Calendar } from "lucide-react";
@@ -72,7 +72,6 @@ export function ExistenciaPartidaFormDialog({
     handleSubmit,
     control,
     reset,
-    watch,
     setValue,
     formState: { errors, isSubmitting },
   } = useForm<ExistenciaPartidaFormValues>({
@@ -85,10 +84,10 @@ export function ExistenciaPartidaFormDialog({
     },
   });
 
-  const watchedExistenciaId = watch("existenciaId");
-  const watchedPartidaId = watch("partidaInventarioId");
-  const watchedCantidad = watch("cantidad") || 0;
-  const watchedReservada = watch("cantidadReservada") || 0;
+  const watchedExistenciaId = useWatch({ control, name: "existenciaId" });
+  const watchedPartidaId = useWatch({ control, name: "partidaInventarioId" });
+  const watchedCantidad = useWatch({ control, name: "cantidad" }) || 0;
+  const watchedReservada = useWatch({ control, name: "cantidadReservada" }) || 0;
   const calculatedDisponible = Math.max(0, watchedCantidad - watchedReservada);
 
   // Determine current selected existencia object

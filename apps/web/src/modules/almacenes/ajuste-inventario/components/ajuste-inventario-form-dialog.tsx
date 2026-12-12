@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useForm, useFieldArray, Controller } from "react-hook-form";
+import { useForm, useFieldArray, Controller, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import {
@@ -84,7 +84,6 @@ export function AjusteInventarioFormDialog({
     handleSubmit,
     control,
     reset,
-    watch,
     setValue,
     formState: { errors, isSubmitting },
   } = useForm<AjusteInventarioFormValues>({
@@ -104,7 +103,7 @@ export function AjusteInventarioFormDialog({
     name: "detalles",
   });
 
-  const watchedDetalles = watch("detalles") || [];
+  const watchedDetalles = useWatch({ control, name: "detalles" }) || [];
 
   const totalItemsCount = watchedDetalles.length;
   const totalCantidad = watchedDetalles.reduce(

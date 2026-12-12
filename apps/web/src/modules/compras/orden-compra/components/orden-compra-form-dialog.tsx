@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useForm, useFieldArray, Controller } from "react-hook-form";
+import { useForm, useFieldArray, Controller, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import {
@@ -80,7 +80,6 @@ export function OrdenCompraFormDialog({
     handleSubmit,
     control,
     reset,
-    watch,
     setValue,
     formState: { errors, isSubmitting },
   } = useForm<OrdenCompraFormValues>({
@@ -103,7 +102,9 @@ export function OrdenCompraFormDialog({
     name: "detalles",
   });
 
-  const watchedDetalles = watch("detalles") || [];
+  const watchedDetalles = useWatch({ control, name: "detalles" }) || [];
+  const solicitudCompraIdWatch = useWatch({ control, name: "solicitudCompraId" });
+  const proveedorIdWatch = useWatch({ control, name: "proveedorId" });
 
   const subtotalSum = watchedDetalles.reduce((acc, curr) => {
     const cant = Number(curr.cantidad) || 0;
@@ -345,8 +346,8 @@ export function OrdenCompraFormDialog({
                   render={({ field }) => (
                     <CotizacionCompraAutocomplete
                       value={field.value || null}
-                      solicitudCompraId={watch("solicitudCompraId") || undefined}
-                      proveedorId={watch("proveedorId") || undefined}
+                      solicitudCompraId={solicitudCompraIdWatch || undefined}
+                      proveedorId={proveedorIdWatch || undefined}
                       estado={EstadoCotizacionCompra.Seleccionada}
                       onValueChange={async (id) => {
                         field.onChange(id || null);

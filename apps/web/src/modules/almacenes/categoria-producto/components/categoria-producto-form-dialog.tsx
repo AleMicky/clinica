@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { FolderTree, Loader2, Tag } from "lucide-react";
@@ -30,6 +30,7 @@ import {
   useCategoriasProducto,
 } from "../hooks/use-categoria-producto";
 import type { CategoriaProductoResponse } from "../types/categoria-producto.types";
+import { useDerivedState } from "@/hooks/use-derived-state";
 
 interface CategoriaProductoFormDialogProps {
   open: boolean;
@@ -64,7 +65,7 @@ export function CategoriaProductoFormDialog({
     register,
     handleSubmit,
     reset,
-    watch,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<CategoriaProductoFormValues>({
     resolver: zodResolver(categoriaProductoSchema),
@@ -76,7 +77,7 @@ export function CategoriaProductoFormDialog({
     },
   });
 
-  const selectedPadreId = watch("categoriaPadreId");
+  const selectedPadreId = useWatch({ control, name: "categoriaPadreId" });
 
   const parentCategoryName = React.useMemo(() => {
     if (!selectedPadreId) return null;
@@ -84,11 +85,10 @@ export function CategoriaProductoFormDialog({
     return found ? `${found.codigo} — ${found.nombre}` : null;
   }, [selectedPadreId, allCategorias]);
 
-  const [keepOpen, setKeepOpen] = React.useState(false);
+  const [keepOpen, setKeepOpen] = useDerivedState(open, () => false);
 
   React.useEffect(() => {
     if (open) {
-      setKeepOpen(false);
       if (categoriaToEdit) {
         reset({
           codigo: categoriaToEdit.codigo,

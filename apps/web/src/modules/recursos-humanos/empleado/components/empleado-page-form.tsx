@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import {
@@ -73,7 +73,7 @@ export function EmpleadoPageForm({ id }: EmpleadoPageFormProps) {
     handleSubmit,
     reset,
     setValue,
-    watch,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<EmpleadoFormValues>({
     resolver: zodResolver(empleadoSchema),
@@ -95,13 +95,13 @@ export function EmpleadoPageForm({ id }: EmpleadoPageFormProps) {
     },
   });
 
-  const tipoDocumentoVal = watch("tipoDocumento") || "";
-  const extensionDocumentoVal = watch("extensionDocumento") || "";
-  const generoVal = watch("genero") || "";
-  const estadoCivilVal = watch("estadoCivil") || "";
-  const fechaNacimientoVal = watch("fechaNacimiento") || "";
-  const fechaIngresoVal = watch("fechaIngreso") || "";
-  const fechaRetiroVal = watch("fechaRetiro") || "";
+  const tipoDocumentoVal = useWatch({ control, name: "tipoDocumento" }) || "";
+  const extensionDocumentoVal = useWatch({ control, name: "extensionDocumento" }) || "";
+  const generoVal = useWatch({ control, name: "genero" }) || "";
+  const estadoCivilVal = useWatch({ control, name: "estadoCivil" }) || "";
+  const fechaNacimientoVal = useWatch({ control, name: "fechaNacimiento" }) || "";
+  const fechaIngresoVal = useWatch({ control, name: "fechaIngreso" }) || "";
+  const fechaRetiroVal = useWatch({ control, name: "fechaRetiro" }) || "";
 
   // Register custom autocompletes / pickers
   React.useEffect(() => {

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import {
@@ -370,7 +370,7 @@ function ProductoIndividualForm({
     handleSubmit,
     reset,
     setValue,
-    watch,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<ProductoFormValues>({
     resolver: zodResolver(productoSchema),
@@ -388,11 +388,11 @@ function ProductoIndividualForm({
     },
   });
 
-  const selectedCategoriaId = watch("categoriaProductoId");
-  const selectedMarcaId = watch("marcaId");
-  const selectedProveedorId = watch("proveedorId");
-  const selectedUnidadId = watch("unidadMedidaId");
-  const controlaVencimiento = watch("controlaVencimiento");
+  const selectedCategoriaId = useWatch({ control, name: "categoriaProductoId" });
+  const selectedMarcaId = useWatch({ control, name: "marcaId" });
+  const selectedProveedorId = useWatch({ control, name: "proveedorId" });
+  const selectedUnidadId = useWatch({ control, name: "unidadMedidaId" });
+  const controlaVencimiento = useWatch({ control, name: "controlaVencimiento" });
 
   React.useEffect(() => {
     if (productoToEdit) {

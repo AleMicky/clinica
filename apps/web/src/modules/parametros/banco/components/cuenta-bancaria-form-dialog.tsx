@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
@@ -68,7 +68,7 @@ export function CuentaBancariaFormDialog({
     handleSubmit,
     reset,
     setValue,
-    watch,
+    control,
     formState: { errors },
   } = useForm<CuentaBancariaFormValues>({
     resolver: zodResolver(cuentaBancariaSchema),
@@ -80,7 +80,8 @@ export function CuentaBancariaFormDialog({
     },
   });
 
-  const selectedMonedaId = watch("monedaId");
+  const selectedMonedaId = useWatch({ control, name: "monedaId" });
+  const tipoCuentaWatch = useWatch({ control, name: "tipoCuenta" });
 
   const selectedMoneda = React.useMemo(() => {
     if (!selectedMonedaId || !monedasData?.items) return null;
@@ -221,7 +222,7 @@ export function CuentaBancariaFormDialog({
             <CatalogoAutocomplete
               id="tipoCuenta"
               codigo="TIPO_CUENTA_BANCARIA"
-              value={watch("tipoCuenta") || ""}
+              value={tipoCuentaWatch || ""}
               onValueChange={(val) => setValue("tipoCuenta", val)}
               placeholder="Seleccione o busque tipo de cuenta..."
               fallbackOptions={["Corriente", "Ahorros", "Recaudadora", "CCI / Interbancaria"]}
