@@ -32,6 +32,9 @@ public sealed record CerrarEmergenciaRequest
     /// <summary>Alta, Internado o Derivado.</summary>
     public required EstadoEmergencia Estado { get; init; }
     public required string Conducta { get; init; }
+
+    /// <summary>Cama de destino; obligatoria cuando el estado es Internado (se crea la internación).</summary>
+    public int? CamaId { get; init; }
 }
 
 public sealed record EmergenciaResponse : AuditableResponse
@@ -56,4 +59,8 @@ public sealed record EmergenciaResponse : AuditableResponse
     public DateTime? FechaHoraAtencion { get; init; }
     public DateTime? FechaHoraEgreso { get; init; }
     public string? Conducta { get; init; }
+
+    /// <summary>Internación generada al cerrar como Internado.</summary>
+    public int? InternacionId { get; init; }
+    public string? InternacionNumero { get; init; }
 }

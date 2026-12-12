@@ -34,6 +34,7 @@ export interface NotaEnfermeriaResponse {
 export interface InternacionResponse {
   id: number;
   numero: string;
+  emergenciaId?: number | null;
   admisionId: number;
   admisionNumero: string;
   pacienteId: number;

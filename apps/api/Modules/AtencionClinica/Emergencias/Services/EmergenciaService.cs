@@ -1,6 +1,9 @@
 using Clinica.Api.Data;
 using Clinica.Api.Modules.AtencionClinica.Emergencias.Dtos;
 using Clinica.Api.Modules.AtencionClinica.Emergencias.Entity;
+using Clinica.Api.Modules.AtencionClinica.Internaciones.Dtos;
+using Clinica.Api.Modules.AtencionClinica.Internaciones.Entity;
+using Clinica.Api.Modules.AtencionClinica.Internaciones.Services;
 using Clinica.Api.Modules.Parametros.Correlativo.Dtos;
 using Clinica.Api.Modules.Parametros.Correlativo.Services;
 using Clinica.Api.Modules.Recepcion.Admision.Enums;
@@ -15,7 +18,8 @@ namespace Clinica.Api.Modules.AtencionClinica.Emergencias.Services;
 /// </summary>
 public sealed class EmergenciaService(
     AppDbContext dbContext,
-    ICorrelativoService correlativoService) : IEmergenciaService
+    ICorrelativoService correlativoService,
+    IInternacionService internacionService) : IEmergenciaService
 {
     private DbSet<Emergencia> Entities => dbContext.Set<Emergencia>();
 
@@ -54,15 +58,34 @@ public sealed class EmergenciaService(
             .Take(pagination.ValidPageSize)
             .ToListAsync(ct);
 
+        var internaciones = await InternacionesPorEmergenciaAsync(items.Select(x => x.Id).ToList(), ct);
+
         return new PagedResult<EmergenciaResponse>(
-            items.Select(Map).ToList(), pagination.ValidPage, pagination.ValidPageSize, total);
+            items.Select(x => Map(x, Buscar(internaciones, x.Id))).ToList(),
+            pagination.ValidPage, pagination.ValidPageSize, total);
     }
 
     public async Task<EmergenciaResponse> ObtenerAsync(int id, CancellationToken ct = default)
     {
         var entity = await BuildQuery().AsNoTracking().FirstOrDefaultAsync(x => x.Id == id && x.Activo, ct)
             ?? throw new NotFoundException("Emergencia", id);
-        return Map(entity);
+
+        var internaciones = await InternacionesPorEmergenciaAsync([entity.Id], ct);
+        return Map(entity, Buscar(internaciones, entity.Id));
+    }
+
+    private static (int Id, string Numero)? Buscar(Dictionary<int, (int Id, string Numero)> d, int id) =>
+        d.TryGetValue(id, out var v) ? v : null;
+
+    private async Task<Dictionary<int, (int Id, string Numero)>> InternacionesPorEmergenciaAsync(
+        List<int> emergenciaIds, CancellationToken ct)
+    {
+        var filas = await dbContext.Set<Internacion>().AsNoTracking()
+            .Where(i => i.Activo && i.EmergenciaId != null && emergenciaIds.Contains(i.EmergenciaId.Value))
+            .Select(i => new { EmergenciaId = i.EmergenciaId!.Value, i.Id, i.Numero })
+            .ToListAsync(ct);
+
+        return filas.ToDictionary(f => f.EmergenciaId, f => (f.Id, f.Numero));
     }
 
     public async Task<EmergenciaResponse> RegistrarAsync(RegistrarEmergenciaRequest request, CancellationToken ct = default)
@@ -144,11 +167,36 @@ public sealed class EmergenciaService(
         if (entity.Estado != EstadoEmergencia.EnAtencion)
             throw new ConflictException("Debe iniciar la atención antes de cerrar la emergencia.");
 
+        if (request.Estado == EstadoEmergencia.Internado && request.CamaId is not > 0)
+            throw new ConflictException("Seleccione la cama para internar al paciente.");
+
+        // Al internar, la internación y el cierre de la emergencia se confirman juntos.
+        await using var tx = request.Estado == EstadoEmergencia.Internado
+            ? await dbContext.Database.BeginTransactionAsync(ct)
+            : null;
+
+        if (tx is not null)
+        {
+            var motivo = $"Emergencia {entity.Numero}: {entity.MotivoConsulta}";
+            await internacionService.IngresarDesdeEmergenciaAsync(
+                entity.Id,
+                new IngresarInternacionRequest
+                {
+                    AdmisionId = entity.AdmisionId,
+                    CamaId = request.CamaId!.Value,
+                    MotivoIngreso = motivo.Length > 500 ? motivo[..500] : motivo
+                },
+                ct);
+        }
+
         entity.Estado = request.Estado;
         entity.Conducta = request.Conducta.Trim();
         entity.FechaHoraEgreso = DateTime.UtcNow;
 
         await dbContext.SaveChangesAsync(ct);
+        if (tx is not null)
+            await tx.CommitAsync(ct);
+
         return await ObtenerAsync(id, ct);
     }
 
@@ -181,7 +229,7 @@ public sealed class EmergenciaService(
             .Include(x => x.Admision)
             .Include(x => x.Paciente).ThenInclude(p => p.Persona);
 
-    private static EmergenciaResponse Map(Emergencia x) => new()
+    private static EmergenciaResponse Map(Emergencia x, (int Id, string Numero)? internacion = null) => new()
     {
         Id = x.Id,
         Numero = x.Numero,
@@ -205,6 +253,8 @@ public sealed class EmergenciaService(
         FechaHoraAtencion = x.FechaHoraAtencion,
         FechaHoraEgreso = x.FechaHoraEgreso,
         Conducta = x.Conducta,
+        InternacionId = internacion?.Id,
+        InternacionNumero = internacion?.Numero,
         Activo = x.Activo,
         FechaCreacion = x.FechaCreacion,
         FechaModificacion = x.FechaModificacion,

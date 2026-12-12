@@ -29,7 +29,7 @@ interface BaseProps {
 
 const SELECT_CLASS = "h-9 w-full rounded-md border border-input bg-background px-2 text-sm";
 
-function CamaSelect({
+export function CamaSelect({
   value,
   onChange,
   excluirId,

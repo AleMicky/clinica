@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { getApiErrorMessage } from "@/lib/api/api-error";
 import { AdmisionSelect } from "../../shared/admision-select";
+import { CamaSelect } from "../../internacion/components/internacion-dialogs";
 import { SignosFields } from "../../shared/signos-fields";
 import { SIGNOS_VACIOS, signosAPayload, signosDesde } from "../../shared/signos-form";
 import {
@@ -161,6 +162,8 @@ export function CerrarEmergenciaDialog({ open, onOpenChange, emergencia }: Emerg
   const cerrar = useCerrarEmergencia();
   const [estado, setEstado] = React.useState<CerrarEmergenciaRequest["estado"]>("alta");
   const [conducta, setConducta] = React.useState("");
+  const [camaId, setCamaId] = React.useState("");
+  const internar = estado === "internado";
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -168,9 +171,20 @@ export function CerrarEmergenciaDialog({ open, onOpenChange, emergencia }: Emerg
       toast.error("Indique la conducta (indicaciones, motivo de internación o destino).");
       return;
     }
+    if (internar && !camaId) {
+      toast.error("Seleccione la cama para internar al paciente.");
+      return;
+    }
     try {
-      await cerrar.mutateAsync({ id: emergencia.id, data: { estado, conducta: conducta.trim() } });
-      toast.success("Emergencia cerrada.");
+      await cerrar.mutateAsync({
+        id: emergencia.id,
+        data: {
+          estado,
+          conducta: conducta.trim(),
+          camaId: internar ? Number(camaId) : null,
+        },
+      });
+      toast.success(internar ? "Emergencia cerrada y paciente internado." : "Emergencia cerrada.");
       onOpenChange(false);
     } catch (error) {
       toast.error(getApiErrorMessage(error));
@@ -203,6 +217,15 @@ export function CerrarEmergenciaDialog({ open, onOpenChange, emergencia }: Emerg
             <option value="derivado">Derivado</option>
           </select>
         </div>
+        {internar && (
+          <div className="space-y-1.5">
+            <Label>Cama de internación</Label>
+            <CamaSelect value={camaId} onChange={setCamaId} />
+            <p className="text-[11px] text-muted-foreground">
+              Se creará la internación con el motivo de la emergencia.
+            </p>
+          </div>
+        )}
         <div className="space-y-1.5">
           <Label htmlFor="eme-conducta">Conducta</Label>
           <Textarea id="eme-conducta" rows={3} maxLength={500} value={conducta} onChange={(e) => setConducta(e.target.value)} />

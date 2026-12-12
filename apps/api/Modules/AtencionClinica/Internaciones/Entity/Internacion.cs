@@ -20,6 +20,9 @@ public sealed class Internacion : AuditableEntity
     public int PacienteId { get; set; }
     public Paciente Paciente { get; set; } = null!;
 
+    /// <summary>Emergencia de origen cuando la internación nace al cerrar una emergencia como Internado.</summary>
+    public int? EmergenciaId { get; set; }
+
     public int CamaId { get; set; }
     public Cama Cama { get; set; } = null!;
 

@@ -33,9 +33,14 @@ public sealed class InternacionConfiguration : AuditableEntityConfiguration<Inte
         builder.HasIndex(x => x.Numero).IsUnique();
         builder.HasIndex(x => x.Estado);
         builder.HasIndex(x => x.PacienteId);
+        builder.HasIndex(x => x.EmergenciaId);
 
         builder.HasOne(x => x.Admision).WithMany().HasForeignKey(x => x.AdmisionId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne(x => x.Paciente).WithMany().HasForeignKey(x => x.PacienteId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Clinica.Api.Modules.AtencionClinica.Emergencias.Entity.Emergencia>()
+            .WithMany()
+            .HasForeignKey(x => x.EmergenciaId)
+            .OnDelete(DeleteBehavior.Restrict);
         builder.HasOne(x => x.Cama).WithMany().HasForeignKey(x => x.CamaId).OnDelete(DeleteBehavior.Restrict);
     }
 }

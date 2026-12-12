@@ -208,4 +208,56 @@ public sealed class AtencionClinicaTests : IDisposable
         var historial = await Emergencias.ListarAsync(new PaginationRequest(), null, EstadoEmergencia.Derivado, false);
         Assert.Equal(PrioridadTriaje.Resucitacion, historial.Items.Single().Prioridad);
     }
+
+    // ===================== Emergencia → Internación =====================
+
+    [Fact]
+    public async Task Cerrar_como_internado_crea_la_internacion_y_ocupa_la_cama()
+    {
+        var e = await EscenarioClinica.CrearAsync(_app);
+        var cama = await NuevaCamaAsync("C-1");
+        var emergencia = await RegistrarEmergenciaAsync(e.AdmisionId, PrioridadTriaje.Emergencia);
+        await Emergencias.IniciarAtencionAsync(emergencia.Id);
+
+        var cerrada = await Emergencias.CerrarAsync(emergencia.Id, new CerrarEmergenciaRequest
+        {
+            Estado = EstadoEmergencia.Internado,
+            Conducta = "Internar para observación",
+            CamaId = cama.Id
+        });
+
+        Assert.Equal(EstadoEmergencia.Internado, cerrada.Estado);
+        Assert.NotNull(cerrada.InternacionId);
+        Assert.StartsWith("INT", cerrada.InternacionNumero);
+
+        var internacion = await Internaciones.ObtenerAsync(cerrada.InternacionId!.Value);
+        Assert.Equal(emergencia.Id, internacion.EmergenciaId);
+        Assert.Equal(EstadoInternacion.Activa, internacion.Estado);
+        Assert.Contains(emergencia.Numero, internacion.MotivoIngreso);
+        Assert.Equal(EstadoCama.Ocupada, (await Internaciones.ListarCamasAsync(null)).Single().Estado);
+    }
+
+    [Fact]
+    public async Task Internar_desde_emergencia_exige_una_cama_disponible_y_no_cierra_si_falla()
+    {
+        var e = await EscenarioClinica.CrearAsync(_app);
+        var emergencia = await RegistrarEmergenciaAsync(e.AdmisionId, PrioridadTriaje.Emergencia);
+        await Emergencias.IniciarAtencionAsync(emergencia.Id);
+
+        await Assert.ThrowsAsync<ConflictException>(() => Emergencias.CerrarAsync(emergencia.Id,
+            new CerrarEmergenciaRequest { Estado = EstadoEmergencia.Internado, Conducta = "x" }));
+
+        var mantenimiento = await NuevaCamaAsync("C-M", EstadoCama.Mantenimiento);
+        await Assert.ThrowsAsync<ConflictException>(() => Emergencias.CerrarAsync(emergencia.Id,
+            new CerrarEmergenciaRequest
+            {
+                Estado = EstadoEmergencia.Internado,
+                Conducta = "x",
+                CamaId = mantenimiento.Id
+            }));
+
+        var pendiente = (await Emergencias.ListarAsync(new PaginationRequest(), null, null, soloActivas: true)).Items.Single();
+        Assert.Equal(EstadoEmergencia.EnAtencion, pendiente.Estado);
+        Assert.Null(pendiente.InternacionId);
+    }
 }

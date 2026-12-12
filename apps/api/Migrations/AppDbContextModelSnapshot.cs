@@ -1539,6 +1539,9 @@ namespace Clinica.Api.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
+                    b.Property<int?>("EmergenciaId")
+                        .HasColumnType("int");
+
                     b.Property<int>("Estado")
                         .HasColumnType("int");
 
@@ -1580,6 +1583,8 @@ namespace Clinica.Api.Migrations
                     b.HasIndex("AdmisionId");
 
                     b.HasIndex("CamaId");
+
+                    b.HasIndex("EmergenciaId");
 
                     b.HasIndex("Estado");
 
@@ -6134,6 +6139,11 @@ namespace Clinica.Api.Migrations
                         .HasForeignKey("CamaId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.HasOne("Clinica.Api.Modules.AtencionClinica.Emergencias.Entity.Emergencia", null)
+                        .WithMany()
+                        .HasForeignKey("EmergenciaId")
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Clinica.Api.Modules.Recepcion.Pacientes.Entity.Paciente", "Paciente")
                         .WithMany()

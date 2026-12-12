@@ -157,7 +157,10 @@ export function EmergenciaModuleView() {
                       {activa && ` · ${minutosEnEspera(e.fechaHoraIngreso)} min`} · {resumenSignos(e)}
                     </p>
                     {!activa && e.conducta && (
-                      <p className="text-[11px] text-muted-foreground">Conducta: {e.conducta}</p>
+                      <p className="text-[11px] text-muted-foreground">
+                        Conducta: {e.conducta}
+                        {e.internacionNumero && ` · Internación ${e.internacionNumero}`}
+                      </p>
                     )}
                   </div>
                 </div>

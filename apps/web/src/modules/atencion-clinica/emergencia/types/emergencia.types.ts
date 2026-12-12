@@ -27,6 +27,8 @@ export interface EmergenciaResponse extends SignosVitales {
   fechaHoraAtencion?: string | null;
   fechaHoraEgreso?: string | null;
   conducta?: string | null;
+  internacionId?: number | null;
+  internacionNumero?: string | null;
 }
 
 export interface RegistrarEmergenciaRequest {
@@ -44,6 +46,8 @@ export interface ActualizarTriajeRequest {
 export interface CerrarEmergenciaRequest {
   estado: "alta" | "internado" | "derivado";
   conducta: string;
+  /** Obligatoria cuando el estado es "internado": se crea la internación en esa cama. */
+  camaId?: number | null;
 }
 
 export interface EmergenciaQueryParams {

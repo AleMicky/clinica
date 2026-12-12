@@ -50,5 +50,8 @@ public sealed class CerrarEmergenciaRequestValidator : AbstractValidator<CerrarE
         RuleFor(x => x.Estado).IsInEnum().WithMessage("El estado final no es válido.");
         RuleFor(x => x.Conducta).NotEmpty().WithMessage("La conducta es obligatoria.")
             .MaximumLength(500).WithMessage("La conducta no puede superar los 500 caracteres.");
+        RuleFor(x => x.CamaId).NotNull().GreaterThan(0)
+            .When(x => x.Estado == Entity.EstadoEmergencia.Internado)
+            .WithMessage("Seleccione la cama para internar al paciente.");
     }
 }

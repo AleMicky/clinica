@@ -127,7 +127,15 @@ public sealed class InternacionService(
         return MapInternacion(entity, incluirNotas: true);
     }
 
-    public async Task<InternacionResponse> IngresarAsync(IngresarInternacionRequest request, CancellationToken ct = default)
+    public Task<InternacionResponse> IngresarAsync(IngresarInternacionRequest request, CancellationToken ct = default) =>
+        IngresarCoreAsync(request, null, ct);
+
+    public Task<InternacionResponse> IngresarDesdeEmergenciaAsync(
+        int emergenciaId, IngresarInternacionRequest request, CancellationToken ct = default) =>
+        IngresarCoreAsync(request, emergenciaId, ct);
+
+    private async Task<InternacionResponse> IngresarCoreAsync(
+        IngresarInternacionRequest request, int? emergenciaId, CancellationToken ct)
     {
         var admision = await dbContext.Admisiones
             .FirstOrDefaultAsync(x => x.Id == request.AdmisionId && x.Activo, ct)
@@ -141,7 +149,11 @@ public sealed class InternacionService(
         if (yaInternado)
             throw new ConflictException("El paciente ya tiene una internación activa.");
 
-        await using var tx = await dbContext.Database.BeginTransactionAsync(ct);
+        // Si el llamador (p. ej. el cierre de una emergencia) ya abrió una transacción, se une a ella.
+        var tx = dbContext.Database.CurrentTransaction is null
+            ? await dbContext.Database.BeginTransactionAsync(ct)
+            : null;
+        await using var _ = tx;
 
         var cama = await ObtenerCamaDisponibleAsync(request.CamaId, ct);
         var fecha = DateTime.UtcNow;
@@ -154,6 +166,7 @@ public sealed class InternacionService(
             Numero = correlativo.NumeroFormateado,
             AdmisionId = admision.Id,
             PacienteId = admision.PacienteId,
+            EmergenciaId = emergenciaId,
             CamaId = cama.Id,
             FechaIngreso = fecha,
             MotivoIngreso = request.MotivoIngreso.Trim(),
@@ -165,7 +178,8 @@ public sealed class InternacionService(
 
         dbContext.Add(entity);
         await dbContext.SaveChangesAsync(ct);
-        await tx.CommitAsync(ct);
+        if (tx is not null)
+            await tx.CommitAsync(ct);
 
         return await ObtenerAsync(entity.Id, ct);
     }
@@ -281,6 +295,7 @@ public sealed class InternacionService(
     {
         Id = x.Id,
         Numero = x.Numero,
+        EmergenciaId = x.EmergenciaId,
         AdmisionId = x.AdmisionId,
         AdmisionNumero = x.Admision.Numero,
         PacienteId = x.PacienteId,

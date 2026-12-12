@@ -55,9 +55,15 @@ export function useIniciarAtencion() {
 }
 
 export function useCerrarEmergencia() {
-  const invalidar = useInvalidar();
+  const qc = useQueryClient();
   return useMutation({
     mutationFn: (v: { id: number; data: CerrarEmergenciaRequest }) => cerrarEmergencia(v.id, v.data),
-    onSuccess: invalidar,
+    // Al internar se crea una internación y se ocupa una cama.
+    onSuccess: () =>
+      Promise.all([
+        qc.invalidateQueries({ queryKey: emergenciaKeys.all }),
+        qc.invalidateQueries({ queryKey: ["internaciones"] }),
+        qc.invalidateQueries({ queryKey: ["camas"] }),
+      ]),
   });
 }
