@@ -53,7 +53,7 @@ public static class DispensacionEndpoints
         int? almacenId,
         DateOnly? fechaDesde,
         DateOnly? fechaHasta,
-        IDispensacionService service,
+        IDispensacionConsultaService service,
         CancellationToken cancellationToken)
     {
         var result = await service.ListarAsync(
@@ -71,7 +71,7 @@ public static class DispensacionEndpoints
 
     private static async Task<IResult> ObtenerPorIdAsync(
         int id,
-        IDispensacionService service,
+        IDispensacionConsultaService service,
         CancellationToken cancellationToken)
     {
         var result = await service.ObtenerPorIdAsync(id, cancellationToken);
@@ -82,7 +82,7 @@ public static class DispensacionEndpoints
         int? almacenId,
         DateOnly? fechaDesde,
         DateOnly? fechaHasta,
-        IDispensacionService service,
+        IDispensacionConsultaService service,
         CancellationToken cancellationToken)
     {
         var result = await service.ObtenerMetricasAsync(almacenId, fechaDesde, fechaHasta, cancellationToken);
@@ -92,7 +92,7 @@ public static class DispensacionEndpoints
     private static async Task<IResult> ListarMedicamentosStockAsync(
         int almacenId,
         string? search,
-        IDispensacionService service,
+        IDispensacionConsultaService service,
         CancellationToken cancellationToken)
     {
         var result = await service.ListarMedicamentosStockAsync(almacenId, search, cancellationToken);

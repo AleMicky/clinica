@@ -29,13 +29,13 @@ bun run build
 docker compose up               # sqlserver + api (5011) + web (3000)
 ```
 
-CI (`.github/workflows/ci.yml`): el job `api` compila la solución y corre `dotnet test`; el job `web` corre lint, `tsc`, vitest y `next build`. Los tests del frontend son `*.test.ts(x)` junto al código y por ahora cubren utilidades y hooks (`useDerivedState`, `api-error`, `query-client`, `auth.api`), no componentes.
+CI (`.github/workflows/ci.yml`): el job `api` compila la solución y corre `dotnet test`; el job `web` corre lint, `tsc`, vitest y `next build`. Los tests del frontend son `*.test.ts(x)` junto al código y por ahora cubren utilidades, hooks y la lógica pura de formularios (`useDerivedState`, `api-error`, `query-client`, `auth.api`, `dispensacion-form.logic`), no componentes. Los formularios grandes se parten en `*.logic.ts` (validaciones y payload, sin JSX, fáciles de probar) y componentes de fila/sección.
 
 ## Arquitectura del backend (`apps/api`)
 
 Monolito modular con vertical slices. `Program.cs` → `AddShared()` + `AddModules()` (registro DI) y `MapModules()` (todos los endpoints bajo `/api/v1`, ver `Modules/ModuleExtensions.cs`). Al arrancar, en este orden: `ApplyMigrationsAsync` (solo Development, o `Database:MigrateOnStartup=true`), `RunSeedsAsync` (solo si `RunSeeds=true`; el orden de los seeds en `Data/DatabaseExtensions.cs` importa) y `ValidateRequiredDataAsync` (la API aborta si faltan datos maestros obligatorios, `Shared/Constants/DatosMaestros.cs`).
 
-Cada módulo (`Modules/<Dominio>/<Entidad>/`) sigue la misma estructura: `Dtos`, `Endpoints` (minimal API con `MapGroup`), `Entity`, `Enums`, `Mappers` (Mapperly), `Validators` (FluentValidation, enganchados con `.Validate<T>()`), `Rules` y `Services` con interfaz `I<Nombre>Service` registrada en `<Dominio>Module.cs`. Las pruebas resuelven estos servicios directamente, sin HTTP.
+Cada módulo (`Modules/<Dominio>/<Entidad>/`) sigue la misma estructura (cuando un servicio crece se parte por responsabilidad, p. ej. `*ReporteService` para métricas y Excel, `*Consulta` para consulta base y filtros compartidos, `DispensacionStock` para reservas): `Dtos`, `Endpoints` (minimal API con `MapGroup`), `Entity`, `Enums`, `Mappers` (Mapperly), `Validators` (FluentValidation, enganchados con `.Validate<T>()`), `Rules` y `Services` con interfaz `I<Nombre>Service` registrada en `<Dominio>Module.cs`. Las pruebas resuelven estos servicios directamente, sin HTTP.
 
 `Shared/` es la infraestructura transversal que hay que conocer antes de tocar un servicio:
 - `Crud/CrudService<,,,>`: base con paginación, búsqueda y borrado lógico (`Activo`); las entidades heredan `AuditableEntity`. Un `AuditSaveChangesInterceptor` rellena `CreadoPor`/`ModificadoPor`/fechas desde `ICurrentUserService`.

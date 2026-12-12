@@ -39,7 +39,7 @@ public static class TipoMovimientoCajaEndpoints
 
     private static async Task<IResult> ListarAsync(
         string? naturaleza,
-        IMovimientoCajaService service,
+        IMovimientoCajaCatalogoService service,
         CancellationToken cancellationToken)
     {
         var result = await service.ListarTiposAsync(
@@ -51,7 +51,7 @@ public static class TipoMovimientoCajaEndpoints
 
     private static async Task<IResult> ObtenerAsync(
         int id,
-        IMovimientoCajaService service,
+        IMovimientoCajaCatalogoService service,
         CancellationToken cancellationToken)
     {
         var result = await service.ObtenerTipoAsync(
@@ -63,7 +63,7 @@ public static class TipoMovimientoCajaEndpoints
 
     private static async Task<IResult> CrearAsync(
         CreateTipoMovimientoCajaRequest request,
-        IMovimientoCajaService service,
+        IMovimientoCajaCatalogoService service,
         CancellationToken cancellationToken)
     {
         var result = await service.CrearTipoAsync(
@@ -78,7 +78,7 @@ public static class TipoMovimientoCajaEndpoints
     private static async Task<IResult> ActualizarAsync(
         int id,
         UpdateTipoMovimientoCajaRequest request,
-        IMovimientoCajaService service,
+        IMovimientoCajaCatalogoService service,
         CancellationToken cancellationToken)
     {
         var result = await service.ActualizarTipoAsync(
@@ -91,7 +91,7 @@ public static class TipoMovimientoCajaEndpoints
 
     private static async Task<IResult> EliminarAsync(
         int id,
-        IMovimientoCajaService service,
+        IMovimientoCajaCatalogoService service,
         CancellationToken cancellationToken)
     {
         await service.EliminarTipoAsync(

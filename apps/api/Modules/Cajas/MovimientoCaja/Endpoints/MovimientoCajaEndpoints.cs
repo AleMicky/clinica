@@ -69,7 +69,7 @@ public static class MovimientoCajaEndpoints
         DateOnly? fechaDesde,
         DateOnly? fechaHasta,
         bool? soloPropio,
-        IMovimientoCajaService service,
+        IMovimientoCajaReporteService service,
         CancellationToken cancellationToken)
     {
         var result = await service.ObtenerMetricasAsync(
@@ -91,7 +91,7 @@ public static class MovimientoCajaEndpoints
         DateOnly? fechaDesde,
         DateOnly? fechaHasta,
         bool? soloPropio,
-        IMovimientoCajaService service,
+        IMovimientoCajaReporteService service,
         CancellationToken cancellationToken)
     {
         var bytes = await service.ExportarExcelAsync(

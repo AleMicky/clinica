@@ -34,11 +34,12 @@ public sealed class CobroService(
     ICobroDetalleService cobroDetalleService,
     ICurrentUserService currentUserService,
     INotificacionService notificacionService,
-    IExcelReportGenerator excelReportGenerator
+    CobroConsulta consulta
 ) : ICobroService
 {
     private AppDbContext DbContext { get; } = dbContext;
     private DbSet<CobroEntity> Entities => DbContext.Set<CobroEntity>();
+    private CobroConsulta Consulta { get; } = consulta;
 
 
     public async Task<PagedResult<CobroResponse>> ListarAsync(
@@ -49,337 +50,36 @@ public sealed class CobroService(
         DateOnly? fechaHasta = null,
         CancellationToken cancellationToken = default)
     {
-        var usuarioId = currentUserService.UserId;
+        var query = Consulta.ConRelaciones().AsNoTracking();
 
-        if (usuarioId is null)
-            throw new UnauthorizedAccessException();
+        var filtrada = await Consulta.FiltrarAsync(
+            query, estado, fechaDesde, fechaHasta, search, cancellationToken);
 
-        var query = BuildQuery().AsNoTracking();
-        var esAdministrador = currentUserService.IsAdministradorCaja;
-
-        if (!esAdministrador)
+        if (filtrada is null)
         {
-            var empleadoId = await DbContext.Users
-                .Where(x => x.Id == usuarioId.Value)
-                .Join(
-                    DbContext.Empleados,
-                    usuario => usuario.PersonaId,
-                    empleado => empleado.PersonaId,
-                    (_, empleado) => empleado.Id)
-                .FirstOrDefaultAsync(cancellationToken);
-
-            if (empleadoId == 0)
-            {
-                return new PagedResult<CobroResponse>(
-                    [],
-                    pagination.ValidPage,
-                    pagination.ValidPageSize,
-                    0);
-            }
-
-            query = query.Where(x => x.TurnoCaja.EmpleadoId == empleadoId);
+            return new PagedResult<CobroResponse>([], pagination.ValidPage, pagination.ValidPageSize, 0);
         }
 
-        if (estado.HasValue)
-        {
-            query = query.Where(x => x.Estado == estado.Value);
-        }
-
-        if (fechaDesde.HasValue)
-        {
-            var desdeDateTime = fechaDesde.Value.ToDateTime(TimeOnly.MinValue);
-            query = query.Where(x => x.FechaHora >= desdeDateTime);
-        }
-
-        if (fechaHasta.HasValue)
-        {
-            var hastaDateTime = fechaHasta.Value.ToDateTime(TimeOnly.MaxValue);
-            query = query.Where(x => x.FechaHora <= hastaDateTime);
-        }
-
-        var normalizedSearch = string.IsNullOrWhiteSpace(search)
-            ? null
-            : search.Trim();
-
-        query = ApplySearch(query, normalizedSearch);
+        query = filtrada;
         var totalItems = await query.CountAsync(cancellationToken);
 
         var offset = (pagination.ValidPage - 1) * pagination.ValidPageSize;
 
-        var entities = await ApplyOrder(query)
+        var entities = await CobroConsulta.Ordenar(query)
             .Skip(offset)
             .Take(pagination.ValidPageSize)
             .ToListAsync(cancellationToken);
 
         return new PagedResult<CobroResponse>(
-            MapToResponseList(entities),
+            CobroResponseMapper.ToResponseList(entities),
             pagination.ValidPage,
             pagination.ValidPageSize,
             totalItems);
     }
 
-    public async Task<CobroMetricsResponse> ObtenerMetricasAsync(
-        string? search = null,
-        DateOnly? fechaDesde = null,
-        DateOnly? fechaHasta = null,
-        CancellationToken cancellationToken = default)
-    {
-        var usuarioId = currentUserService.UserId;
-
-        if (usuarioId is null)
-            throw new UnauthorizedAccessException();
-
-        var query = Entities
-            .AsNoTracking()
-            .Where(x => x.Activo);
-
-        var esAdministrador = currentUserService.IsAdministradorCaja;
-
-        if (!esAdministrador)
-        {
-            var empleadoId = await DbContext.Users
-                .Where(x => x.Id == usuarioId.Value)
-                .Join(
-                    DbContext.Empleados,
-                    usuario => usuario.PersonaId,
-                    empleado => empleado.PersonaId,
-                    (_, empleado) => empleado.Id)
-                .FirstOrDefaultAsync(cancellationToken);
-
-            if (empleadoId == 0)
-            {
-                return new CobroMetricsResponse();
-            }
-
-            query = query.Where(x => x.TurnoCaja.EmpleadoId == empleadoId);
-        }
-
-        if (fechaDesde.HasValue)
-        {
-            var desdeDateTime = fechaDesde.Value.ToDateTime(TimeOnly.MinValue);
-            query = query.Where(x => x.FechaHora >= desdeDateTime);
-        }
-
-        if (fechaHasta.HasValue)
-        {
-            var hastaDateTime = fechaHasta.Value.ToDateTime(TimeOnly.MaxValue);
-            query = query.Where(x => x.FechaHora <= hastaDateTime);
-        }
-
-        var normalizedSearch = string.IsNullOrWhiteSpace(search)
-            ? null
-            : search.Trim();
-
-        query = ApplySearch(query, normalizedSearch);
-
-        var stats = await query
-            .GroupBy(_ => 1)
-            .Select(g => new
-            {
-                Total = g.Count(),
-                PendientesCobro = g.Count(x => x.Estado == EstadoCobro.Registrado),
-                Completados = g.Count(x => x.Estado == EstadoCobro.Confirmado),
-                Anulados = g.Count(x => x.Estado == EstadoCobro.Anulado),
-                TotalMontoCobrado = g.Sum(x => x.Estado == EstadoCobro.Confirmado ? x.Total : 0m),
-                TotalMontoPendiente = g.Sum(x => x.Estado == EstadoCobro.Registrado ? x.Total : 0m)
-            })
-            .FirstOrDefaultAsync(cancellationToken);
-
-        if (stats is null)
-        {
-            return new CobroMetricsResponse();
-        }
-
-        var confirmedQuery = query.Where(x => x.Estado == EstadoCobro.Confirmado);
-
-        var rawTendencia = await confirmedQuery
-            .GroupBy(x => x.FechaHora.Date)
-            .Select(g => new
-            {
-                Fecha = g.Key,
-                Monto = g.Sum(x => x.Total),
-                Cantidad = g.Count()
-            })
-            .OrderBy(x => x.Fecha)
-            .ToListAsync(cancellationToken);
-
-        var tendenciaDiaria = rawTendencia
-            .Select(x => new CobroDiarioDto
-            {
-                Fecha = x.Fecha.ToString("yyyy-MM-dd"),
-                Monto = x.Monto,
-                Cantidad = x.Cantidad
-            })
-            .ToList();
-
-        var rawMetodos = await confirmedQuery
-            .SelectMany(x => x.Detalles)
-            .GroupBy(d => d.MetodoPago != null ? d.MetodoPago.Nombre : "Otro")
-            .Select(g => new
-            {
-                MetodoPago = g.Key,
-                Monto = g.Sum(d => d.MontoMonedaBase > 0 ? d.MontoMonedaBase : d.Monto),
-                Cantidad = g.Count()
-            })
-            .OrderByDescending(x => x.Monto)
-            .ToListAsync(cancellationToken);
-
-        var totalMetodosMonto = rawMetodos.Sum(m => m.Monto);
-
-        var metodosPago = rawMetodos
-            .Select(x => new CobroMetodoPagoDto
-            {
-                MetodoPago = x.MetodoPago,
-                Monto = x.Monto,
-                Cantidad = x.Cantidad,
-                Porcentaje = totalMetodosMonto > 0 ? Math.Round((x.Monto / totalMetodosMonto) * 100m, 1) : 0m
-            })
-            .ToList();
-
-        var porCaja = await confirmedQuery
-            .Where(x => x.TurnoCaja != null && x.TurnoCaja.Caja != null)
-            .GroupBy(x => x.TurnoCaja!.Caja!.Nombre)
-            .Select(g => new CobroPorCajaDto
-            {
-                CajaNombre = g.Key,
-                Monto = g.Sum(x => x.Total),
-                Cantidad = g.Count()
-            })
-            .OrderByDescending(x => x.Monto)
-            .Take(5)
-            .ToListAsync(cancellationToken);
-
-        var ticketPromedio = stats.Completados > 0
-            ? Math.Round(stats.TotalMontoCobrado / stats.Completados, 2)
-            : 0m;
-
-        return new CobroMetricsResponse
-        {
-            TotalCobros = stats.Total,
-            PendientesCobro = stats.PendientesCobro,
-            Completados = stats.Completados,
-            Anulados = stats.Anulados,
-            TotalMontoCobrado = stats.TotalMontoCobrado,
-            TotalMontoPendiente = stats.TotalMontoPendiente,
-            TicketPromedio = ticketPromedio,
-            TendenciaDiaria = tendenciaDiaria,
-            MetodosPago = metodosPago,
-            PorCaja = porCaja
-        };
-    }
-
-    public async Task<byte[]> ExportarExcelAsync(
-        string? search,
-        EstadoCobro? estado = null,
-        DateOnly? fechaDesde = null,
-        DateOnly? fechaHasta = null,
-        CancellationToken cancellationToken = default)
-    {
-        var usuarioId = currentUserService.UserId;
-
-        if (usuarioId is null)
-            throw new UnauthorizedAccessException();
-
-        var query = BuildQuery().AsNoTracking();
-        var esAdministrador = currentUserService.IsAdministradorCaja;
-
-        if (!esAdministrador)
-        {
-            var empleadoId = await DbContext.Users
-                .Where(x => x.Id == usuarioId.Value)
-                .Join(
-                    DbContext.Empleados,
-                    usuario => usuario.PersonaId,
-                    empleado => empleado.PersonaId,
-                    (_, empleado) => empleado.Id)
-                .FirstOrDefaultAsync(cancellationToken);
-
-            if (empleadoId == 0)
-            {
-                return [];
-            }
-
-            query = query.Where(x => x.TurnoCaja.EmpleadoId == empleadoId);
-        }
-
-        if (estado.HasValue)
-        {
-            query = query.Where(x => x.Estado == estado.Value);
-        }
-
-        if (fechaDesde.HasValue)
-        {
-            var desdeDateTime = fechaDesde.Value.ToDateTime(TimeOnly.MinValue);
-            query = query.Where(x => x.FechaHora >= desdeDateTime);
-        }
-
-        if (fechaHasta.HasValue)
-        {
-            var hastaDateTime = fechaHasta.Value.ToDateTime(TimeOnly.MaxValue);
-            query = query.Where(x => x.FechaHora <= hastaDateTime);
-        }
-
-        var normalizedSearch = string.IsNullOrWhiteSpace(search)
-            ? null
-            : search.Trim();
-
-        query = ApplySearch(query, normalizedSearch);
-
-        var cobros = await ApplyOrder(query)
-            .ToListAsync(cancellationToken);
-
-        var options = new ExcelReportOptions
-        {
-            Title = "Reporte General de Cobranzas y Recaudación",
-            Subtitle = "Módulo de Cajas & Tesorería",
-            SheetName = "Cobranzas",
-            HeaderColor = "#0284C7",
-            GeneratedBy = currentUserService.UserId?.ToString()
-        };
-
-        return excelReportGenerator.Generate(options, cobros, builder =>
-        {
-            builder.AddColumn("N° Cobro", x => x.Numero, ExcelColumnAlignment.Center);
-            builder.AddDateTimeColumn("Fecha y Hora", x => x.FechaHora);
-            builder.AddColumn("N° Venta", x => x.VentaPagador != null && x.VentaPagador.Venta != null ? x.VentaPagador.Venta.Numero : "-", ExcelColumnAlignment.Center);
-            builder.AddColumn("Paciente / Pagador", x =>
-            {
-                if (x.VentaPagador?.Venta?.Paciente?.Persona != null)
-                {
-                    var p = x.VentaPagador.Venta.Paciente.Persona;
-                    return $"{p.Nombres} {p.ApellidoPaterno} {p.ApellidoMaterno}".Trim();
-                }
-                if (x.VentaPagador?.Convenio != null)
-                {
-                    return x.VentaPagador.Convenio.Nombre;
-                }
-                return "Particular";
-            });
-            builder.AddColumn("N° Documento", x => x.VentaPagador?.Venta?.Paciente?.Persona?.NumeroDocumento ?? "-", ExcelColumnAlignment.Center);
-            builder.AddColumn("N° Historia", x => x.VentaPagador?.Venta?.Paciente?.NumeroHistoriaClinica ?? "-", ExcelColumnAlignment.Center);
-            builder.AddColumn("Caja", x => x.TurnoCaja?.Caja?.Nombre ?? "-", ExcelColumnAlignment.Center);
-            builder.AddColumn("Cajero", x => x.TurnoCaja?.Empleado?.Persona != null ? $"{x.TurnoCaja.Empleado.Persona.Nombres} {x.TurnoCaja.Empleado.Persona.ApellidoPaterno}".Trim() : "-");
-            builder.AddColumn("Métodos de Pago", x => x.Detalles != null && x.Detalles.Count > 0
-                ? string.Join(", ", x.Detalles.Select(d => d.MetodoPago != null ? $"{d.MetodoPago.Nombre}: Bs. {d.Monto:N2}" : $"Bs. {d.Monto:N2}"))
-                : "-");
-            builder.AddCurrencyColumn("Monto Total", x => x.Total);
-            builder.AddColumn("Estado", x => x.Estado switch
-            {
-                EstadoCobro.Registrado => "Por Cobrar",
-                EstadoCobro.Confirmado => "Cobrado",
-                EstadoCobro.Anulado => "Anulado",
-                EstadoCobro.DevueltoParcial => "Devuelto Parcial",
-                EstadoCobro.Devuelto => "Devuelto",
-                _ => x.Estado.ToString()
-            }, ExcelColumnAlignment.Center);
-            builder.AddColumn("Observación", x => x.Observacion ?? "-");
-        });
-    }
-
-
     public async Task<CobroResponse> ObtenerAsync(int id, CancellationToken cancellationToken = default)
     {
-        var entity = await BuildQuery()
+        var entity = await Consulta.ConRelaciones()
             .AsNoTracking()
             .FirstOrDefaultAsync(
                 x => x.Id == id,
@@ -388,7 +88,7 @@ public sealed class CobroService(
         if (entity is null)
             throw CreateNotFoundException(id);
 
-        return MapToResponse(entity);
+        return CobroResponseMapper.ToResponse(entity);
     }
 
     public async Task<CobroResponse> GenerarDesdeVentaAsync(GenerarCobroDesdeVentaRequest request,
@@ -547,7 +247,7 @@ public sealed class CobroService(
 
         try
         {
-            var entity = await BuildQuery()
+            var entity = await Consulta.ConRelaciones()
                 .FirstOrDefaultAsync(
                     x => x.Id == id && x.Activo,
                     cancellationToken);
@@ -701,7 +401,7 @@ public sealed class CobroService(
 
         try
         {
-            var entity = await BuildQuery()
+            var entity = await Consulta.ConRelaciones()
                 .FirstOrDefaultAsync(
                     x => x.Id == id,
                     cancellationToken);
@@ -1044,238 +744,6 @@ public sealed class CobroService(
     // ============================================================
     // QUERY
     // ============================================================
-
-    private IQueryable<CobroEntity> BuildQuery()
-    {
-        return Entities
-            .Include(x => x.TurnoCaja)
-            .ThenInclude(x => x.Caja)
-            .Include(x => x.TurnoCaja)
-            .ThenInclude(x => x.Empleado)
-            .ThenInclude(x => x.Persona)
-            .Include(x => x.VentaPagador)
-            .ThenInclude(x => x.Venta)
-            .ThenInclude(x => x.Paciente)
-            .ThenInclude(x => x.Persona)
-            .Include(x => x.VentaPagador)
-            .ThenInclude(x => x.Convenio)
-            .Include(x => x.Detalles)
-            .ThenInclude(x => x.MetodoPago)
-            .Include(x => x.Detalles)
-            .ThenInclude(x => x.Moneda)
-            .Include(x => x.Detalles)
-            .ThenInclude(x => x.CuentaBancaria);
-    }
-
-    // ============================================================
-    // ORDER
-    // ============================================================
-
-    private static IQueryable<CobroEntity> ApplyOrder(
-        IQueryable<CobroEntity> query)
-    {
-        return query
-            .OrderByDescending(x => x.FechaHora)
-            .ThenByDescending(x => x.Id);
-    }
-
-    // ============================================================
-    // SEARCH
-    // ============================================================
-
-    private static IQueryable<CobroEntity> ApplySearch(
-        IQueryable<CobroEntity> query,
-        string? search)
-    {
-        if (search is null)
-            return query;
-
-        return query.Where(x =>
-            x.Numero.Contains(search) ||
-            (
-                x.VentaPagador != null &&
-                x.VentaPagador.Venta != null &&
-                x.VentaPagador.Venta.Numero.Contains(search)
-            ) ||
-            (
-                x.VentaPagador != null &&
-                x.VentaPagador.Venta != null &&
-                x.VentaPagador.Venta.Paciente != null &&
-                x.VentaPagador.Venta.Paciente.Persona != null &&
-                (
-                    x.VentaPagador.Venta.Paciente.Persona.Nombres
-                        .Contains(search) ||
-                    x.VentaPagador.Venta.Paciente.Persona
-                        .ApellidoPaterno.Contains(search) ||
-                    (
-                        x.VentaPagador.Venta.Paciente.Persona
-                            .ApellidoMaterno != null &&
-                        x.VentaPagador.Venta.Paciente.Persona
-                            .ApellidoMaterno.Contains(search)
-                    ) ||
-                    x.VentaPagador.Venta.Paciente.Persona
-                        .NumeroDocumento.Contains(search)
-                )
-            ) ||
-            (
-                x.VentaPagador != null &&
-                x.VentaPagador.Convenio != null &&
-                x.VentaPagador.Convenio.Nombre.Contains(search)
-            )
-        );
-    }
-
-    // ============================================================
-    // RESPONSE
-    // ============================================================
-
-    private static CobroResponse MapToResponse(
-        CobroEntity entity)
-    {
-        return new CobroResponse
-        {
-            Id = entity.Id,
-            Numero = entity.Numero,
-            TurnoCaja = MapTurnoCajaInfo(entity.TurnoCaja),
-            VentaPagador = MapVentaPagadorInfo(entity.VentaPagador),
-            FechaHora = entity.FechaHora,
-            Total = entity.Total,
-            Estado = entity.Estado,
-            Observacion = entity.Observacion,
-            MotivoAnulacion = entity.MotivoAnulacion,
-            FechaHoraAnulacion = entity.FechaHoraAnulacion,
-
-            Detalles = CobroDetalleMapper.MapDetalles(entity.Detalles
-                .Where(x => x.Activo)),
-
-            Activo = entity.Activo,
-            FechaCreacion = entity.FechaCreacion,
-            FechaModificacion = entity.FechaModificacion,
-            CreadoPor = entity.CreadoPor,
-            ModificadoPor = entity.ModificadoPor
-        };
-    }
-
-    private static IReadOnlyCollection<CobroResponse>
-        MapToResponseList(
-            IEnumerable<CobroEntity> entities)
-    {
-        return entities
-            .Select(MapToResponse)
-            .ToList();
-    }
-
-    // ============================================================
-    // TURNO CAJA INFO
-    // ============================================================
-
-    private static TurnoCajaInfo? MapTurnoCajaInfo(
-        TurnoCajaEntity? turno)
-    {
-        if (turno is null)
-            return null;
-
-        return new TurnoCajaInfo
-        {
-            Id = turno.Id,
-            Caja = MapCajaInfo(turno.Caja),
-            Empleado = MapEmpleadoInfo(turno.Empleado),
-            FechaHoraApertura = turno.FechaHoraApertura,
-            FechaHoraCierre = turno.FechaHoraCierre,
-            Estado = turno.Estado
-        };
-    }
-
-    // ============================================================
-    // CAJA INFO
-    // ============================================================
-
-    private static CajaInfo? MapCajaInfo(
-        Clinica.Api.Modules.Cajas.Caja.Entity.Caja? caja)
-    {
-        if (caja is null)
-            return null;
-
-        return new CajaInfo
-        {
-            Id = caja.Id,
-            Codigo = caja.Codigo,
-            Nombre = caja.Nombre
-        };
-    }
-
-    // ============================================================
-    // EMPLEADO INFO
-    // ============================================================
-
-    private static EmpleadoInfo? MapEmpleadoInfo(
-        Clinica.Api.Modules.RecursosHumanos.Empleado.Entity.Empleado? empleado)
-    {
-        if (empleado is null)
-            return null;
-
-        var nombreCompleto =
-            string.Join(
-                " ",
-                new[]
-                    {
-                        empleado.Persona?.Nombres,
-                        empleado.Persona?.ApellidoPaterno,
-                        empleado.Persona?.ApellidoMaterno
-                    }
-                    .Where(x =>
-                        !string.IsNullOrWhiteSpace(x)));
-
-        return new EmpleadoInfo
-        {
-            Id = empleado.Id,
-            CodigoEmpleado = empleado.CodigoEmpleado,
-            NombreCompleto = nombreCompleto
-        };
-    }
-
-    // ============================================================
-    // VENTA PAGADOR INFO
-    // ============================================================
-
-    private static VentaPagadorInfo? MapVentaPagadorInfo(
-        VentaPagadorEntity? pagador)
-    {
-        if (pagador is null)
-            return null;
-
-        var paciente = pagador.Venta?.Paciente;
-        var persona = paciente?.Persona;
-        var pacienteNombre =
-            persona is null
-                ? null
-                : string.Join(
-                    " ",
-                    new[]
-                        {
-                            persona.Nombres,
-                            persona.ApellidoPaterno,
-                            persona.ApellidoMaterno
-                        }
-                        .Where(x => !string.IsNullOrWhiteSpace(x)));
-
-        return new VentaPagadorInfo
-        {
-            Id = pagador.Id,
-            Tipo = pagador.Tipo,
-            VentaId = pagador.VentaId,
-            VentaNumero = pagador.Venta?.Numero ?? string.Empty,
-            VentaTotal = pagador.Venta?.Total ?? 0m,
-            PacienteId = paciente?.Id,
-            PacienteNombreCompleto = pacienteNombre,
-            PacienteDocumento = persona?.NumeroDocumento,
-            NumeroHistoriaClinica = paciente?.NumeroHistoriaClinica,
-            ConvenioId = pagador.ConvenioId,
-            ConvenioNombre = pagador.Convenio?.Nombre,
-            Monto = pagador.Monto,
-            Estado = pagador.Estado
-        };
-    }
 
     // ============================================================
     // EXCEPTION

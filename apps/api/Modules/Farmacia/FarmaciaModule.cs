@@ -8,6 +8,8 @@ public static class FarmaciaModule
     public static IServiceCollection AddFarmaciaModule(this IServiceCollection services)
     {
         services.AddScoped<IDispensacionService, DispensacionService>();
+        services.AddScoped<IDispensacionConsultaService, DispensacionConsultaService>();
+        services.AddScoped<DispensacionStock>();
         return services;
     }
 

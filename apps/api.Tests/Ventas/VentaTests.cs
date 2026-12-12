@@ -19,6 +19,7 @@ public sealed class VentaTests : IDisposable
     public void Dispose() => _app.Dispose();
 
     private IVentaService Ventas => _app.Get<IVentaService>();
+    private IVentaReporteService Reportes => _app.Get<IVentaReporteService>();
 
     private static CreateVentaRequest Solicitud(
         EscenarioClinica e,
@@ -324,6 +325,84 @@ public sealed class VentaTests : IDisposable
         });
 
         Assert.Equal(EstadoVenta.Pagada, (await Ventas.ObtenerAsync(venta.Id)).Estado);
+    }
+
+    // ---------- Listado, métricas y exportación ----------
+
+    private static readonly Clinica.Api.Shared.Pagination.PaginationRequest Pagina = new() { Page = 1, PageSize = 20 };
+
+    [Fact]
+    public async Task El_listado_filtra_por_estado_busca_por_numero_y_oculta_las_anuladas()
+    {
+        var e = await EscenarioClinica.CrearAsync(_app);
+        var a = await Ventas.CrearAsync(Solicitud(e));
+        var b = await Ventas.CrearAsync(Solicitud(e));
+        await CambiarEstado(b.Id, EstadoVenta.PendienteCobro, e.CajaId);
+        var c = await Ventas.CrearAsync(Solicitud(e));
+        await Ventas.EliminarAsync(c.Id);
+
+        var todas = await Ventas.ListarAsync(Pagina, null);
+        var enCaja = await Ventas.ListarAsync(Pagina, null, EstadoVenta.PendienteCobro);
+        var porNumero = await Ventas.ListarAsync(Pagina, a.Numero);
+
+        Assert.Equal(2, todas.TotalItems);
+        Assert.True(todas.Items.First().Id > todas.Items.Last().Id);
+        Assert.Equal(b.Id, Assert.Single(enCaja.Items).Id);
+        Assert.Equal(a.Id, Assert.Single(porNumero.Items).Id);
+    }
+
+    [Fact]
+    public async Task El_listado_respeta_el_rango_de_fechas()
+    {
+        var e = await EscenarioClinica.CrearAsync(_app);
+        await Ventas.CrearAsync(Solicitud(e));
+        var manana = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(1));
+
+        Assert.Equal(0, (await Ventas.ListarAsync(Pagina, null, null, manana)).TotalItems);
+        Assert.Equal(1, (await Ventas.ListarAsync(Pagina, null, null, null, manana)).TotalItems);
+    }
+
+    [Fact]
+    public async Task Las_metricas_excluyen_las_ventas_anuladas_del_monto()
+    {
+        var e = await EscenarioClinica.CrearAsync(_app);
+        await Ventas.CrearAsync(Solicitud(e, cantidad: 1m, precio: 100m, descuento: 0m));
+        var enCaja = await Ventas.CrearAsync(Solicitud(e, cantidad: 1m, precio: 50m, descuento: 0m));
+        await CambiarEstado(enCaja.Id, EstadoVenta.PendienteCobro, e.CajaId);
+        var anulada = await Ventas.CrearAsync(Solicitud(e, cantidad: 1m, precio: 999m, descuento: 0m));
+        await CambiarEstado(anulada.Id, EstadoVenta.Anulada);
+
+        var m = await Reportes.ObtenerMetricasAsync();
+
+        Assert.Equal(3, m.TotalVentas);
+        Assert.Equal(150m, m.MontoTotal);
+        Assert.Equal(150m, m.MontoPorCobrar);
+        Assert.Equal(0m, m.MontoCobrado);
+        Assert.Equal(75m, m.TicketPromedio);
+    }
+
+    [Fact]
+    public async Task Las_metricas_sin_ventas_devuelven_ceros()
+    {
+        await EscenarioClinica.CrearAsync(_app);
+
+        var m = await Reportes.ObtenerMetricasAsync();
+
+        Assert.Equal(0, m.TotalVentas);
+        Assert.Equal(0m, m.MontoTotal);
+    }
+
+    [Fact]
+    public async Task Exportar_a_excel_respeta_el_filtro_de_estado()
+    {
+        var e = await EscenarioClinica.CrearAsync(_app);
+        await Ventas.CrearAsync(Solicitud(e));
+
+        var todas = await Reportes.ExportarExcelAsync(null);
+        var pagadas = await Reportes.ExportarExcelAsync(null, EstadoVenta.Pagada);
+
+        Assert.Equal((byte)'P', todas[0]);
+        Assert.True(todas.Length > pagadas.Length);
     }
 
     // ---------- Reglas puras ----------

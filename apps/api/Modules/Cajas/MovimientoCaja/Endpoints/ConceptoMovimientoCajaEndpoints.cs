@@ -39,7 +39,7 @@ public static class ConceptoMovimientoCajaEndpoints
 
     private static async Task<IResult> ListarAsync(
         int? tipoMovimientoCajaId,
-        IMovimientoCajaService service,
+        IMovimientoCajaCatalogoService service,
         CancellationToken cancellationToken)
     {
         var result = await service.ListarConceptosAsync(
@@ -51,7 +51,7 @@ public static class ConceptoMovimientoCajaEndpoints
 
     private static async Task<IResult> ObtenerAsync(
         int id,
-        IMovimientoCajaService service,
+        IMovimientoCajaCatalogoService service,
         CancellationToken cancellationToken)
     {
         var result = await service.ObtenerConceptoAsync(
@@ -63,7 +63,7 @@ public static class ConceptoMovimientoCajaEndpoints
 
     private static async Task<IResult> CrearAsync(
         CreateConceptoMovimientoCajaRequest request,
-        IMovimientoCajaService service,
+        IMovimientoCajaCatalogoService service,
         CancellationToken cancellationToken)
     {
         var result = await service.CrearConceptoAsync(
@@ -78,7 +78,7 @@ public static class ConceptoMovimientoCajaEndpoints
     private static async Task<IResult> ActualizarAsync(
         int id,
         UpdateConceptoMovimientoCajaRequest request,
-        IMovimientoCajaService service,
+        IMovimientoCajaCatalogoService service,
         CancellationToken cancellationToken)
     {
         var result = await service.ActualizarConceptoAsync(
@@ -91,7 +91,7 @@ public static class ConceptoMovimientoCajaEndpoints
 
     private static async Task<IResult> EliminarAsync(
         int id,
-        IMovimientoCajaService service,
+        IMovimientoCajaCatalogoService service,
         CancellationToken cancellationToken)
     {
         await service.EliminarConceptoAsync(

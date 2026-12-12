@@ -111,7 +111,7 @@ public static class VentaEndpoints
         string? search,
         DateOnly? fechaDesde,
         DateOnly? fechaHasta,
-        IVentaService service,
+        IVentaReporteService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
@@ -127,7 +127,7 @@ public static class VentaEndpoints
         EstadoVenta? estado,
         DateOnly? fechaDesde,
         DateOnly? fechaHasta,
-        IVentaService service,
+        IVentaReporteService service,
         CancellationToken cancellationToken)
     {
         var bytes = await service.ExportarExcelAsync(

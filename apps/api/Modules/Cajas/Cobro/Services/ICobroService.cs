@@ -14,19 +14,6 @@ public interface ICobroService
         DateOnly? fechaHasta = null,
         CancellationToken cancellationToken = default);
 
-    Task<CobroMetricsResponse> ObtenerMetricasAsync(
-        string? search = null,
-        DateOnly? fechaDesde = null,
-        DateOnly? fechaHasta = null,
-        CancellationToken cancellationToken = default);
-
-    Task<byte[]> ExportarExcelAsync(
-        string? search,
-        EstadoCobro? estado = null,
-        DateOnly? fechaDesde = null,
-        DateOnly? fechaHasta = null,
-        CancellationToken cancellationToken = default);
-
     Task<CobroResponse> ObtenerAsync(int id, CancellationToken cancellationToken = default);
 
     Task<CobroResponse> GenerarDesdeVentaAsync(GenerarCobroDesdeVentaRequest request,

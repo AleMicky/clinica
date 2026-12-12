@@ -14,19 +14,6 @@ public interface IVentaService
         DateOnly? fechaHasta = null,
         CancellationToken cancellationToken = default);
 
-    Task<VentaMetricsResponse> ObtenerMetricasAsync(
-        string? search = null,
-        DateOnly? fechaDesde = null,
-        DateOnly? fechaHasta = null,
-        CancellationToken cancellationToken = default);
-
-    Task<byte[]> ExportarExcelAsync(
-        string? search,
-        EstadoVenta? estado = null,
-        DateOnly? fechaDesde = null,
-        DateOnly? fechaHasta = null,
-        CancellationToken cancellationToken = default);
-
     Task<VentaResponse> ObtenerAsync(
         int id,
         CancellationToken cancellationToken = default);

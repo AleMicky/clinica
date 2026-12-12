@@ -78,7 +78,7 @@ public static class CobroEndpoints
         string? search,
         DateOnly? fechaDesde,
         DateOnly? fechaHasta,
-        ICobroService service,
+        ICobroReporteService service,
         CancellationToken cancellationToken)
     {
         var result = await service.ObtenerMetricasAsync(
@@ -99,7 +99,7 @@ public static class CobroEndpoints
         EstadoCobro? estado,
         DateOnly? fechaDesde,
         DateOnly? fechaHasta,
-        ICobroService service,
+        ICobroReporteService service,
         CancellationToken cancellationToken)
     {
         var bytes = await service.ExportarExcelAsync(

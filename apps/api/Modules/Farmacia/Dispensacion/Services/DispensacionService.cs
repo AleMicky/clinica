@@ -31,263 +31,11 @@ public sealed class DispensacionService(
     ICobroMostradorService cobroMostradorService,
     IExistenciaMovimientoService existenciaMovimientoService,
     IMovimientoInventarioService movimientoInventarioService,
-    ICurrentUserService currentUserService
+    ICurrentUserService currentUserService,
+    DispensacionStock stock,
+    IDispensacionConsultaService consultaService
 ) : IDispensacionService
 {
-    public async Task<PagedResult<DispensacionResponse>> ListarAsync(
-        PaginationRequest pagination,
-        string? search = null,
-        EstadoDispensacion? estado = null,
-        TipoDispensacion? tipo = null,
-        int? almacenId = null,
-        DateOnly? fechaDesde = null,
-        DateOnly? fechaHasta = null,
-        CancellationToken cancellationToken = default)
-    {
-        var query = dbContext.Set<Entity.Dispensacion>()
-            .AsNoTracking()
-            .Include(x => x.Almacen)
-            .Include(x => x.Paciente).ThenInclude(p => p!.Persona)
-            .Include(x => x.Medico).ThenInclude(m => m!.Empleado).ThenInclude(e => e.Persona)
-            .Include(x => x.Admision)
-            .Include(x => x.MovimientoInventario)
-            .Include(x => x.Detalles).ThenInclude(d => d.Producto)
-            .Where(x => x.Activo);
-
-        var esAdmin = currentUserService.IsAdministrador;
-        if (!esAdmin)
-        {
-            var currentUserName = currentUserService.UserName;
-            if (string.IsNullOrWhiteSpace(currentUserName))
-            {
-                return new PagedResult<DispensacionResponse>(
-                    [],
-                    pagination.ValidPage,
-                    pagination.ValidPageSize,
-                    0);
-            }
-
-            query = query.Where(x => x.CreadoPor == currentUserName);
-        }
-
-        if (almacenId.HasValue && almacenId.Value > 0)
-        {
-            query = query.Where(x => x.AlmacenId == almacenId.Value);
-        }
-
-        if (estado.HasValue)
-        {
-            query = query.Where(x => x.Estado == estado.Value);
-        }
-
-        if (tipo.HasValue)
-        {
-            query = query.Where(x => x.Tipo == tipo.Value);
-        }
-
-        if (fechaDesde.HasValue)
-        {
-            var desdeDt = fechaDesde.Value.ToDateTime(TimeOnly.MinValue);
-            query = query.Where(x => x.Fecha >= desdeDt);
-        }
-
-        if (fechaHasta.HasValue)
-        {
-            var hastaDt = fechaHasta.Value.ToDateTime(TimeOnly.MaxValue);
-            query = query.Where(x => x.Fecha <= hastaDt);
-        }
-
-        if (!string.IsNullOrWhiteSpace(search))
-        {
-            var term = search.Trim().ToLower();
-            query = query.Where(x =>
-                x.Numero.ToLower().Contains(term) ||
-                (x.ClienteNombre != null && x.ClienteNombre.ToLower().Contains(term)) ||
-                (x.ClienteDocumento != null && x.ClienteDocumento.ToLower().Contains(term)) ||
-                (x.Paciente != null && (
-                    x.Paciente.Persona.Nombres.ToLower().Contains(term) ||
-                    x.Paciente.Persona.ApellidoPaterno.ToLower().Contains(term) ||
-                    x.Paciente.Persona.NumeroDocumento.ToLower().Contains(term) ||
-                    x.Paciente.NumeroHistoriaClinica.ToLower().Contains(term)
-                )));
-        }
-
-        var totalItems = await query.CountAsync(cancellationToken);
-        var offset = (pagination.ValidPage - 1) * pagination.ValidPageSize;
-
-        var entities = await query
-            .OrderByDescending(x => x.Fecha)
-            .ThenByDescending(x => x.Id)
-            .Skip(offset)
-            .Take(pagination.ValidPageSize)
-            .ToListAsync(cancellationToken);
-
-        return new PagedResult<DispensacionResponse>(
-            entities.Select(MapearResponse).ToList(),
-            pagination.ValidPage,
-            pagination.ValidPageSize,
-            totalItems);
-    }
-
-    public async Task<DispensacionResponse> ObtenerPorIdAsync(
-        int id,
-        CancellationToken cancellationToken = default)
-    {
-        var entity = await dbContext.Set<Entity.Dispensacion>()
-            .AsNoTracking()
-            .Include(x => x.Almacen)
-            .Include(x => x.Paciente).ThenInclude(p => p!.Persona)
-            .Include(x => x.Medico).ThenInclude(m => m!.Empleado).ThenInclude(e => e.Persona)
-            .Include(x => x.Admision)
-            .Include(x => x.MovimientoInventario)
-            .Include(x => x.Detalles).ThenInclude(d => d.Producto)
-            .Include(x => x.Detalles).ThenInclude(d => d.PartidaInventario)
-            .FirstOrDefaultAsync(x => x.Id == id && x.Activo, cancellationToken);
-
-        if (entity is null)
-        {
-            throw new NotFoundException(nameof(Entity.Dispensacion), id);
-        }
-
-        return MapearResponse(entity);
-    }
-
-    public async Task<DispensacionMetricsResponse> ObtenerMetricasAsync(
-        int? almacenId = null,
-        DateOnly? fechaDesde = null,
-        DateOnly? fechaHasta = null,
-        CancellationToken cancellationToken = default)
-    {
-        var query = dbContext.Set<Entity.Dispensacion>()
-            .AsNoTracking()
-            .Where(x => x.Activo);
-
-        var esAdmin = currentUserService.IsAdministrador;
-        if (!esAdmin)
-        {
-            var currentUserName = currentUserService.UserName;
-            if (string.IsNullOrWhiteSpace(currentUserName))
-            {
-                return new DispensacionMetricsResponse();
-            }
-
-            query = query.Where(x => x.CreadoPor == currentUserName);
-        }
-
-        if (almacenId.HasValue && almacenId.Value > 0)
-        {
-            query = query.Where(x => x.AlmacenId == almacenId.Value);
-        }
-
-        if (fechaDesde.HasValue)
-        {
-            var desdeDt = fechaDesde.Value.ToDateTime(TimeOnly.MinValue);
-            query = query.Where(x => x.Fecha >= desdeDt);
-        }
-
-        if (fechaHasta.HasValue)
-        {
-            var hastaDt = fechaHasta.Value.ToDateTime(TimeOnly.MaxValue);
-            query = query.Where(x => x.Fecha <= hastaDt);
-        }
-
-        var list = await query.Select(x => new
-        {
-            x.Estado,
-            x.Total
-        }).ToListAsync(cancellationToken);
-
-        return new DispensacionMetricsResponse
-        {
-            TotalDispensaciones = list.Count,
-            TotalPendientesPago = list.Count(x => x.Estado == EstadoDispensacion.PendientePago),
-            TotalPagadas = list.Count(x => x.Estado == EstadoDispensacion.Pagado),
-            TotalEntregadas = list.Count(x => x.Estado == EstadoDispensacion.Entregado),
-            MontoTotalRecaudado = list.Where(x => x.Estado == EstadoDispensacion.Pagado || x.Estado == EstadoDispensacion.Entregado).Sum(x => x.Total),
-            MontoTotalPendiente = list.Where(x => x.Estado == EstadoDispensacion.PendientePago).Sum(x => x.Total)
-        };
-    }
-
-    public async Task<List<MedicamentoStockResponse>> ListarMedicamentosStockAsync(
-        int almacenId,
-        string? search = null,
-        CancellationToken cancellationToken = default)
-    {
-        var existenciasQuery = dbContext.Existencias
-            .AsNoTracking()
-            .Include(x => x.Producto)
-                .ThenInclude(p => p.Marca)
-            .Include(x => x.Producto)
-                .ThenInclude(p => p.CategoriaProducto)
-            .Include(x => x.Producto)
-                .ThenInclude(p => p.UnidadMedida)
-            .Where(x => x.AlmacenId == almacenId && x.Activo && x.Cantidad > 0);
-
-        if (!string.IsNullOrWhiteSpace(search))
-        {
-            var term = search.Trim();
-            var pattern = $"%{term}%";
-            existenciasQuery = existenciasQuery.Where(x =>
-                EF.Functions.Like(x.Producto.Nombre ?? string.Empty, pattern) ||
-                EF.Functions.Like(x.Producto.Codigo ?? string.Empty, pattern) ||
-                EF.Functions.Like(x.Producto.Marca != null ? x.Producto.Marca.Nombre ?? string.Empty : string.Empty, pattern) ||
-                EF.Functions.Like(x.Producto.CategoriaProducto != null ? x.Producto.CategoriaProducto.Nombre ?? string.Empty : string.Empty, pattern));
-        }
-
-        var existencias = await existenciasQuery
-            .OrderBy(x => x.Producto.Nombre)
-            .ToListAsync(cancellationToken);
-
-        var existenciaIds = existencias.Select(e => e.Id).ToList();
-
-        var partidas = await dbContext.ExistenciasPartidas
-            .AsNoTracking()
-            .Include(ep => ep.PartidaInventario)
-            .Include(ep => ep.Existencia)
-            .Where(ep => existenciaIds.Contains(ep.ExistenciaId) && ep.Activo && ep.Cantidad > 0)
-            .OrderBy(ep => ep.PartidaInventario.FechaVencimiento)
-            .ToListAsync(cancellationToken);
-
-        var result = new List<MedicamentoStockResponse>();
-
-        foreach (var ex in existencias)
-        {
-            var lotesProducto = partidas
-                .Where(p => p.ExistenciaId == ex.Id)
-                .Select(p => new LoteMedicamentoStockResponse
-                {
-                    PartidaInventarioId = p.PartidaInventarioId,
-                    Lote = p.PartidaInventario.NumeroPartida ?? string.Empty,
-                    FechaVencimiento = p.PartidaInventario.FechaVencimiento.HasValue ? p.PartidaInventario.FechaVencimiento.Value.ToDateTime(TimeOnly.MinValue) : null,
-                    CantidadFisica = p.Cantidad,
-                    CantidadReservada = p.CantidadReservada,
-                    CantidadDisponible = Math.Max(0m, p.Cantidad - p.CantidadReservada)
-                })
-                .ToList();
-
-            var precio = ex.Producto.PrecioVenta > 0
-                ? ex.Producto.PrecioVenta
-                : (ex.CostoPromedio > 0 ? Math.Round(ex.CostoPromedio * 1.30m, 2) : 0m);
-
-            result.Add(new MedicamentoStockResponse
-            {
-                ProductoId = ex.ProductoId,
-                Codigo = ex.Producto.Codigo ?? string.Empty,
-                Nombre = ex.Producto.Nombre ?? string.Empty,
-                Marca = ex.Producto.Marca?.Nombre ?? string.Empty,
-                Categoria = ex.Producto.CategoriaProducto?.Nombre,
-                UnidadMedida = ex.Producto.UnidadMedida?.Nombre,
-                StockFisico = ex.Cantidad,
-                StockReservado = ex.CantidadReservada,
-                StockDisponible = Math.Max(0m, ex.Cantidad - ex.CantidadReservada),
-                PrecioReferencial = precio,
-                Lotes = lotesProducto
-            });
-        }
-
-        return result;
-    }
-
     public async Task<DispensacionResponse> CrearAsync(
         CreateDispensacionRequest request,
         CancellationToken cancellationToken = default)
@@ -311,29 +59,7 @@ public sealed class DispensacionService(
             }
 
             // Validar stock disponible por producto (agrupando por producto y lote) y reservar existencias
-            var agrupadoPorProducto = request.Detalles
-                .GroupBy(d => d.ProductoId)
-                .Select(g => new { ProductoId = g.Key, CantidadTotal = g.Sum(x => x.Cantidad) })
-                .ToList();
-
-            foreach (var grupo in agrupadoPorProducto)
-            {
-                if (grupo.CantidadTotal <= 0)
-                {
-                    throw new BusinessException("La cantidad debe ser mayor a cero.");
-                }
-
-                var existencia = await dbContext.Existencias
-                    .FirstOrDefaultAsync(x => x.AlmacenId == request.AlmacenId && x.ProductoId == grupo.ProductoId && x.Activo, cancellationToken);
-
-                var disponible = existencia != null ? existencia.Cantidad - existencia.CantidadReservada : 0m;
-                if (existencia is null || disponible < grupo.CantidadTotal)
-                {
-                    var prod = await dbContext.Productos.FindAsync([grupo.ProductoId], cancellationToken);
-                    var prodNom = prod?.Nombre ?? $"#{grupo.ProductoId}";
-                    throw new BusinessException($"Stock insuficiente en {almacen.Nombre} para '{prodNom}'. Disponible: {disponible}, Solicitado: {grupo.CantidadTotal}.");
-                }
-            }
+            await stock.ValidarDisponibilidadAsync(almacen, request.Detalles, cancellationToken);
 
             var correlativo = await correlativoService.GenerarAsync(new GenerarCorrelativoRequest
             {
@@ -376,99 +102,11 @@ public sealed class DispensacionService(
 
             foreach (var det in request.Detalles)
             {
-                if (det.Cantidad <= 0)
-                {
-                    throw new BusinessException("La cantidad de cada ítem debe ser mayor a cero.");
-                }
-
-                var totalLinea = Math.Round((det.Cantidad * det.PrecioUnitario) - det.Descuento, 2);
                 subtotal += det.Cantidad * det.PrecioUnitario;
                 descuentoTotal += det.Descuento;
 
-                string? loteNombre = null;
-                DateTime? fechaVenc = null;
-
-                var existencia = await dbContext.Existencias
-                    .FirstAsync(x => x.AlmacenId == request.AlmacenId && x.ProductoId == det.ProductoId && x.Activo, cancellationToken);
-
-                // Reservar en Existencia general
-                existencia.CantidadReservada += det.Cantidad;
-
-                if (det.PartidaInventarioId.HasValue)
-                {
-                    var partida = await dbContext.PartidasInventario.FindAsync([det.PartidaInventarioId.Value], cancellationToken);
-                    if (partida != null)
-                    {
-                        loteNombre = partida.NumeroPartida;
-                        if (partida.FechaVencimiento.HasValue)
-                        {
-                            fechaVenc = partida.FechaVencimiento.Value.ToDateTime(TimeOnly.MinValue);
-                        }
-                    }
-
-                    var existenciaPartida = await dbContext.ExistenciasPartidas
-                        .FirstOrDefaultAsync(
-                            ep => ep.ExistenciaId == existencia.Id &&
-                                  ep.PartidaInventarioId == det.PartidaInventarioId.Value &&
-                                  ep.Activo,
-                            cancellationToken);
-
-                    if (existenciaPartida != null)
-                    {
-                        var dispLote = existenciaPartida.Cantidad - existenciaPartida.CantidadReservada;
-                        if (dispLote < det.Cantidad)
-                        {
-                            throw new BusinessException($"El lote '{loteNombre ?? det.PartidaInventarioId.Value.ToString()}' solo tiene {dispLote} unidades disponibles.");
-                        }
-
-                        existenciaPartida.CantidadReservada += det.Cantidad;
-                    }
-                }
-                else
-                {
-                    // Reservar por FEFO en ExistenciasPartidas si no se eligió lote específico
-                    var partidasDisponibles = await dbContext.ExistenciasPartidas
-                        .Include(ep => ep.PartidaInventario)
-                        .Where(ep => ep.ExistenciaId == existencia.Id && ep.Activo && ep.Cantidad > ep.CantidadReservada)
-                        .OrderBy(ep => ep.PartidaInventario.FechaVencimiento ?? DateOnly.MaxValue)
-                        .ThenBy(ep => ep.Id)
-                        .ToListAsync(cancellationToken);
-
-                    decimal porReservar = det.Cantidad;
-                    foreach (var ep in partidasDisponibles)
-                    {
-                        if (porReservar <= 0m) break;
-                        var dispEp = ep.Cantidad - ep.CantidadReservada;
-                        if (dispEp <= 0m) continue;
-
-                        var reservaEp = Math.Min(porReservar, dispEp);
-                        ep.CantidadReservada += reservaEp;
-                        porReservar -= reservaEp;
-
-                        if (loteNombre is null)
-                        {
-                            loteNombre = ep.PartidaInventario.NumeroPartida;
-                            if (ep.PartidaInventario.FechaVencimiento.HasValue)
-                            {
-                                fechaVenc = ep.PartidaInventario.FechaVencimiento.Value.ToDateTime(TimeOnly.MinValue);
-                            }
-                        }
-                    }
-                }
-
-                entity.Detalles.Add(new DispensacionDetalle
-                {
-                    ProductoId = det.ProductoId,
-                    PartidaInventarioId = det.PartidaInventarioId,
-                    Lote = loteNombre,
-                    FechaVencimiento = fechaVenc,
-                    Cantidad = det.Cantidad,
-                    PrecioUnitario = det.PrecioUnitario,
-                    Descuento = det.Descuento,
-                    Total = totalLinea,
-                    Indicaciones = det.Indicaciones?.Trim(),
-                    Activo = true
-                });
+                var detalle = await stock.ReservarLineaAsync(request.AlmacenId, det, cancellationToken);
+                entity.Detalles.Add(detalle);
             }
 
             entity.Subtotal = subtotal;
@@ -501,7 +139,7 @@ public sealed class DispensacionService(
                 await tx.CommitAsync(cancellationToken);
             }
 
-            return await ObtenerPorIdAsync(entity.Id, cancellationToken);
+            return await consultaService.ObtenerPorIdAsync(entity.Id, cancellationToken);
         }
         catch
         {
@@ -545,7 +183,7 @@ public sealed class DispensacionService(
 
             // 1. Liberar la reserva previa de existencias y lotes
             var detallesPrevios = entity.Detalles.Where(d => d.Activo).ToList();
-            await LiberarReservaStockDispensacionAsync(entity.AlmacenId, detallesPrevios, cancellationToken);
+            await stock.LiberarReservaAsync(entity.AlmacenId, detallesPrevios, cancellationToken);
             await dbContext.SaveChangesAsync(cancellationToken);
 
             // 2. Si cambió el almacén emisor, validar nuevo almacén
@@ -557,29 +195,7 @@ public sealed class DispensacionService(
             }
 
             // 3. Validar stock disponible para los nuevos detalles
-            var agrupadoPorProducto = request.Detalles
-                .GroupBy(d => d.ProductoId)
-                .Select(g => new { ProductoId = g.Key, CantidadTotal = g.Sum(x => x.Cantidad) })
-                .ToList();
-
-            foreach (var grupo in agrupadoPorProducto)
-            {
-                if (grupo.CantidadTotal <= 0)
-                {
-                    throw new BusinessException("La cantidad debe ser mayor a cero.");
-                }
-
-                var existencia = await dbContext.Existencias
-                    .FirstOrDefaultAsync(x => x.AlmacenId == request.AlmacenId && x.ProductoId == grupo.ProductoId && x.Activo, cancellationToken);
-
-                var disponible = existencia != null ? existencia.Cantidad - existencia.CantidadReservada : 0m;
-                if (existencia is null || disponible < grupo.CantidadTotal)
-                {
-                    var prod = await dbContext.Productos.FindAsync([grupo.ProductoId], cancellationToken);
-                    var prodNom = prod?.Nombre ?? $"#{grupo.ProductoId}";
-                    throw new BusinessException($"Stock insuficiente en {almacen.Nombre} para '{prodNom}'. Disponible: {disponible}, Solicitado: {grupo.CantidadTotal}.");
-                }
-            }
+            await stock.ValidarDisponibilidadAsync(almacen, request.Detalles, cancellationToken);
 
             // 4. Actualizar cabecera
             var clienteNombre = request.ClienteNombre?.Trim();
@@ -611,98 +227,12 @@ public sealed class DispensacionService(
 
             foreach (var det in request.Detalles)
             {
-                if (det.Cantidad <= 0)
-                {
-                    throw new BusinessException("La cantidad de cada ítem debe ser mayor a cero.");
-                }
-
-                var totalLinea = Math.Round((det.Cantidad * det.PrecioUnitario) - det.Descuento, 2);
                 subtotal += det.Cantidad * det.PrecioUnitario;
                 descuentoTotal += det.Descuento;
 
-                string? loteNombre = null;
-                DateTime? fechaVenc = null;
-
-                var existencia = await dbContext.Existencias
-                    .FirstAsync(x => x.AlmacenId == request.AlmacenId && x.ProductoId == det.ProductoId && x.Activo, cancellationToken);
-
-                existencia.CantidadReservada += det.Cantidad;
-
-                if (det.PartidaInventarioId.HasValue)
-                {
-                    var partida = await dbContext.PartidasInventario.FindAsync([det.PartidaInventarioId.Value], cancellationToken);
-                    if (partida != null)
-                    {
-                        loteNombre = partida.NumeroPartida;
-                        if (partida.FechaVencimiento.HasValue)
-                        {
-                            fechaVenc = partida.FechaVencimiento.Value.ToDateTime(TimeOnly.MinValue);
-                        }
-                    }
-
-                    var existenciaPartida = await dbContext.ExistenciasPartidas
-                        .FirstOrDefaultAsync(
-                            ep => ep.ExistenciaId == existencia.Id &&
-                                  ep.PartidaInventarioId == det.PartidaInventarioId.Value &&
-                                  ep.Activo,
-                            cancellationToken);
-
-                    if (existenciaPartida != null)
-                    {
-                        var dispLote = existenciaPartida.Cantidad - existenciaPartida.CantidadReservada;
-                        if (dispLote < det.Cantidad)
-                        {
-                            throw new BusinessException($"El lote '{loteNombre ?? det.PartidaInventarioId.Value.ToString()}' solo tiene {dispLote} unidades disponibles.");
-                        }
-
-                        existenciaPartida.CantidadReservada += det.Cantidad;
-                    }
-                }
-                else
-                {
-                    var partidasDisponibles = await dbContext.ExistenciasPartidas
-                        .Include(ep => ep.PartidaInventario)
-                        .Where(ep => ep.ExistenciaId == existencia.Id && ep.Activo && ep.Cantidad > ep.CantidadReservada)
-                        .OrderBy(ep => ep.PartidaInventario.FechaVencimiento ?? DateOnly.MaxValue)
-                        .ThenBy(ep => ep.Id)
-                        .ToListAsync(cancellationToken);
-
-                    decimal porReservar = det.Cantidad;
-                    foreach (var ep in partidasDisponibles)
-                    {
-                        if (porReservar <= 0m) break;
-                        var dispEp = ep.Cantidad - ep.CantidadReservada;
-                        if (dispEp <= 0m) continue;
-
-                        var reservaEp = Math.Min(porReservar, dispEp);
-                        ep.CantidadReservada += reservaEp;
-                        porReservar -= reservaEp;
-
-                        if (loteNombre is null)
-                        {
-                            loteNombre = ep.PartidaInventario.NumeroPartida;
-                            if (ep.PartidaInventario.FechaVencimiento.HasValue)
-                            {
-                                fechaVenc = ep.PartidaInventario.FechaVencimiento.Value.ToDateTime(TimeOnly.MinValue);
-                            }
-                        }
-                    }
-                }
-
-                nuevosDetalles.Add(new DispensacionDetalle
-                {
-                    DispensacionId = entity.Id,
-                    ProductoId = det.ProductoId,
-                    PartidaInventarioId = det.PartidaInventarioId,
-                    Lote = loteNombre,
-                    FechaVencimiento = fechaVenc,
-                    Cantidad = det.Cantidad,
-                    PrecioUnitario = det.PrecioUnitario,
-                    Descuento = det.Descuento,
-                    Total = totalLinea,
-                    Indicaciones = det.Indicaciones?.Trim(),
-                    Activo = true
-                });
+                var detalle = await stock.ReservarLineaAsync(request.AlmacenId, det, cancellationToken);
+                detalle.DispensacionId = entity.Id;
+                nuevosDetalles.Add(detalle);
             }
 
             entity.Subtotal = Math.Round(subtotal, 2);
@@ -716,7 +246,7 @@ public sealed class DispensacionService(
                 await tx.CommitAsync(cancellationToken);
             }
 
-            return await ObtenerPorIdAsync(entity.Id, cancellationToken);
+            return await consultaService.ObtenerPorIdAsync(entity.Id, cancellationToken);
         }
         catch
         {
@@ -794,7 +324,7 @@ public sealed class DispensacionService(
                 await tx.CommitAsync(cancellationToken);
             }
 
-            return await ObtenerPorIdAsync(entity.Id, cancellationToken);
+            return await consultaService.ObtenerPorIdAsync(entity.Id, cancellationToken);
         }
         catch
         {
@@ -842,7 +372,7 @@ public sealed class DispensacionService(
             }
 
             // 1. Liberar la reserva previa de existencias y lotes antes de ejecutar el movimiento de salida
-            await LiberarReservaStockDispensacionAsync(entity.AlmacenId, detallesActivos, cancellationToken);
+            await stock.LiberarReservaAsync(entity.AlmacenId, detallesActivos, cancellationToken);
             await dbContext.SaveChangesAsync(cancellationToken);
 
             // 2. Tipo de movimiento (lo siembra TipoMovimientoInventarioSeed; el servicio informa si falta)
@@ -886,7 +416,7 @@ public sealed class DispensacionService(
                 await tx.CommitAsync(cancellationToken);
             }
 
-            return await ObtenerPorIdAsync(entity.Id, cancellationToken);
+            return await consultaService.ObtenerPorIdAsync(entity.Id, cancellationToken);
         }
         catch
         {
@@ -942,13 +472,13 @@ public sealed class DispensacionService(
                 }
                 else
                 {
-                    await RestituirStockDirectoAsync(entity.AlmacenId, detallesActivos, cancellationToken);
+                    await stock.RestituirAsync(entity.AlmacenId, detallesActivos, cancellationToken);
                 }
             }
             else if (entity.Estado is EstadoDispensacion.PendientePago or EstadoDispensacion.Pagado)
             {
                 // Si aún no fue entregada físicamente, liberar el stock que estaba reservado
-                await LiberarReservaStockDispensacionAsync(entity.AlmacenId, detallesActivos, cancellationToken);
+                await stock.LiberarReservaAsync(entity.AlmacenId, detallesActivos, cancellationToken);
             }
 
             // Revertir / Anular cobro y registrar egreso por devolución en Caja si ya se había cobrado
@@ -963,7 +493,7 @@ public sealed class DispensacionService(
                 await tx.CommitAsync(cancellationToken);
             }
 
-            return await ObtenerPorIdAsync(entity.Id, cancellationToken);
+            return await consultaService.ObtenerPorIdAsync(entity.Id, cancellationToken);
         }
         catch
         {
@@ -972,95 +502,6 @@ public sealed class DispensacionService(
                 await tx.RollbackAsync(cancellationToken);
             }
             throw;
-        }
-    }
-
-    // ========================================================================
-    // MÉTODOS PRIVADOS DE INTEGRACIÓN CON EXISTENCIAS Y ALMACÉN
-    // ========================================================================
-
-    private async Task LiberarReservaStockDispensacionAsync(
-        int almacenId,
-        List<DispensacionDetalle> detalles,
-        CancellationToken cancellationToken)
-    {
-        foreach (var det in detalles)
-        {
-            var existencia = await dbContext.Existencias
-                .FirstOrDefaultAsync(
-                    x => x.AlmacenId == almacenId && x.ProductoId == det.ProductoId && x.Activo,
-                    cancellationToken);
-
-            if (existencia is null) continue;
-
-            existencia.CantidadReservada = Math.Max(0m, existencia.CantidadReservada - det.Cantidad);
-
-            if (det.PartidaInventarioId.HasValue)
-            {
-                var ep = await dbContext.ExistenciasPartidas
-                    .FirstOrDefaultAsync(
-                        x => x.ExistenciaId == existencia.Id &&
-                             x.PartidaInventarioId == det.PartidaInventarioId.Value &&
-                             x.Activo,
-                        cancellationToken);
-
-                if (ep != null)
-                {
-                    ep.CantidadReservada = Math.Max(0m, ep.CantidadReservada - det.Cantidad);
-                }
-            }
-            else
-            {
-                var partidasReservadas = await dbContext.ExistenciasPartidas
-                    .Include(x => x.PartidaInventario)
-                    .Where(x => x.ExistenciaId == existencia.Id && x.Activo && x.CantidadReservada > 0)
-                    .OrderBy(x => x.PartidaInventario.FechaVencimiento ?? DateOnly.MaxValue)
-                    .ThenBy(x => x.Id)
-                    .ToListAsync(cancellationToken);
-
-                decimal porLiberar = det.Cantidad;
-                foreach (var ep in partidasReservadas)
-                {
-                    if (porLiberar <= 0m) break;
-                    var liberar = Math.Min(porLiberar, ep.CantidadReservada);
-                    ep.CantidadReservada = Math.Max(0m, ep.CantidadReservada - liberar);
-                    porLiberar -= liberar;
-                }
-            }
-        }
-    }
-
-    private async Task RestituirStockDirectoAsync(
-        int almacenId,
-        List<DispensacionDetalle> detalles,
-        CancellationToken cancellationToken)
-    {
-        foreach (var det in detalles)
-        {
-            var existencia = await dbContext.Existencias
-                .FirstOrDefaultAsync(
-                    x => x.AlmacenId == almacenId && x.ProductoId == det.ProductoId && x.Activo,
-                    cancellationToken);
-
-            if (existencia is null) continue;
-
-            existencia.Cantidad += det.Cantidad;
-
-            var ep = det.PartidaInventarioId.HasValue
-                ? await dbContext.ExistenciasPartidas.FirstOrDefaultAsync(
-                    x => x.ExistenciaId == existencia.Id &&
-                         x.PartidaInventarioId == det.PartidaInventarioId.Value &&
-                         x.Activo,
-                    cancellationToken)
-                : null;
-
-            ep ??= await dbContext.ExistenciasPartidas
-                .FirstOrDefaultAsync(x => x.ExistenciaId == existencia.Id && x.Activo, cancellationToken);
-
-            if (ep != null)
-            {
-                ep.Cantidad += det.Cantidad;
-            }
         }
     }
 
@@ -1081,78 +522,4 @@ public sealed class DispensacionService(
         ComprobanteCobro = entity.ComprobanteCobro,
         FechaCobro = entity.FechaCobro
     };
-
-    private static DispensacionResponse MapearResponse(Entity.Dispensacion entity)
-    {
-        string? pacienteNom = null;
-        string? pacienteDoc = null;
-        string? pacienteHc = null;
-
-        if (entity.Paciente?.Persona != null)
-        {
-            pacienteNom = $"{entity.Paciente.Persona.Nombres} {entity.Paciente.Persona.ApellidoPaterno} {entity.Paciente.Persona.ApellidoMaterno}".Trim();
-            pacienteDoc = entity.Paciente.Persona.NumeroDocumento;
-            pacienteHc = entity.Paciente.NumeroHistoriaClinica;
-        }
-
-        string? medicoNom = null;
-        if (entity.Medico?.Empleado?.Persona != null)
-        {
-            medicoNom = $"Dr(a). {entity.Medico.Empleado.Persona.Nombres} {entity.Medico.Empleado.Persona.ApellidoPaterno}".Trim();
-        }
-
-        return new DispensacionResponse
-        {
-            Id = entity.Id,
-            Numero = entity.Numero,
-            Tipo = entity.Tipo,
-            Estado = entity.Estado,
-            Fecha = entity.Fecha,
-            AlmacenId = entity.AlmacenId,
-            AlmacenNombre = entity.Almacen?.Nombre ?? string.Empty,
-            PacienteId = entity.PacienteId,
-            PacienteNombre = pacienteNom,
-            PacienteDocumento = pacienteDoc,
-            PacienteHistoriaClinica = pacienteHc,
-            ClienteNombre = entity.ClienteNombre,
-            ClienteDocumento = entity.ClienteDocumento,
-            MedicoId = entity.MedicoId,
-            MedicoNombre = medicoNom,
-            AdmisionId = entity.AdmisionId,
-            AdmisionNumero = entity.Admision?.Numero,
-            Subtotal = entity.Subtotal,
-            Descuento = entity.Descuento,
-            Total = entity.Total,
-            Observaciones = entity.Observaciones,
-            FechaCobro = entity.FechaCobro,
-            UsuarioCobro = entity.UsuarioCobro,
-            MetodoPago = entity.MetodoPago,
-            ComprobanteCobro = entity.ComprobanteCobro,
-            FechaEntrega = entity.FechaEntrega,
-            UsuarioEntrega = entity.UsuarioEntrega,
-            MovimientoInventarioId = entity.MovimientoInventarioId,
-            MovimientoInventarioNumero = entity.MovimientoInventario?.Numero,
-            MotivoAnulacion = entity.MotivoAnulacion,
-            Activo = entity.Activo,
-            FechaCreacion = entity.FechaCreacion,
-            FechaModificacion = entity.FechaModificacion,
-            CreadoPor = entity.CreadoPor,
-            ModificadoPor = entity.ModificadoPor,
-            Detalles = entity.Detalles.Where(d => d.Activo).Select(d => new DispensacionDetalleResponse
-            {
-                Id = d.Id,
-                ProductoId = d.ProductoId,
-                ProductoCodigo = d.Producto?.Codigo ?? string.Empty,
-                ProductoNombre = d.Producto?.Nombre ?? string.Empty,
-                PartidaInventarioId = d.PartidaInventarioId,
-                Lote = d.Lote,
-                FechaVencimiento = d.FechaVencimiento,
-                Cantidad = d.Cantidad,
-                PrecioUnitario = d.PrecioUnitario,
-                Descuento = d.Descuento,
-                Total = d.Total,
-                Indicaciones = d.Indicaciones
-            }).ToList()
-        };
-    }
 }

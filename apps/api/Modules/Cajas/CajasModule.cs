@@ -22,7 +22,12 @@ public static class CajasModule
         services.AddScoped<ICajaService, CajaService>();
         services.AddScoped<ITurnoCajaService, TurnoCajaService>();
         services.AddScoped<IMovimientoCajaService, MovimientoCajaService>();
+        services.AddScoped<IMovimientoCajaCatalogoService, MovimientoCajaCatalogoService>();
+        services.AddScoped<MovimientoCajaConsulta>();
+        services.AddScoped<IMovimientoCajaReporteService, MovimientoCajaReporteService>();
         services.AddScoped<ICobroService, CobroService>();
+        services.AddScoped<CobroConsulta>();
+        services.AddScoped<ICobroReporteService, CobroReporteService>();
         services.AddScoped<ICobroMostradorService, CobroMostradorService>();
         services.AddScoped<ICobroDetalleService, CobroDetalleService>();
         services.AddScoped<IDevolucionCobroService, DevolucionCobroService>();
