@@ -40,7 +40,15 @@ export function getRoleColorTheme(name: string) {
       iconBg: "bg-blue-500/15 text-blue-600 dark:text-blue-400",
     };
   }
-  if (upper.includes("RECEPCION") || upper.includes("CAJA")) {
+  if (upper.includes("ENFERMERIA") || upper.includes("EMERGENCIA")) {
+    return {
+      bg: "bg-rose-500/10 dark:bg-rose-500/15",
+      border: "border-rose-500/20 dark:border-rose-500/30",
+      text: "text-rose-700 dark:text-rose-400",
+      iconBg: "bg-rose-500/15 text-rose-600 dark:text-rose-400",
+    };
+  }
+  if (upper.includes("RECEPCION") || upper.includes("CAJA") || upper.includes("TESORERIA")) {
     return {
       bg: "bg-emerald-500/10 dark:bg-emerald-500/15",
       border: "border-emerald-500/20 dark:border-emerald-500/30",
