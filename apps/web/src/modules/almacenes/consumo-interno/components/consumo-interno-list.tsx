@@ -38,6 +38,7 @@ import {
 } from "../types/consumo-interno.types";
 import { AlmacenAutocomplete } from "../../almacen";
 import { AreaTreeSelect } from "@/modules/recursos-humanos/area/components/area-tree-select";
+import { useDerivedState } from "@/hooks/use-derived-state";
 
 interface ConsumoInternoListProps {
   consumos: ConsumoInternoResponse[];
@@ -144,11 +145,7 @@ export function ConsumoInternoList({
   onDelete,
   onViewAudit,
 }: ConsumoInternoListProps) {
-  const [localSearch, setLocalSearch] = React.useState(searchTerm);
-
-  React.useEffect(() => {
-    setLocalSearch(searchTerm);
-  }, [searchTerm]);
+  const [localSearch, setLocalSearch] = useDerivedState(searchTerm, (s) => s);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();

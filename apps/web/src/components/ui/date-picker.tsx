@@ -12,6 +12,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { useDerivedState } from "@/hooks/use-derived-state";
 
 export interface DatePickerProps {
   id?: string;
@@ -164,7 +165,7 @@ export function DatePicker({
   allowClear = true,
 }: DatePickerProps) {
   const [isOpen, setIsOpen] = React.useState(false);
-  const [inputText, setInputText] = React.useState(() => formatDateToDisplay(value));
+  const [inputText, setInputText] = useDerivedState(value, formatDateToDisplay);
 
   // Calendar view state (current month & year in view)
   const initialDate = React.useMemo(() => {
@@ -176,21 +177,8 @@ export function DatePicker({
     return new Date();
   }, [value]);
 
-  const [viewYear, setViewYear] = React.useState<number>(initialDate.getFullYear());
-  const [viewMonth, setViewMonth] = React.useState<number>(initialDate.getMonth());
-
-  // Sync internal display when external value changes
-  React.useEffect(() => {
-    setInputText(formatDateToDisplay(value));
-    if (value) {
-      const cleanIso = value.includes("T") ? value.split("T")[0] : value;
-      const d = new Date(cleanIso + "T00:00:00");
-      if (!isNaN(d.getTime())) {
-        setViewYear(d.getFullYear());
-        setViewMonth(d.getMonth());
-      }
-    }
-  }, [value]);
+  const [viewYear, setViewYear] = useDerivedState(value, () => initialDate.getFullYear());
+  const [viewMonth, setViewMonth] = useDerivedState(value, () => initialDate.getMonth());
 
   // Generate Year options
   const years = React.useMemo(() => {

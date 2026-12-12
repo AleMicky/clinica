@@ -19,12 +19,26 @@ import {
 } from "../hooks/use-inventario-fisico";
 import type { InventarioFisicoResponse } from "../types/inventario-fisico.types";
 import type { ApiErrorLike } from "@/lib/api/api-error";
+import { useDerivedState } from "@/hooks/use-derived-state";
 
 interface InventarioFisicoRegistrarConteoDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   inventarioToConteo?: InventarioFisicoResponse | null;
   onSuccessCallback?: () => void;
+}
+
+function buildInitial(
+  target: InventarioFisicoResponse | null | undefined,
+): Record<number, number> {
+  const initial: Record<number, number> = {};
+  target?.detalles?.forEach((d) => {
+    initial[d.id] =
+      d.cantidadContada !== null && d.cantidadContada !== undefined
+        ? Number(d.cantidadContada)
+        : Number(d.cantidadSistema);
+  });
+  return initial;
 }
 
 export function InventarioFisicoRegistrarConteoDialog({
@@ -38,23 +52,11 @@ export function InventarioFisicoRegistrarConteoDialog({
     open && Boolean(inventarioToConteo?.id)
   );
 
-  const [conteos, setConteos] = React.useState<Record<number, number>>({});
   const registrarMutation = useRegistrarConteoInventarioFisico();
 
   const target = fullInventario || inventarioToConteo;
 
-  React.useEffect(() => {
-    if (target?.detalles) {
-      const initial: Record<number, number> = {};
-      target.detalles.forEach((d) => {
-        initial[d.id] =
-          d.cantidadContada !== null && d.cantidadContada !== undefined
-            ? Number(d.cantidadContada)
-            : Number(d.cantidadSistema);
-      });
-      setConteos(initial);
-    }
-  }, [target]);
+  const [conteos, setConteos] = useDerivedState(target, (t) => buildInitial(t));
 
   const handleCantidadChange = (detalleId: number, val: number) => {
     setConteos((prev) => ({

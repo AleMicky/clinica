@@ -38,6 +38,7 @@ import {
   type TipoMovimientoInventarioResponse,
 } from "../types/tipo-movimiento-inventario.types";
 import type { ApiErrorLike } from "@/lib/api/api-error";
+import { useDerivedState } from "@/hooks/use-derived-state";
 
 interface TipoMovimientoInventarioFormDialogProps {
   open: boolean;
@@ -73,11 +74,10 @@ export function TipoMovimientoInventarioFormDialog({
     },
   });
 
-  const [keepOpen, setKeepOpen] = React.useState(false);
+  const [keepOpen, setKeepOpen] = useDerivedState(open, () => false);
 
   React.useEffect(() => {
     if (open) {
-      setKeepOpen(false);
       if (tipoToEdit) {
         reset({
           codigo: tipoToEdit.codigo,

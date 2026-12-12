@@ -35,6 +35,7 @@ export function ThemeProvider({
   React.useEffect(() => {
     const stored = localStorage.getItem(storageKey) as Theme | null;
     if (stored === "light" || stored === "dark" || stored === "system") {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- se lee tras montar para evitar desajuste de hidratación
       setThemeState(stored);
     }
   }, [storageKey]);

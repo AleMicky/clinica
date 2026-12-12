@@ -39,6 +39,7 @@ import {
   type AjusteInventarioResponse,
 } from "../types/ajuste-inventario.types";
 import { AlmacenAutocomplete } from "../../almacen";
+import { useDerivedState } from "@/hooks/use-derived-state";
 
 interface AjusteInventarioListProps {
   ajustes: AjusteInventarioResponse[];
@@ -172,11 +173,7 @@ export function AjusteInventarioList({
   onDelete,
   onViewAudit,
 }: AjusteInventarioListProps) {
-  const [localSearch, setLocalSearch] = React.useState(searchTerm);
-
-  React.useEffect(() => {
-    setLocalSearch(searchTerm);
-  }, [searchTerm]);
+  const [localSearch, setLocalSearch] = useDerivedState(searchTerm, (s) => s);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();

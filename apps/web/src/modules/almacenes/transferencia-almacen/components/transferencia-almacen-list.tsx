@@ -20,6 +20,7 @@ import {
   type TransferenciaAlmacenResponse,
 } from "../types/transferencia-almacen.types";
 import { AlmacenAutocomplete } from "../../almacen";
+import { useDerivedState } from "@/hooks/use-derived-state";
 
 interface TransferenciaAlmacenListProps {
   transferencias: TransferenciaAlmacenResponse[];
@@ -162,11 +163,7 @@ export function TransferenciaAlmacenList({
   onDelete,
   onViewAudit,
 }: TransferenciaAlmacenListProps) {
-  const [localSearch, setLocalSearch] = React.useState(searchTerm);
-
-  React.useEffect(() => {
-    setLocalSearch(searchTerm);
-  }, [searchTerm]);
+  const [localSearch, setLocalSearch] = useDerivedState(searchTerm, (s) => s);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();

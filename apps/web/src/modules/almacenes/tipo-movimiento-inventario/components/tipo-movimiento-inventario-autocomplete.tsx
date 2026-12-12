@@ -8,6 +8,7 @@ import {
   NaturalezaMovimiento,
   type TipoMovimientoInventarioResponse,
 } from "../types/tipo-movimiento-inventario.types";
+import { useDerivedState } from "@/hooks/use-derived-state";
 
 export interface TipoMovimientoInventarioAutocompleteProps {
   value?: number | string | null;
@@ -31,7 +32,6 @@ export function TipoMovimientoInventarioAutocomplete({
   id,
 }: TipoMovimientoInventarioAutocompleteProps) {
   const [isOpen, setIsOpen] = React.useState(false);
-  const [query, setQuery] = React.useState("");
   const containerRef = React.useRef<HTMLDivElement>(null);
   const inputRef = React.useRef<HTMLInputElement>(null);
 
@@ -47,14 +47,9 @@ export function TipoMovimientoInventarioAutocomplete({
     return tipos.find((t) => String(t.id) === String(value)) || null;
   }, [value, tipos]);
 
-  // Synchronize text with selected item
-  React.useEffect(() => {
-    if (selectedTipo) {
-      setQuery(`${selectedTipo.codigo} - ${selectedTipo.nombre}`);
-    } else if (!value || Number(value) <= 0) {
-      setQuery("");
-    }
-  }, [selectedTipo, value]);
+  // El texto se sincroniza con el item seleccionado cuando éste cambia
+  const selectedLabel = selectedTipo ? `${selectedTipo.codigo} - ${selectedTipo.nombre}` : "";
+  const [query, setQuery] = useDerivedState(selectedLabel, (label) => label);
 
   React.useEffect(() => {
     function handleClickOutside(event: MouseEvent) {

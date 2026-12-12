@@ -5,6 +5,7 @@ import { ArrowRightLeft } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { useDerivedState } from "@/hooks/use-derived-state";
 
 export interface CurrencyConverterCardProps {
   title?: string;
@@ -26,13 +27,7 @@ export function CurrencyConverterCard({
   className,
 }: CurrencyConverterCardProps) {
   const [calcAmount, setCalcAmount] = React.useState<number>(initialAmount);
-  const [calcRate, setCalcRate] = React.useState<number>(initialRate);
-
-  React.useEffect(() => {
-    if (initialRate > 0) {
-      setCalcRate(initialRate);
-    }
-  }, [initialRate]);
+  const [calcRate, setCalcRate] = useDerivedState(initialRate, (r) => r);
 
   return (
     <Card className={cn("shadow-xs border-primary/20 bg-primary/5", className)}>

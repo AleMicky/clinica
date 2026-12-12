@@ -59,13 +59,6 @@ export function TarifarioModuleView() {
     return tarifarios.find((t) => t.id === selectedTarifarioId) ?? tarifarios[0];
   }, [tarifarios, selectedTarifarioId]);
 
-  // Auto-select first item if current selection is invalid
-  React.useEffect(() => {
-    if (tarifarios.length > 0 && selectedTarifarioId === null) {
-      setSelectedTarifarioId(tarifarios[0].id);
-    }
-  }, [tarifarios, selectedTarifarioId]);
-
   const handleSelectTarifario = (t: TarifarioItem) => {
     setSelectedTarifarioId(t.id);
   };

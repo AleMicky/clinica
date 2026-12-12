@@ -27,7 +27,7 @@ import type {
 export function CatalogoModuleView() {
   // Catalogo Grupos state & query
   const [grupoSearchTerm, setGrupoSearchTerm] = React.useState("");
-  const [selectedGrupo, setSelectedGrupo] = React.useState<CatalogoGrupoResponse | null>(null);
+  const [selectedGrupoId, setSelectedGrupoId] = React.useState<number | null>(null);
 
   const {
     data: gruposData,
@@ -39,16 +39,11 @@ export function CatalogoModuleView() {
 
   const grupos = React.useMemo(() => gruposData?.items ?? [], [gruposData]);
 
-  // Auto-select first catalog when available if none selected
-  React.useEffect(() => {
-    if (grupos.length > 0 && !selectedGrupo) {
-      setSelectedGrupo(grupos[0]);
-    } else if (selectedGrupo && grupos.length > 0) {
-      // Keep selected catalog updated if present in new list
-      const updated = grupos.find((g) => g.id === selectedGrupo.id);
-      if (updated) setSelectedGrupo(updated);
-    }
-  }, [grupos, selectedGrupo]);
+  // Grupo seleccionado: el elegido si sigue en la lista; si no, el primero disponible
+  const selectedGrupo: CatalogoGrupoResponse | null =
+    grupos.find((g) => g.id === selectedGrupoId) ?? grupos[0] ?? null;
+  const setSelectedGrupo = (grupo: CatalogoGrupoResponse | null) =>
+    setSelectedGrupoId(grupo?.id ?? null);
 
   // Catalogo Items state & pagination
   const [itemSearchTerm, setItemSearchTerm] = React.useState("");

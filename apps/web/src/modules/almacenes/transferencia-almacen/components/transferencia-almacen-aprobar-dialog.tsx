@@ -19,12 +19,24 @@ import {
 } from "../hooks/use-transferencia-almacen";
 import type { TransferenciaAlmacenResponse } from "../types/transferencia-almacen.types";
 import type { ApiErrorLike } from "@/lib/api/api-error";
+import { useDerivedState } from "@/hooks/use-derived-state";
 
 interface TransferenciaAlmacenAprobarDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   transferenciaToAprobar?: TransferenciaAlmacenResponse | null;
   onSuccessCallback?: () => void;
+}
+
+function buildInitial(
+  target: TransferenciaAlmacenResponse | null | undefined,
+): Record<number, number> {
+  const initial: Record<number, number> = {};
+  target?.detalles?.forEach((d) => {
+    initial[d.id] =
+      Number(d.cantidadSolicitada);
+  });
+  return initial;
 }
 
 export function TransferenciaAlmacenAprobarDialog({
@@ -38,20 +50,11 @@ export function TransferenciaAlmacenAprobarDialog({
     open && Boolean(transferenciaToAprobar?.id)
   );
 
-  const [cantidades, setCantidades] = React.useState<Record<number, number>>({});
   const aprobarMutation = useAprobarTransferenciaAlmacen();
 
   const target = fullTransferencia || transferenciaToAprobar;
 
-  React.useEffect(() => {
-    if (target?.detalles) {
-      const initial: Record<number, number> = {};
-      target.detalles.forEach((d) => {
-        initial[d.id] = Number(d.cantidadSolicitada);
-      });
-      setCantidades(initial);
-    }
-  }, [target]);
+  const [cantidades, setCantidades] = useDerivedState(target, (t) => buildInitial(t));
 
   const handleCantidadChange = (detalleId: number, val: number) => {
     setCantidades((prev) => ({

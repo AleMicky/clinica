@@ -39,6 +39,7 @@ import {
   type InventarioFisicoResponse,
 } from "../types/inventario-fisico.types";
 import { AlmacenAutocomplete } from "../../almacen";
+import { useDerivedState } from "@/hooks/use-derived-state";
 
 interface InventarioFisicoListProps {
   inventarios: InventarioFisicoResponse[];
@@ -155,11 +156,7 @@ export function InventarioFisicoList({
   onDelete,
   onViewAudit,
 }: InventarioFisicoListProps) {
-  const [localSearch, setLocalSearch] = React.useState(searchTerm);
-
-  React.useEffect(() => {
-    setLocalSearch(searchTerm);
-  }, [searchTerm]);
+  const [localSearch, setLocalSearch] = useDerivedState(searchTerm, (s) => s);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();

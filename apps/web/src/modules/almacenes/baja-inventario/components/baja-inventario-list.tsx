@@ -39,6 +39,7 @@ import {
   type BajaInventarioResponse,
 } from "../types/baja-inventario.types";
 import { AlmacenAutocomplete } from "../../almacen";
+import { useDerivedState } from "@/hooks/use-derived-state";
 
 interface BajaInventarioListProps {
   bajas: BajaInventarioResponse[];
@@ -182,11 +183,7 @@ export function BajaInventarioList({
   onDelete,
   onViewAudit,
 }: BajaInventarioListProps) {
-  const [localSearch, setLocalSearch] = React.useState(searchTerm);
-
-  React.useEffect(() => {
-    setLocalSearch(searchTerm);
-  }, [searchTerm]);
+  const [localSearch, setLocalSearch] = useDerivedState(searchTerm, (s) => s);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();

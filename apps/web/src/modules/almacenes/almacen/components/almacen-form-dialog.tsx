@@ -30,6 +30,7 @@ import {
 } from "../hooks/use-almacen";
 import type { AlmacenResponse } from "../types/almacen.types";
 import type { ApiErrorLike } from "@/lib/api/api-error";
+import { useDerivedState } from "@/hooks/use-derived-state";
 
 interface AlmacenFormDialogProps {
   open: boolean;
@@ -64,11 +65,10 @@ export function AlmacenFormDialog({
     },
   });
 
-  const [keepOpen, setKeepOpen] = React.useState(false);
+  const [keepOpen, setKeepOpen] = useDerivedState(open, () => false);
 
   React.useEffect(() => {
     if (open) {
-      setKeepOpen(false);
       if (almacenToEdit) {
         reset({
           codigo: almacenToEdit.codigo,

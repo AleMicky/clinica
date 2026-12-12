@@ -16,6 +16,7 @@ import { useIniciarCirugia } from "../hooks/use-quirofano";
 import type { CirugiaResponse } from "../types/quirofano.types";
 import { toast } from "sonner";
 import type { ApiErrorLike } from "@/lib/api/api-error";
+import { useDerivedState } from "@/hooks/use-derived-state";
 
 interface QuirofanoIniciarDialogProps {
   open: boolean;
@@ -28,20 +29,15 @@ export function QuirofanoIniciarDialog({
   onOpenChange,
   cirugia,
 }: QuirofanoIniciarDialogProps) {
-  const [fechaInicio, setFechaInicio] = React.useState("");
-  const [observaciones, setObservaciones] = React.useState("");
+  const [fechaInicio, setFechaInicio] = useDerivedState(open, (isOpen) => {
+    if (!isOpen) return "";
+    const now = new Date();
+    return new Date(now.getTime() - now.getTimezoneOffset() * 60000)
+      .toISOString()
+      .slice(0, 16);
+  });
+  const [observaciones, setObservaciones] = useDerivedState(open, () => "");
   const iniciarMutation = useIniciarCirugia();
-
-  React.useEffect(() => {
-    if (open) {
-      const now = new Date();
-      const localIso = new Date(now.getTime() - now.getTimezoneOffset() * 60000)
-        .toISOString()
-        .slice(0, 16);
-      setFechaInicio(localIso);
-      setObservaciones("");
-    }
-  }, [open]);
 
   if (!cirugia) return null;
 

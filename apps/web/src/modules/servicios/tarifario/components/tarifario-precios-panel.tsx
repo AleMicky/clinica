@@ -85,13 +85,10 @@ export function TarifarioPreciosPanel({
   const { data: categoriesData } = useCategoriasServicio({ pageSize: 100 });
   const categorias = React.useMemo(() => categoriesData?.items ?? [], [categoriesData]);
 
-  const [selectedCatId, setSelectedCatId] = React.useState<number>(0);
+  const [selectedCatIdState, setSelectedCatId] = React.useState<number>(0);
 
-  React.useEffect(() => {
-    if (categorias.length > 0 && selectedCatId === 0) {
-      setSelectedCatId(categorias[0].id);
-    }
-  }, [categorias, selectedCatId]);
+  // Si no hay categoría elegida, se usa la primera disponible
+  const selectedCatId = selectedCatIdState || categorias[0]?.id || 0;
 
   const { data: serviciosData } = useServicios(selectedCatId, { pageSize: 100 }, selectedCatId > 0);
   const servicios = React.useMemo(() => serviciosData?.items ?? [], [serviciosData]);

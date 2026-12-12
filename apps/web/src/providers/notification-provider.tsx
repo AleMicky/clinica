@@ -120,6 +120,7 @@ export function NotificationProvider({
     // Initial fetch when authenticated
     useEffect(() => {
         if (isAuthenticated) {
+            // eslint-disable-next-line react-hooks/set-state-in-effect -- carga inicial de datos desde la API
             void refresh();
         } else {
             setNotifications([]);
