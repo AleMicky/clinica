@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CheckCircle2, ClipboardPlus, HeartPulse } from "lucide-react";
+import { CheckCircle2, ClipboardPlus } from "lucide-react";
 import { toast } from "sonner";
 import { FormDialog } from "@/components/shared";
 import { Label } from "@/components/ui/label";
@@ -12,23 +12,16 @@ import { getApiErrorMessage } from "@/lib/api/api-error";
 import { PacientePicker } from "../../shared/paciente-picker";
 import { CamaSelect, FieldError } from "../../internacion/components/internacion-dialogs";
 import {
-  useActualizarTriaje,
   useCerrarEmergencia,
   useRegistrarEmergencia,
 } from "../hooks/use-emergencias";
 import {
   cerrarEmergenciaSchema,
   nuevaEmergenciaSchema,
-  triajeSchema,
   type CerrarEmergenciaFormValues,
   type NuevaEmergenciaFormValues,
-  type TriajeFormValues,
 } from "../schemas/emergencia.schema";
-import {
-  PRIORIDADES,
-  type EmergenciaResponse,
-  type PrioridadTriaje,
-} from "../types/emergencia.types";
+import type { EmergenciaResponse } from "../types/emergencia.types";
 
 interface BaseProps {
   readonly open: boolean;
@@ -37,28 +30,9 @@ interface BaseProps {
 
 const SELECT_CLASS = "h-9 w-full rounded-md border border-input bg-background px-2 text-sm";
 
-function PrioridadSelect({
-  value,
-  onChange,
-}: {
-  readonly value: PrioridadTriaje;
-  readonly onChange: (v: PrioridadTriaje) => void;
-}) {
-  return (
-    <select value={value} onChange={(e) => onChange(e.target.value as PrioridadTriaje)} className={SELECT_CLASS}>
-      {PRIORIDADES.map((p) => (
-        <option key={p.value} value={p.value}>
-          {p.label}
-        </option>
-      ))}
-    </select>
-  );
-}
-
 const VALORES_NUEVA: NuevaEmergenciaFormValues = {
   pacienteId: "",
   motivoConsulta: "",
-  prioridad: "urgencia",
 };
 
 export function NuevaEmergenciaDialog({ open, onOpenChange }: BaseProps) {
@@ -83,7 +57,6 @@ export function NuevaEmergenciaDialog({ open, onOpenChange }: BaseProps) {
       const r = await registrar.mutateAsync({
         pacienteId: Number(values.pacienteId),
         motivoConsulta: values.motivoConsulta,
-        prioridad: values.prioridad,
       });
       toast.success(`Emergencia ${r.numero} registrada.`);
       onOpenChange(false);
@@ -121,14 +94,6 @@ export function NuevaEmergenciaDialog({ open, onOpenChange }: BaseProps) {
           <Textarea id="eme-motivo" rows={2} aria-invalid={Boolean(errors.motivoConsulta)} {...register("motivoConsulta")} />
           <FieldError message={errors.motivoConsulta?.message} />
         </div>
-        <div className="space-y-1.5">
-          <Label>Prioridad de triaje</Label>
-          <Controller
-            control={control}
-            name="prioridad"
-            render={({ field }) => <PrioridadSelect value={field.value} onChange={field.onChange} />}
-          />
-        </div>
       </div>
     </FormDialog>
   );
@@ -136,51 +101,6 @@ export function NuevaEmergenciaDialog({ open, onOpenChange }: BaseProps) {
 
 interface EmergenciaDialogProps extends BaseProps {
   readonly emergencia: EmergenciaResponse;
-}
-
-export function TriajeDialog({ open, onOpenChange, emergencia }: EmergenciaDialogProps) {
-  const actualizar = useActualizarTriaje();
-  const { control, handleSubmit, reset } = useForm<TriajeFormValues>({
-    resolver: zodResolver(triajeSchema),
-    defaultValues: { prioridad: emergencia.prioridad },
-  });
-
-  React.useEffect(() => {
-    if (open) reset({ prioridad: emergencia.prioridad });
-  }, [open, emergencia, reset]);
-
-  const onSubmit = handleSubmit(async (values) => {
-    try {
-      await actualizar.mutateAsync({ id: emergencia.id, data: { prioridad: values.prioridad } });
-      toast.success("Triaje actualizado.");
-      onOpenChange(false);
-    } catch (error) {
-      toast.error(getApiErrorMessage(error));
-    }
-  });
-
-  return (
-    <FormDialog
-      open={open}
-      onOpenChange={onOpenChange}
-      title={`Triaje · ${emergencia.pacienteNombre}`}
-      description={`${emergencia.numero} · ${emergencia.motivoConsulta}`}
-      icon={HeartPulse}
-      size="md"
-      onSubmit={onSubmit}
-      isSubmitting={actualizar.isPending}
-      submitLabel="Guardar triaje"
-    >
-      <div className="space-y-1.5">
-        <Label>Prioridad de triaje</Label>
-        <Controller
-          control={control}
-          name="prioridad"
-          render={({ field }) => <PrioridadSelect value={field.value} onChange={field.onChange} />}
-        />
-      </div>
-    </FormDialog>
-  );
 }
 
 export function CerrarEmergenciaDialog({ open, onOpenChange, emergencia }: EmergenciaDialogProps) {

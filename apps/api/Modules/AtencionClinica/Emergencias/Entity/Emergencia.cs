@@ -4,16 +4,6 @@ using Clinica.Api.Shared.Abstractions;
 
 namespace Clinica.Api.Modules.AtencionClinica.Emergencias.Entity;
 
-/// <summary>Prioridad de triaje: 1 es la más urgente.</summary>
-public enum PrioridadTriaje
-{
-    Resucitacion = 1,
-    Emergencia = 2,
-    Urgencia = 3,
-    MenosUrgente = 4,
-    NoUrgente = 5
-}
-
 public enum EstadoEmergencia
 {
     EnEspera = 1,
@@ -37,7 +27,6 @@ public sealed class Emergencia : AuditableEntity
     public DateTime FechaHoraIngreso { get; set; }
     public string MotivoConsulta { get; set; } = string.Empty;
 
-    public PrioridadTriaje Prioridad { get; set; }
     public EstadoEmergencia Estado { get; set; }
 
     public DateTime? FechaHoraAtencion { get; set; }

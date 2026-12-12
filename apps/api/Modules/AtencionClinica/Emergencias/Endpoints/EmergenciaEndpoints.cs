@@ -40,12 +40,6 @@ public static class EmergenciaEndpoints
             .WithName("RegistrarEmergencia")
             .Validate<RegistrarEmergenciaRequest>();
 
-        group.MapPut("/{id:int}/triaje", async (
-                int id, ActualizarTriajeRequest request, IEmergenciaService service, CancellationToken ct) =>
-                Results.Ok(await service.ActualizarTriajeAsync(id, request, ct)))
-            .WithName("ActualizarTriajeEmergencia")
-            .Validate<ActualizarTriajeRequest>();
-
         group.MapPost("/{id:int}/iniciar-atencion", async (int id, IEmergenciaService service, CancellationToken ct) =>
             Results.Ok(await service.IniciarAtencionAsync(id, ct)))
             .WithName("IniciarAtencionEmergencia");

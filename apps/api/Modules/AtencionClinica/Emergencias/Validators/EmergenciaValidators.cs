@@ -12,15 +12,6 @@ public sealed class RegistrarEmergenciaRequestValidator : AbstractValidator<Regi
             .WithMessage("La admisión no es válida.");
         RuleFor(x => x.MotivoConsulta).NotEmpty().WithMessage("El motivo de consulta es obligatorio.")
             .MaximumLength(500).WithMessage("El motivo no puede superar los 500 caracteres.");
-        RuleFor(x => x.Prioridad).IsInEnum().WithMessage("La prioridad de triaje no es válida.");
-    }
-}
-
-public sealed class ActualizarTriajeRequestValidator : AbstractValidator<ActualizarTriajeRequest>
-{
-    public ActualizarTriajeRequestValidator()
-    {
-        RuleFor(x => x.Prioridad).IsInEnum().WithMessage("La prioridad de triaje no es válida.");
     }
 }
 

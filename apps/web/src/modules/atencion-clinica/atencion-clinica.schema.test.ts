@@ -16,7 +16,7 @@ describe("schemas de atención clínica", () => {
   });
 
   it("emergencia exige paciente y motivo", () => {
-    const base = { pacienteId: "", motivoConsulta: "Trauma", prioridad: "urgencia" as const };
+    const base = { pacienteId: "", motivoConsulta: "Trauma" };
     expect(nuevaEmergenciaSchema.safeParse(base).success).toBe(false);
     expect(nuevaEmergenciaSchema.safeParse({ ...base, pacienteId: "4" }).success).toBe(true);
     expect(nuevaEmergenciaSchema.safeParse({ ...base, pacienteId: "4", motivoConsulta: " " }).success).toBe(false);

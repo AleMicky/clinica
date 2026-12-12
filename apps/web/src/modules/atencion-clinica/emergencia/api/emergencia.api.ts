@@ -1,6 +1,5 @@
 import { apiClient } from "@/lib/api/api-client";
 import type {
-  ActualizarTriajeRequest,
   CerrarEmergenciaRequest,
   EmergenciaQueryParams,
   EmergenciaResponse,
@@ -20,11 +19,6 @@ export async function getEmergencias(params?: EmergenciaQueryParams) {
 
 export async function registrarEmergencia(data: RegistrarEmergenciaRequest) {
   const r = await apiClient.post<EmergenciaResponse>("/emergencias", data);
-  return r.data;
-}
-
-export async function actualizarTriaje(id: number, data: ActualizarTriajeRequest) {
-  const r = await apiClient.put<EmergenciaResponse>(`/emergencias/${id}/triaje`, data);
   return r.data;
 }
 

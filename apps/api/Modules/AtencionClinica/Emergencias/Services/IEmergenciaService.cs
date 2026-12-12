@@ -13,7 +13,6 @@ public interface IEmergenciaService
 
     Task<EmergenciaResponse> ObtenerAsync(int id, CancellationToken ct = default);
     Task<EmergenciaResponse> RegistrarAsync(RegistrarEmergenciaRequest request, CancellationToken ct = default);
-    Task<EmergenciaResponse> ActualizarTriajeAsync(int id, ActualizarTriajeRequest request, CancellationToken ct = default);
     Task<EmergenciaResponse> IniciarAtencionAsync(int id, CancellationToken ct = default);
     Task<EmergenciaResponse> CerrarAsync(int id, CerrarEmergenciaRequest request, CancellationToken ct = default);
 }

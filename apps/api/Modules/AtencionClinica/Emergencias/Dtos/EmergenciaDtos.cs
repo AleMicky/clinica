@@ -12,12 +12,6 @@ public sealed record RegistrarEmergenciaRequest
     public int? AdmisionId { get; init; }
 
     public required string MotivoConsulta { get; init; }
-    public required PrioridadTriaje Prioridad { get; init; }
-}
-
-public sealed record ActualizarTriajeRequest
-{
-    public required PrioridadTriaje Prioridad { get; init; }
 }
 
 public sealed record CerrarEmergenciaRequest
@@ -41,7 +35,6 @@ public sealed record EmergenciaResponse : AuditableResponse
     public string NumeroHistoriaClinica { get; init; } = string.Empty;
     public DateTime FechaHoraIngreso { get; init; }
     public string MotivoConsulta { get; init; } = string.Empty;
-    public PrioridadTriaje Prioridad { get; init; }
     public EstadoEmergencia Estado { get; init; }
     public DateTime? FechaHoraAtencion { get; init; }
     public DateTime? FechaHoraEgreso { get; init; }

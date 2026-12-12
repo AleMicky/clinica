@@ -2,14 +2,6 @@ import type { PagedResult } from "../../shared/format";
 
 export type { PagedResult };
 
-/** 1 = más urgente. Coincide con el enum PrioridadTriaje de la API. */
-export type PrioridadTriaje =
-  | "resucitacion"
-  | "emergencia"
-  | "urgencia"
-  | "menosUrgente"
-  | "noUrgente";
-
 export type EstadoEmergencia = "enEspera" | "enAtencion" | "alta" | "internado" | "derivado";
 
 export interface EmergenciaResponse {
@@ -22,7 +14,6 @@ export interface EmergenciaResponse {
   numeroHistoriaClinica: string;
   fechaHoraIngreso: string;
   motivoConsulta: string;
-  prioridad: PrioridadTriaje;
   estado: EstadoEmergencia;
   fechaHoraAtencion?: string | null;
   fechaHoraEgreso?: string | null;
@@ -35,11 +26,6 @@ export interface RegistrarEmergenciaRequest {
   pacienteId: number;
   admisionId?: number | null;
   motivoConsulta: string;
-  prioridad: PrioridadTriaje;
-}
-
-export interface ActualizarTriajeRequest {
-  prioridad: PrioridadTriaje;
 }
 
 export interface CerrarEmergenciaRequest {
@@ -56,19 +42,6 @@ export interface EmergenciaQueryParams {
   estado?: EstadoEmergencia;
   soloActivas?: boolean;
 }
-
-export const PRIORIDADES: Array<{
-  value: PrioridadTriaje;
-  nivel: number;
-  label: string;
-  className: string;
-}> = [
-  { value: "resucitacion", nivel: 1, label: "I · Resucitación", className: "bg-red-600 text-white border-red-700" },
-  { value: "emergencia", nivel: 2, label: "II · Emergencia", className: "bg-orange-500 text-white border-orange-600" },
-  { value: "urgencia", nivel: 3, label: "III · Urgencia", className: "bg-yellow-400 text-yellow-950 border-yellow-500" },
-  { value: "menosUrgente", nivel: 4, label: "IV · Menos urgente", className: "bg-green-500 text-white border-green-600" },
-  { value: "noUrgente", nivel: 5, label: "V · No urgente", className: "bg-sky-500 text-white border-sky-600" },
-];
 
 export const ESTADOS_EMERGENCIA: Record<EstadoEmergencia, string> = {
   enEspera: "En espera",

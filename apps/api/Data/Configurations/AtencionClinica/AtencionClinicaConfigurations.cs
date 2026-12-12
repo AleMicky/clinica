@@ -71,12 +71,11 @@ public sealed class EmergenciaConfiguration : AuditableEntityConfiguration<Emerg
         builder.Property(x => x.Numero).HasMaxLength(30).IsRequired();
         builder.Property(x => x.FechaHoraIngreso).IsRequired();
         builder.Property(x => x.MotivoConsulta).HasMaxLength(500).IsRequired();
-        builder.Property(x => x.Prioridad).IsRequired();
         builder.Property(x => x.Estado).IsRequired();
         builder.Property(x => x.Conducta).HasMaxLength(500);
 
         builder.HasIndex(x => x.Numero).IsUnique();
-        builder.HasIndex(x => new { x.Estado, x.Prioridad });
+        builder.HasIndex(x => new { x.Estado, x.FechaHoraIngreso });
         builder.HasIndex(x => x.PacienteId);
 
         builder.HasOne(x => x.Admision).WithMany().HasForeignKey(x => x.AdmisionId).OnDelete(DeleteBehavior.Restrict);

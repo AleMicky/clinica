@@ -123,23 +123,21 @@ public sealed class AtencionClinicaTests : IDisposable
 
     // ===================== Emergencias =====================
 
-    private Task<EmergenciaResponse> RegistrarEmergenciaAsync(int pacienteId, PrioridadTriaje prioridad) =>
+    private Task<EmergenciaResponse> RegistrarEmergenciaAsync(int pacienteId) =>
         Emergencias.RegistrarAsync(new RegistrarEmergenciaRequest
         {
             PacienteId = pacienteId,
-            MotivoConsulta = "Dolor torácico",
-            Prioridad = prioridad
+            MotivoConsulta = "Dolor torácico"
         });
 
     [Fact]
-    public async Task Registrar_deja_la_emergencia_en_espera_con_su_triaje()
+    public async Task Registrar_deja_la_emergencia_en_espera()
     {
         var e = await EscenarioClinica.CrearAsync(_app);
 
-        var emergencia = await RegistrarEmergenciaAsync(e.PacienteId, PrioridadTriaje.Emergencia);
+        var emergencia = await RegistrarEmergenciaAsync(e.PacienteId);
 
         Assert.Equal(EstadoEmergencia.EnEspera, emergencia.Estado);
-        Assert.Equal(PrioridadTriaje.Emergencia, emergencia.Prioridad);
         Assert.Null(emergencia.AdmisionId);
         Assert.StartsWith("EME", emergencia.Numero);
     }
@@ -149,7 +147,7 @@ public sealed class AtencionClinicaTests : IDisposable
     {
         var e = await EscenarioClinica.CrearAsync(_app);
         var cama = await NuevaCamaAsync("C-9");
-        var emergencia = await RegistrarEmergenciaAsync(e.PacienteId, PrioridadTriaje.Resucitacion);
+        var emergencia = await RegistrarEmergenciaAsync(e.PacienteId);
         await Emergencias.IniciarAtencionAsync(emergencia.Id);
 
         var cerrada = await Emergencias.CerrarAsync(emergencia.Id,
@@ -164,7 +162,7 @@ public sealed class AtencionClinicaTests : IDisposable
     public async Task El_flujo_va_de_espera_a_atencion_y_luego_se_cierra_con_una_conducta()
     {
         var e = await EscenarioClinica.CrearAsync(_app);
-        var emergencia = await RegistrarEmergenciaAsync(e.PacienteId, PrioridadTriaje.Urgencia);
+        var emergencia = await RegistrarEmergenciaAsync(e.PacienteId);
 
         await Assert.ThrowsAsync<ConflictException>(() =>
             Emergencias.CerrarAsync(emergencia.Id, new CerrarEmergenciaRequest { Estado = EstadoEmergencia.Alta, Conducta = "x" }));
@@ -185,7 +183,7 @@ public sealed class AtencionClinicaTests : IDisposable
     public async Task El_estado_final_debe_ser_alta_internado_o_derivado()
     {
         var e = await EscenarioClinica.CrearAsync(_app);
-        var emergencia = await RegistrarEmergenciaAsync(e.PacienteId, PrioridadTriaje.Urgencia);
+        var emergencia = await RegistrarEmergenciaAsync(e.PacienteId);
         await Emergencias.IniciarAtencionAsync(emergencia.Id);
 
         await Assert.ThrowsAsync<ConflictException>(() =>
@@ -197,23 +195,21 @@ public sealed class AtencionClinicaTests : IDisposable
     public async Task Un_paciente_no_puede_tener_dos_emergencias_en_curso()
     {
         var e = await EscenarioClinica.CrearAsync(_app);
-        await RegistrarEmergenciaAsync(e.PacienteId, PrioridadTriaje.Urgencia);
+        await RegistrarEmergenciaAsync(e.PacienteId);
 
         await Assert.ThrowsAsync<ConflictException>(() =>
-            RegistrarEmergenciaAsync(e.PacienteId, PrioridadTriaje.Emergencia));
+            RegistrarEmergenciaAsync(e.PacienteId));
     }
 
     [Fact]
-    public async Task La_cola_de_activas_ordena_por_prioridad_y_excluye_las_cerradas()
+    public async Task La_cola_de_activas_ordena_por_llegada_y_excluye_las_cerradas()
     {
         var e = await EscenarioClinica.CrearAsync(_app);
-        var emergencia = await RegistrarEmergenciaAsync(e.PacienteId, PrioridadTriaje.NoUrgente);
+        var emergencia = await RegistrarEmergenciaAsync(e.PacienteId);
 
         var cola = await Emergencias.ListarAsync(new PaginationRequest(), null, null, soloActivas: true);
         Assert.Single(cola.Items);
 
-        await Emergencias.ActualizarTriajeAsync(emergencia.Id,
-            new ActualizarTriajeRequest { Prioridad = PrioridadTriaje.Resucitacion });
         await Emergencias.IniciarAtencionAsync(emergencia.Id);
         await Emergencias.CerrarAsync(emergencia.Id,
             new CerrarEmergenciaRequest { Estado = EstadoEmergencia.Derivado, Conducta = "Derivado a otro centro" });
@@ -221,7 +217,7 @@ public sealed class AtencionClinicaTests : IDisposable
         var colaVacia = await Emergencias.ListarAsync(new PaginationRequest(), null, null, soloActivas: true);
         Assert.Empty(colaVacia.Items);
         var historial = await Emergencias.ListarAsync(new PaginationRequest(), null, EstadoEmergencia.Derivado, false);
-        Assert.Equal(PrioridadTriaje.Resucitacion, historial.Items.Single().Prioridad);
+        Assert.Equal(emergencia.Id, historial.Items.Single().Id);
     }
 
     // ===================== Emergencia → Internación =====================
@@ -231,7 +227,7 @@ public sealed class AtencionClinicaTests : IDisposable
     {
         var e = await EscenarioClinica.CrearAsync(_app);
         var cama = await NuevaCamaAsync("C-1");
-        var emergencia = await RegistrarEmergenciaAsync(e.PacienteId, PrioridadTriaje.Emergencia);
+        var emergencia = await RegistrarEmergenciaAsync(e.PacienteId);
         await Emergencias.IniciarAtencionAsync(emergencia.Id);
 
         var cerrada = await Emergencias.CerrarAsync(emergencia.Id, new CerrarEmergenciaRequest
@@ -256,7 +252,7 @@ public sealed class AtencionClinicaTests : IDisposable
     public async Task Internar_desde_emergencia_exige_una_cama_disponible_y_no_cierra_si_falla()
     {
         var e = await EscenarioClinica.CrearAsync(_app);
-        var emergencia = await RegistrarEmergenciaAsync(e.PacienteId, PrioridadTriaje.Emergencia);
+        var emergencia = await RegistrarEmergenciaAsync(e.PacienteId);
         await Emergencias.IniciarAtencionAsync(emergencia.Id);
 
         await Assert.ThrowsAsync<ConflictException>(() => Emergencias.CerrarAsync(emergencia.Id,

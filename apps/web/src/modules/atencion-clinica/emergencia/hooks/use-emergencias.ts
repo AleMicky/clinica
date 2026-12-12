@@ -2,7 +2,6 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  actualizarTriaje,
   cerrarEmergencia,
   emergenciaKeys,
   getEmergencias,
@@ -10,7 +9,6 @@ import {
   registrarEmergencia,
 } from "../api/emergencia.api";
 import type {
-  ActualizarTriajeRequest,
   CerrarEmergenciaRequest,
   EmergenciaQueryParams,
   RegistrarEmergenciaRequest,
@@ -34,14 +32,6 @@ export function useRegistrarEmergencia() {
   const invalidar = useInvalidar();
   return useMutation({
     mutationFn: (d: RegistrarEmergenciaRequest) => registrarEmergencia(d),
-    onSuccess: invalidar,
-  });
-}
-
-export function useActualizarTriaje() {
-  const invalidar = useInvalidar();
-  return useMutation({
-    mutationFn: (v: { id: number; data: ActualizarTriajeRequest }) => actualizarTriaje(v.id, v.data),
     onSuccess: invalidar,
   });
 }

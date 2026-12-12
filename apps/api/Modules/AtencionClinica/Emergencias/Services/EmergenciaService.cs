@@ -15,7 +15,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Clinica.Api.Modules.AtencionClinica.Emergencias.Services;
 
 /// <summary>
-/// Emergencias: triaje y atención. EnEspera → EnAtencion → Alta | Internado | Derivado.
+/// Emergencias: atención. EnEspera → EnAtencion → Alta | Internado | Derivado.
 /// </summary>
 public sealed class EmergenciaService(
     AppDbContext dbContext,
@@ -49,9 +49,9 @@ public sealed class EmergenciaService(
 
         var total = await query.CountAsync(ct);
 
-        // Cola: más urgente primero y, a igual prioridad, quien llegó antes. Historial: lo más reciente primero.
+        // Cola: quien llegó antes primero. Historial: lo más reciente primero.
         var ordenada = soloActivas
-            ? query.OrderBy(x => x.Prioridad).ThenBy(x => x.FechaHoraIngreso)
+            ? query.OrderBy(x => x.FechaHoraIngreso)
             : query.OrderByDescending(x => x.FechaHoraIngreso);
 
         var items = await ordenada
@@ -130,7 +130,6 @@ public sealed class EmergenciaService(
             PacienteId = pacienteId,
             FechaHoraIngreso = fecha,
             MotivoConsulta = request.MotivoConsulta.Trim(),
-            Prioridad = request.Prioridad,
             Estado = EstadoEmergencia.EnEspera,
             Activo = true
         };
@@ -140,17 +139,6 @@ public sealed class EmergenciaService(
         await tx.CommitAsync(ct);
 
         return await ObtenerAsync(entity.Id, ct);
-    }
-
-    public async Task<EmergenciaResponse> ActualizarTriajeAsync(
-        int id, ActualizarTriajeRequest request, CancellationToken ct = default)
-    {
-        var entity = await ObtenerEnCursoAsync(id, ct);
-
-        entity.Prioridad = request.Prioridad;
-
-        await dbContext.SaveChangesAsync(ct);
-        return await ObtenerAsync(id, ct);
     }
 
     public async Task<EmergenciaResponse> IniciarAtencionAsync(int id, CancellationToken ct = default)
@@ -243,7 +231,6 @@ public sealed class EmergenciaService(
         NumeroHistoriaClinica = x.Paciente.NumeroHistoriaClinica,
         FechaHoraIngreso = x.FechaHoraIngreso,
         MotivoConsulta = x.MotivoConsulta,
-        Prioridad = x.Prioridad,
         Estado = x.Estado,
         FechaHoraAtencion = x.FechaHoraAtencion,
         FechaHoraEgreso = x.FechaHoraEgreso,

@@ -105,7 +105,7 @@ Roles sembrados en `RolNombres`, con visibilidad sobre todas las cajas (`VisionG
 
 ## Roles de enfermería y emergencias
 
-Sembrados en `RolNombres`. `INTERNACION` y `EMERGENCIAS` son las opciones de menú de las pantallas `/atencion/internacion` (ingresos, traslados, altas y notas de enfermería) y `/atencion/emergencias` (triaje y atención) del grupo "Atención Clínica". Consultan pacientes (EMERGENCIAS también puede registrarlos desde el formulario de emergencia) y stock por lectura compartida (`LecturaPacientes`, `LecturaStock`) y consumen insumos con CONSUMOS_INTERNOS.
+Sembrados en `RolNombres`. `INTERNACION` y `EMERGENCIAS` son las opciones de menú de las pantallas `/atencion/internacion` (ingresos, traslados, altas y notas de enfermería) y `/atencion/emergencias` (atención de emergencias) del grupo "Atención Clínica". Consultan pacientes (EMERGENCIAS también puede registrarlos desde el formulario de emergencia) y stock por lectura compartida (`LecturaPacientes`, `LecturaStock`) y consumen insumos con CONSUMOS_INTERNOS.
 
 - `ENFERMERIA_QUIROFANO`: QUIROFANO_CIRUGIAS (operar cirugías) y CONSUMOS_INTERNOS.
 - `ENFERMERIA_INTERNACION`: INTERNACION, CAMAS (pantalla `/atencion/camas`, gestión de camas) y CONSUMOS_INTERNOS.

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { CheckCircle2, ClipboardPlus, HeartPulse, Play, Siren, Stethoscope } from "lucide-react";
+import { CheckCircle2, ClipboardPlus, HeartPulse, Play, Siren } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -13,13 +13,11 @@ import { formatDatetime } from "../../shared/format";
 import { useEmergencias, useIniciarAtencion } from "../hooks/use-emergencias";
 import {
   ESTADOS_EMERGENCIA,
-  PRIORIDADES,
   type EmergenciaResponse,
 } from "../types/emergencia.types";
 import {
   CerrarEmergenciaDialog,
   NuevaEmergenciaDialog,
-  TriajeDialog,
 } from "./emergencia-dialogs";
 
 type Vista = "cola" | "historial";
@@ -35,7 +33,6 @@ export function EmergenciaModuleView() {
   const [search, setSearch] = React.useState("");
 
   const [nuevaOpen, setNuevaOpen] = React.useState(false);
-  const [triaje, setTriaje] = React.useState<EmergenciaResponse | null>(null);
   const [cerrando, setCerrando] = React.useState<EmergenciaResponse | null>(null);
 
   const iniciar = useIniciarAtencion();
@@ -68,7 +65,7 @@ export function EmergenciaModuleView() {
           <div>
             <h1 className="text-base font-bold tracking-tight">Emergencias</h1>
             <p className="text-[11px] text-muted-foreground">
-              Triaje y atención. La cola se ordena por prioridad y hora de llegada.
+              Atención de pacientes. La cola se ordena por hora de llegada.
             </p>
           </div>
         </div>
@@ -126,7 +123,6 @@ export function EmergenciaModuleView() {
       ) : (
         <div className="space-y-2.5">
           {items.map((e) => {
-            const prioridad = PRIORIDADES.find((p) => p.value === e.prioridad) ?? PRIORIDADES[2];
             const activa = e.estado === "enEspera" || e.estado === "enAtencion";
             return (
               <div
@@ -134,14 +130,8 @@ export function EmergenciaModuleView() {
                 className="p-3.5 rounded-xl border border-border/70 bg-card flex flex-col lg:flex-row lg:items-center justify-between gap-3"
               >
                 <div className="flex items-start gap-3 min-w-0 flex-1">
-                  <div
-                    className={cn(
-                      "size-10 rounded-xl flex items-center justify-center font-bold text-base shrink-0 border",
-                      prioridad.className
-                    )}
-                    title={prioridad.label}
-                  >
-                    {prioridad.nivel}
+                  <div className="size-10 rounded-xl flex items-center justify-center shrink-0 border bg-red-500/10 text-red-600 border-red-500/20">
+                    <HeartPulse className="size-5" />
                   </div>
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
@@ -167,10 +157,6 @@ export function EmergenciaModuleView() {
 
                 {activa && (
                   <div className="flex flex-wrap gap-1.5 shrink-0">
-                    <Button size="sm" variant="outline" className="h-7 px-2 text-xs gap-1" onClick={() => setTriaje(e)}>
-                      <Stethoscope className="size-3.5" />
-                      Triaje
-                    </Button>
                     {e.estado === "enEspera" ? (
                       <Button size="sm" className="h-7 px-2 text-xs gap-1" disabled={iniciar.isPending} onClick={() => handleIniciar(e)}>
                         <Play className="size-3.5" />
@@ -204,7 +190,6 @@ export function EmergenciaModuleView() {
       />
 
       {nuevaOpen && <NuevaEmergenciaDialog open onOpenChange={setNuevaOpen} />}
-      {triaje && <TriajeDialog open onOpenChange={(o) => !o && setTriaje(null)} emergencia={triaje} />}
       {cerrando && (
         <CerrarEmergenciaDialog open onOpenChange={(o) => !o && setCerrando(null)} emergencia={cerrando} />
       )}

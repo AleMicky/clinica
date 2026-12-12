@@ -1430,9 +1430,6 @@ namespace Clinica.Api.Migrations
                     b.Property<int>("PacienteId")
                         .HasColumnType("int");
 
-                    b.Property<int>("Prioridad")
-                        .HasColumnType("int");
-
                     b.HasKey("Id");
 
                     b.HasIndex("AdmisionId");
@@ -1442,7 +1439,7 @@ namespace Clinica.Api.Migrations
 
                     b.HasIndex("PacienteId");
 
-                    b.HasIndex("Estado", "Prioridad");
+                    b.HasIndex("Estado", "FechaHoraIngreso");
 
                     b.ToTable("Emergencias", (string)null);
                 });
