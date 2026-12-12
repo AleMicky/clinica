@@ -774,7 +774,7 @@ export function VentaFormDialog({
 }: Readonly<VentaFormDialogProps>) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-3xl w-full max-h-[92vh] flex flex-col p-0 border-border/80 shadow-2xl overflow-hidden">
+      <DialogContent className="sm:max-w-4xl w-full max-h-[92vh] flex flex-col p-0 border-border/80 shadow-2xl overflow-hidden">
         {open && (
           <VentaFormContent
             onClose={() => onOpenChange(false)}

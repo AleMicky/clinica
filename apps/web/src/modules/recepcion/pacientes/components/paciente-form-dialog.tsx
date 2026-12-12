@@ -179,7 +179,7 @@ export function PacienteFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-3xl md:max-w-4xl lg:max-w-4xl w-[95vw] max-h-[88vh] flex flex-col p-0 gap-0 overflow-hidden rounded-xl border border-border/80 shadow-xl bg-card">
+      <DialogContent className="sm:max-w-5xl md:max-w-5xl lg:max-w-5xl w-[95vw] max-h-[88vh] flex flex-col p-0 gap-0 overflow-hidden rounded-xl border border-border/80 shadow-xl bg-card">
         {/* Header Compacto y Elegante */}
         <DialogHeader className="px-4 py-3 sm:px-5 sm:py-3.5 border-b border-border/70 bg-muted/20 shrink-0">
           <div className="flex items-center justify-between gap-3">

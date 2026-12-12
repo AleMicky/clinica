@@ -290,7 +290,7 @@ export function MedicoFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-2xl p-5 sm:p-6 max-h-[90vh] flex flex-col gap-4 overflow-hidden">
+      <DialogContent className="sm:max-w-4xl p-5 sm:p-6 max-h-[90vh] flex flex-col gap-4 overflow-hidden">
         {/* CABECERA MODAL */}
         <DialogHeader className="space-y-1 pb-2 border-b shrink-0">
           <div className="flex items-center gap-2.5">

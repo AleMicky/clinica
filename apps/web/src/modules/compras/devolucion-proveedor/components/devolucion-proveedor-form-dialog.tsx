@@ -205,7 +205,7 @@ export function DevolucionProveedorFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-4xl lg:max-w-5xl max-h-[92vh] flex flex-col p-4 sm:p-5 overflow-hidden">
+      <DialogContent className="sm:max-w-5xl lg:max-w-5xl max-h-[92vh] flex flex-col p-4 sm:p-5 overflow-hidden">
         {/* Header */}
         <DialogHeader className="pb-2.5 border-b border-border/40 shrink-0">
           <div className="flex items-center justify-between">

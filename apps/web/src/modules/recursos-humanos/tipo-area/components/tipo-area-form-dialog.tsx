@@ -125,7 +125,7 @@ export function TipoAreaFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md p-5 sm:p-6">
+      <DialogContent className="sm:max-w-3xl p-5 sm:p-6">
         <DialogHeader className="space-y-1.5">
           <DialogTitle className="flex items-center gap-2.5 text-base sm:text-lg font-bold">
             <div className="flex size-8.5 items-center justify-center rounded-lg bg-primary/10 text-primary shrink-0 shadow-2xs">

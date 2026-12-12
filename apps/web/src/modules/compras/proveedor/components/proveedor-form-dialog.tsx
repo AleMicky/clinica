@@ -179,7 +179,7 @@ export function ProveedorFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-[760px] md:max-w-[820px] p-0 overflow-hidden">
+      <DialogContent className="sm:max-w-4xl md:max-w-4xl p-0 overflow-hidden">
         <DialogHeader className="px-5 py-3.5 border-b border-border/60 bg-muted/20">
           <div className="flex items-center gap-3">
             <div className="size-8 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">

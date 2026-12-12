@@ -1115,7 +1115,7 @@ export function TurnoCajaFormDialog({
     >
       <DialogContent
         initialFocus={false}
-        className="max-w-2xl max-h-[90vh] overflow-y-auto p-0 gap-0 border-border/80 shadow-lg"
+        className="max-w-4xl max-h-[90vh] overflow-y-auto p-0 gap-0 border-border/80 shadow-lg"
       >
         <TurnoCajaDialogHeader isClosing={isClosing} />
 

@@ -224,7 +224,7 @@ export function OpcionMenuFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-2xl w-full max-h-[90vh] overflow-y-auto p-0 gap-0 rounded-2xl border border-border/80 shadow-2xl bg-card">
+      <DialogContent className="sm:max-w-3xl w-full max-h-[90vh] overflow-y-auto p-0 gap-0 rounded-2xl border border-border/80 shadow-2xl bg-card">
         {/* Header */}
         <DialogHeader className="p-5 bg-gradient-to-r from-card via-card to-primary/5 border-b border-border/60">
           <div className="flex items-center gap-3">

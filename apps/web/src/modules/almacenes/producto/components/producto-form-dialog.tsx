@@ -1272,7 +1272,7 @@ export function ProductoFormDialog({
           "p-6 transition-all duration-200 overflow-y-auto max-h-[92vh]",
           activeTab === "bulk" && !isEditing
             ? "sm:max-w-[95vw] lg:max-w-6xl w-full"
-            : "sm:max-w-xl"
+            : "sm:max-w-3xl lg:max-w-4xl w-full"
         )}
       >
         <DialogHeader className="space-y-1">

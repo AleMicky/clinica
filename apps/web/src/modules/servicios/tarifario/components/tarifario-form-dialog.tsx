@@ -150,7 +150,7 @@ export function TarifarioFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg p-6">
+      <DialogContent className="sm:max-w-4xl p-6">
         <DialogHeader className="space-y-1">
           <DialogTitle className="flex items-center gap-2 text-xl">
             <div className="flex size-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
