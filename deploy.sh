@@ -12,6 +12,13 @@ if [ ! -f .env ]; then
     echo "📌 POR FAVOR EDITA EL ARCHIVO .env CON TUS CREDENCIALES ANTES DE CONTINUAR."
 fi
 
+# 1b. Generar JWT_SECRET_KEY si falta o está vacía (nunca se versiona ni se reutiliza entre entornos)
+if ! grep -q '^JWT_SECRET_KEY=.\+' .env; then
+    echo "🔑 Generando JWT_SECRET_KEY en .env..."
+    sed '/^JWT_SECRET_KEY=/d' .env > .env.tmp && mv .env.tmp .env
+    printf 'JWT_SECRET_KEY=%s\n' "$(openssl rand -base64 48)" >> .env
+fi
+
 # 2. Remover contenedores previos con conflicto de nombres si existen
 echo "🧹 Limpiando contenedores antiguos..."
 docker rm -f clinica-api clinica-web 2>/dev/null || true

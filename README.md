@@ -39,7 +39,7 @@ Monorepo del sistema integral de gestión hospitalaria y clínica, compuesto por
    ```bash
    cp .env.example .env
    ```
-2. Asegúrate de que `SQLSERVER_PASSWORD` en `.env` coincida con la contraseña configurada en `apps/api/appsettings.Development.json`.
+2. Define `SQLSERVER_PASSWORD` y `JWT_SECRET_KEY` en `.env` (`openssl rand -base64 48` genera una clave). El compose no arranca si faltan.
 3. Levanta el contenedor de SQL Server:
    ```bash
    docker compose up -d sqlserver
@@ -47,11 +47,22 @@ Monorepo del sistema integral de gestión hospitalaria y clínica, compuesto por
 
 ### 2. Backend (`apps/api`)
 
+Los secretos **no** están en el repositorio. En desarrollo se guardan con *user-secrets* (fuera del repo):
+
 ```bash
 cd apps/api
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=localhost,1433;Database=ClinicaDb;User Id=sa;Password=<la de .env>;TrustServerCertificate=True;Encrypt=False"
+dotnet user-secrets set "Jwt:SecretKey" "$(openssl rand -base64 48)"
+```
+
+Luego:
+
+```bash
 dotnet ef database update
 dotnet run
 ```
+
+La API no arranca si falta `Jwt:SecretKey` (mínimo 32 bytes) o la cadena de conexión.
 - **API Base URL**: `http://localhost:5011/api/v1`
 - **Documentación Scalar UI**: `http://localhost:5011/scalar/v1`
 
@@ -63,6 +74,17 @@ bun install
 bun dev
 ```
 - **Web App**: `http://localhost:3000`
+
+## 🔐 Configuración y secretos
+
+| Dato | Desarrollo | Producción / Docker |
+| :--- | :--- | :--- |
+| Cadena de conexión | user-secrets `ConnectionStrings:DefaultConnection` | variable `CONNECTION_STRING` (`.env`) |
+| Clave JWT | user-secrets `Jwt:SecretKey` | variable `JWT_SECRET_KEY` (`.env`); `deploy.sh` la genera si falta |
+| Contraseña de SQL Server | `.env` → `SQLSERVER_PASSWORD` | `.env` |
+
+Nunca subas `.env` ni pongas claves en `appsettings*.json`: una prueba automática falla si lo haces.
+Usa una clave JWT distinta en cada entorno; cambiarla cierra todas las sesiones activas.
 
 ## 🧪 Pruebas
 

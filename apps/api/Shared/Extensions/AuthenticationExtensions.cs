@@ -43,8 +43,9 @@ public static class AuthenticationExtensions
     {
         services.Configure<JwtOptions>(configuration.GetSection(JwtOptions.SectionName));
 
-        var jwt = configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>()
-                  ?? throw new InvalidOperationException("No se encontró la configuración Jwt.");
+        var jwt = JwtOptionsValidator.Validate(
+            configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>()
+            ?? throw new InvalidOperationException("No se encontró la configuración Jwt."));
 
         services.AddAuthentication(options =>
             {

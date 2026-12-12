@@ -10,7 +10,7 @@ services:
     environment:
       ACCEPT_EULA: "Y"
       MSSQL_PID: Express
-      MSSQL_SA_PASSWORD: ${SQLSERVER_PASSWORD:-YourSecurePasswordHere!}
+      MSSQL_SA_PASSWORD: ${SQLSERVER_PASSWORD:?Defina SQLSERVER_PASSWORD en el archivo .env}
 
     ports:
       - "${SQLSERVER_PORT:-1433}:1433"
@@ -19,7 +19,7 @@ services:
       - sqlserver_data:/var/opt/mssql
 
     healthcheck:
-      test: [ "CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P '${SQLSERVER_PASSWORD:-YourSecurePasswordHere!}' -C -Q 'SELECT 1' || exit 1" ]
+      test: [ "CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P '${SQLSERVER_PASSWORD}' -C -Q 'SELECT 1' || exit 1" ]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -36,7 +36,8 @@ services:
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
       - RunSeeds=${RUN_SEEDS:-true}
-      - ConnectionStrings__DefaultConnection=Server=sqlserver,1433;Database=ClinicaDb;User Id=sa;Password=${SQLSERVER_PASSWORD:-YourSecurePasswordHere!};TrustServerCertificate=True;
+      - Jwt__SecretKey=${JWT_SECRET_KEY:?Defina JWT_SECRET_KEY en el archivo .env (openssl rand -base64 48)}
+      - ConnectionStrings__DefaultConnection=Server=sqlserver,1433;Database=ClinicaDb;User Id=sa;Password=${SQLSERVER_PASSWORD:?Defina SQLSERVER_PASSWORD en el archivo .env};TrustServerCertificate=True;
     depends_on:
       sqlserver:
         condition: service_healthy

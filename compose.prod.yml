@@ -13,8 +13,9 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       RunSeeds: ${RUN_SEEDS:-true}
+      Jwt__SecretKey: ${JWT_SECRET_KEY:?Defina JWT_SECRET_KEY en el archivo .env (openssl rand -base64 48)}
       Database__MigrateOnStartup: ${MIGRATE_ON_STARTUP:-true}
-      ConnectionStrings__DefaultConnection: ${CONNECTION_STRING:-Server=host.docker.internal,1433;Database=ClinicaDb;User Id=sa;Password=YourSecurePasswordHere!;TrustServerCertificate=True;}
+      ConnectionStrings__DefaultConnection: ${CONNECTION_STRING:?Defina CONNECTION_STRING en el archivo .env}
       Cors__AllowedOrigins__0: http://157.173.99.216:8084
 
     extra_hosts:
