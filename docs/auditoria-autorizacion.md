@@ -8,8 +8,8 @@ Generada leyendo `Modules/**/*Endpoints.cs` en `apps/api`. **Estado: implementad
 
 ## Hallazgos clave
 
-1. El menú es **dinámico**: `RolOpcionMenu` (BD) asigna opciones a cada rol y el administrador lo edita desde la UI. Solo `ADMINISTRADOR` y `CAJA` tienen asignaciones sembradas; los demás roles (RECEPCION, FARMACIA, ALMACEN, RECURSOS_HUMANOS) se configuran en la BD. Un mapeo fijo rol→módulo en código contradiría esa configuración.
-2. Hoy el servidor solo distingue admin / no admin en unos pocos servicios (`IsAdministrador` en Admisión, Empleado y Dispensación; `IsAdministradorCaja` en Cajas), para filtrar datos propios, no para bloquear endpoints.
+1. El menú es **dinámico**: `RolOpcionMenu` (BD) asigna opciones a cada rol y el administrador lo edita desde la UI. Solo `ADMINISTRADOR`, `CAJA`, `CAJA_CENTRAL` y `TESORERIA` tienen asignaciones sembradas; los demás roles (RECEPCION, FARMACIA, ALMACEN, RECURSOS_HUMANOS) se configuran en la BD. Un mapeo fijo rol→módulo en código contradiría esa configuración.
+2. Hoy el servidor solo distingue admin / no admin en unos pocos servicios (`IsAdministrador` en Admisión, Empleado y Dispensación; `IsAdministradorCaja` en Cajas, que además del administrador cubre `ADMIN_CAJA`, `CAJA_CENTRAL` y `TESORERIA`: ven todas las cajas), para filtrar datos propios, no para bloquear endpoints.
 3. Hay lecturas de catálogos compartidas entre módulos (monedas, métodos de pago, pacientes, productos, servicios, almacenes, etc. se consultan desde formularios de otros módulos), así que no todo `GET` puede exigir la opción de menú de su módulo.
 
 ## Tabla endpoint → opción de menú propuesta
@@ -33,14 +33,14 @@ Generada leyendo `Modules/**/*Endpoints.cs` en `apps/api`. **Estado: implementad
 | Almacenes | `/reservas-stock` | 9 | 2 | 7 | Solo autenticado | EXISTENCIAS, FARMACIA_DISPENSACIONES |
 | Almacenes | `/tipos-movimiento-inventario` | 5 | 2 | 3 | Solo autenticado | TIPOS_MOVIMIENTO |
 | Almacenes | `/transferencias-almacen` | 10 | 2 | 8 | Solo autenticado | TRANSFERENCIAS_ALMACEN |
-| Cajas | `/arqueos-caja` | 4 | 3 | 1 | Solo autenticado | ARQUEOS_CIERRES |
+| Cajas | `/arqueos-caja` | 4 | 3 | 1 | Solo autenticado | ARQUEOS_CIERRES (lectura también REPORTES_COBROS, LIQUIDACIONES) |
 | Cajas | `/cajas` | 6 | 2 | 4 | Solo autenticado | PUNTOS_CAJA |
-| Cajas | `/cobros` | 7 | 4 | 3 | Solo autenticado | COBROS, REPORTES_COBROS |
+| Cajas | `/cobros` | 7 | 4 | 3 | Solo autenticado | COBROS, REPORTES_COBROS (lectura también LIQUIDACIONES) |
 | Cajas | `/devoluciones-cobro` | 5 | 2 | 3 | Solo autenticado | COBROS |
-| Cajas | `/movimientos-caja` | 6 | 4 | 2 | Solo autenticado | MOVIMIENTOS_CAJA, REPORTES_MOVIMIENTOS |
+| Cajas | `/movimientos-caja` | 6 | 4 | 2 | Solo autenticado | MOVIMIENTOS_CAJA, REPORTES_MOVIMIENTOS (lectura también LIQUIDACIONES) |
 | Cajas | `/movimientos-caja/conceptos` | 5 | 2 | 3 | Solo autenticado | TIPOS_MOVIMIENTO_CAJA |
 | Cajas | `/movimientos-caja/tipos` | 5 | 2 | 3 | Solo autenticado | TIPOS_MOVIMIENTO_CAJA |
-| Cajas | `/turnos-caja` | 10 | 7 | 3 | Solo autenticado | MI_TURNO_CAJA, TUR-CA |
+| Cajas | `/turnos-caja` | 10 | 7 | 3 | Solo autenticado | MI_TURNO_CAJA, TUR-CA (lectura también REPORTES_COBROS, REPORTES_MOVIMIENTOS, LIQUIDACIONES) |
 | Compras | `/cotizaciones-compra` | 9 | 2 | 7 | Solo autenticado | COTIZACIONES_COMPRA |
 | Compras | `/devoluciones-proveedor` | 10 | 2 | 8 | Solo autenticado | DEVOLUCIONES_PROVEEDOR |
 | Compras | `/ordenes-compra` | 10 | 2 | 8 | Solo autenticado | ORDENES_COMPRA |
@@ -90,3 +90,11 @@ Generada leyendo `Modules/**/*Endpoints.cs` en `apps/api`. **Estado: implementad
 - **Lectura de catálogos de referencia** (monedas, métodos de pago, unidades de medida, catálogos, pacientes, servicios, productos, almacenes, proveedores, cargos, áreas, especialidades): cualquier usuario autenticado.
 - Datos propios (`/auth/*`, `/menu`, `/notificaciones`): solo autenticado.
 - Se mantienen los filtros por usuario que ya hace el servicio (cajero ve su turno, etc.).
+
+## Roles de caja central y tesorería
+
+Roles sembrados en `RolNombres`, con visibilidad sobre todas las cajas (`VisionGlobalCaja`). Lo que pueden hacer lo fija el menú asignado en `RolOpcionMenuSeed`:
+
+- `CAJA_CENTRAL`: COBROS, REPORTES_COBROS, ARQUEOS_CIERRES, MI_TURNO_CAJA, TUR-CA, MOVIMIENTOS_CAJA, REPORTES_MOVIMIENTOS y LIQUIDACIONES.
+- `TESORERIA`: solo consulta; REPORTES_VENTAS, REPORTES_COBROS, REPORTES_MOVIMIENTOS y LIQUIDACIONES, sin opciones de escritura de caja.
+- `LIQUIDACIONES` es solo un permiso (opción de menú sin ruta ni pantalla). Se usa como lectura en turnos, cobros, arqueos y movimientos.
