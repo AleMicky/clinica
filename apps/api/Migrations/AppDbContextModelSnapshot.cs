@@ -1756,6 +1756,91 @@ namespace Clinica.Api.Migrations
                     b.ToTable("DevolucionesCobro", (string)null);
                 });
 
+            modelBuilder.Entity("Clinica.Api.Modules.Cajas.Liquidacion.Entity.Liquidacion", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Activo")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<int>("ArqueoCajaId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("CreadoPor")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<decimal?>("Diferencia")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("Estado")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("FechaCreacion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("FechaHora")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("FechaLiquidacion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("FechaModificacion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("LiquidadoPor")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("ModificadoPor")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<decimal>("MontoArqueado")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("MontoRecibido")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("MotivoAnulacion")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Numero")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("Observacion")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int>("TurnoCajaId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ArqueoCajaId");
+
+                    b.HasIndex("Estado");
+
+                    b.HasIndex("Numero")
+                        .IsUnique();
+
+                    b.HasIndex("TurnoCajaId");
+
+                    b.ToTable("Liquidaciones", (string)null);
+                });
+
             modelBuilder.Entity("Clinica.Api.Modules.Cajas.MovimientoCaja.Entity.ConceptoMovimientoCaja", b =>
                 {
                     b.Property<int>("Id")
@@ -5855,6 +5940,25 @@ namespace Clinica.Api.Migrations
                     b.Navigation("MetodoPago");
 
                     b.Navigation("Moneda");
+
+                    b.Navigation("TurnoCaja");
+                });
+
+            modelBuilder.Entity("Clinica.Api.Modules.Cajas.Liquidacion.Entity.Liquidacion", b =>
+                {
+                    b.HasOne("Clinica.Api.Modules.Cajas.ArqueoCaja.Entity.ArqueoCaja", "ArqueoCaja")
+                        .WithMany()
+                        .HasForeignKey("ArqueoCajaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Clinica.Api.Modules.Cajas.TurnoCaja.Entity.TurnoCaja", "TurnoCaja")
+                        .WithMany()
+                        .HasForeignKey("TurnoCajaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("ArqueoCaja");
 
                     b.Navigation("TurnoCaja");
                 });

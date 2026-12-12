@@ -314,7 +314,7 @@ public static class OpcionMenuSeed
             new(
                 "LIQUIDACIONES",
                 "Liquidaciones",
-                null,
+                "/caja/liquidaciones",
                 "Landmark",
                 8,
                 "CAJA_VENTAS"),

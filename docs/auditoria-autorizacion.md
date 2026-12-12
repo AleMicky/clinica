@@ -37,6 +37,7 @@ Generada leyendo `Modules/**/*Endpoints.cs` en `apps/api`. **Estado: implementad
 | Cajas | `/cajas` | 6 | 2 | 4 | Solo autenticado | PUNTOS_CAJA |
 | Cajas | `/cobros` | 7 | 4 | 3 | Solo autenticado | COBROS, REPORTES_COBROS (lectura también LIQUIDACIONES) |
 | Cajas | `/devoluciones-cobro` | 5 | 2 | 3 | Solo autenticado | COBROS |
+| Cajas | `/liquidaciones` | 6 | 3 | 3 | LIQUIDACIONES | LIQUIDACIONES |
 | Cajas | `/movimientos-caja` | 6 | 4 | 2 | Solo autenticado | MOVIMIENTOS_CAJA, REPORTES_MOVIMIENTOS (lectura también LIQUIDACIONES) |
 | Cajas | `/movimientos-caja/conceptos` | 5 | 2 | 3 | Solo autenticado | TIPOS_MOVIMIENTO_CAJA |
 | Cajas | `/movimientos-caja/tipos` | 5 | 2 | 3 | Solo autenticado | TIPOS_MOVIMIENTO_CAJA |
@@ -97,7 +98,7 @@ Roles sembrados en `RolNombres`, con visibilidad sobre todas las cajas (`VisionG
 
 - `CAJA_CENTRAL`: COBROS, REPORTES_COBROS, ARQUEOS_CIERRES, MI_TURNO_CAJA, TUR-CA, MOVIMIENTOS_CAJA, REPORTES_MOVIMIENTOS y LIQUIDACIONES.
 - `TESORERIA`: solo consulta; REPORTES_VENTAS, REPORTES_COBROS, REPORTES_MOVIMIENTOS y LIQUIDACIONES, sin opciones de escritura de caja.
-- `LIQUIDACIONES` es solo un permiso (opción de menú sin ruta ni pantalla). Se usa como lectura en turnos, cobros, arqueos y movimientos.
+- `LIQUIDACIONES` es la opción de menú del módulo de liquidaciones (`/caja/liquidaciones`) y además da lectura en turnos, cobros, arqueos y movimientos.
 
 ## Roles de enfermería y emergencias
 

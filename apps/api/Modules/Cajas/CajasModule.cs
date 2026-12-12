@@ -7,6 +7,8 @@ using Clinica.Api.Modules.Cajas.Cobro.Endpoints;
 using Clinica.Api.Modules.Cajas.Cobro.Services;
 using Clinica.Api.Modules.Cajas.DevolucionCobro.Endpoints;
 using Clinica.Api.Modules.Cajas.DevolucionCobro.Services;
+using Clinica.Api.Modules.Cajas.Liquidacion.Endpoints;
+using Clinica.Api.Modules.Cajas.Liquidacion.Services;
 using Clinica.Api.Modules.Cajas.MovimientoCaja.Endpoints;
 using Clinica.Api.Modules.Cajas.MovimientoCaja.Services;
 using Clinica.Api.Modules.Cajas.TurnoCaja.Endpoints;
@@ -32,6 +34,7 @@ public static class CajasModule
         services.AddScoped<ICobroDetalleService, CobroDetalleService>();
         services.AddScoped<IDevolucionCobroService, DevolucionCobroService>();
         services.AddScoped<IArqueoCajaService, ArqueoCajaService>();
+        services.AddScoped<ILiquidacionService, LiquidacionService>();
 
         return services;
     }
@@ -47,6 +50,7 @@ public static class CajasModule
         app.MapCobroEndpoints();
         app.MapDevolucionCobroEndpoints();
         app.MapArqueoCajaEndpoints();
+        app.MapLiquidacionEndpoints();
 
         return app;
     }
