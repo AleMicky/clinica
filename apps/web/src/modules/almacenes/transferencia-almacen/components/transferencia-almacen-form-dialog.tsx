@@ -32,6 +32,7 @@ import {
 import type { TransferenciaAlmacenResponse } from "../types/transferencia-almacen.types";
 import { AlmacenAutocomplete } from "../../almacen";
 import { ProductoAutocomplete } from "../../producto";
+import type { ApiErrorLike } from "@/lib/api/api-error";
 
 interface TransferenciaAlmacenFormDialogProps {
   open: boolean;
@@ -185,7 +186,8 @@ export function TransferenciaAlmacenFormDialog({
       }
       onSuccessCallback?.();
       onOpenChange(false);
-    } catch (error: any) {
+    } catch (caught) {
+      const error = caught as ApiErrorLike;
       const errorMsg =
         error?.response?.data?.message ||
         error?.response?.data?.detail ||

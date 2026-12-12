@@ -22,6 +22,7 @@ import {
 } from "../schemas/recepcion-compra.schema";
 import { useAnularRecepcionCompra } from "../hooks/use-recepcion-compra";
 import type { RecepcionCompraResponse } from "../types/recepcion-compra.types";
+import type { ApiErrorLike } from "@/lib/api/api-error";
 
 interface RecepcionCompraAnularDialogProps {
   open: boolean;
@@ -67,7 +68,8 @@ export function RecepcionCompraAnularDialog({
       toast.success(`Recepción "${recepcion.numero}" anulada y stock revertido.`);
       onSuccessCallback?.();
       onOpenChange(false);
-    } catch (error: any) {
+    } catch (caught) {
+      const error = caught as ApiErrorLike;
       const errorMsg =
         error?.response?.data?.message ||
         error?.response?.data?.detail ||

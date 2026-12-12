@@ -97,7 +97,7 @@ export function TipoMovimientoInventarioAutocomplete({
     setIsOpen(false);
   };
 
-  const handleClear = (e: React.MouseEvent) => {
+  const handleClear = (e: React.SyntheticEvent) => {
     e.preventDefault();
     e.stopPropagation();
     setQuery("");

@@ -21,6 +21,8 @@ import {
 } from "../types/orden-compra.types";
 import { AuditDialog, type AuditInfo } from "@/components/shared";
 import { toast } from "sonner";
+import type { LegacyFields } from "@/lib/legacy-fields";
+import type { ApiErrorLike } from "@/lib/api/api-error";
 
 export function OrdenCompraModuleView() {
   const [searchTerm, setSearchTerm] = React.useState("");
@@ -107,7 +109,8 @@ export function OrdenCompraModuleView() {
       await enviarAprobacionMutation.mutateAsync(o.id);
       toast.success(`Orden "${o.numero}" enviada a Aprobación.`);
       refetch();
-    } catch (error: any) {
+    } catch (caught) {
+      const error = caught as ApiErrorLike;
       toast.error(error?.message || "Error al enviar a aprobación.");
     }
   };
@@ -117,7 +120,8 @@ export function OrdenCompraModuleView() {
       await aprobarMutation.mutateAsync(o.id);
       toast.success(`Orden "${o.numero}" aprobada formalmente.`);
       refetch();
-    } catch (error: any) {
+    } catch (caught) {
+      const error = caught as ApiErrorLike;
       toast.error(error?.message || "Error al aprobar la orden.");
     }
   };
@@ -129,7 +133,8 @@ export function OrdenCompraModuleView() {
         `Orden "${o.numero}" enviada a recepción y Recepción de Compra generada automáticamente.`
       );
       refetch();
-    } catch (error: any) {
+    } catch (caught) {
+      const error = caught as ApiErrorLike;
       toast.error(error?.message || "Error al enviar la orden a recepción.");
     }
   };
@@ -161,14 +166,14 @@ export function OrdenCompraModuleView() {
   const handleViewAudit = (o: OrdenCompraResponse) => {
     const rawCreated =
       o.fechaCreacion ||
-      (o as any).createdAt ||
-      (o as any).created_at ||
-      (o as any).creadoEn;
+      (o as LegacyFields).createdAt ||
+      (o as LegacyFields).created_at ||
+      (o as LegacyFields).creadoEn;
     const rawUpdated =
       o.fechaModificacion ||
-      (o as any).updatedAt ||
-      (o as any).updated_at ||
-      (o as any).actualizadoEn;
+      (o as LegacyFields).updatedAt ||
+      (o as LegacyFields).updated_at ||
+      (o as LegacyFields).actualizadoEn;
 
     setAuditInfo({
       title: "Auditoría de Orden de Compra",
@@ -176,9 +181,9 @@ export function OrdenCompraModuleView() {
       entityCode: o.numero,
       id: o.id,
       createdAt: rawCreated,
-      createdBy: o.creadoPor || (o as any).createdBy,
+      createdBy: o.creadoPor || (o as LegacyFields).createdBy,
       updatedAt: rawUpdated,
-      updatedBy: o.modificadoPor || (o as any).updatedBy,
+      updatedBy: o.modificadoPor || (o as LegacyFields).updatedBy,
       extraDetails: [
         { label: "Estado", value: getEstadoOrdenCompraLabel(o.estado) },
         { label: "Proveedor", value: o.proveedorRazonSocial || "-" },

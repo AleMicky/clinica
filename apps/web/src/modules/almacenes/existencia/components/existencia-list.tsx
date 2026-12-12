@@ -17,6 +17,7 @@ import { DataTablePagination } from "@/components/shared";
 import { cn } from "@/lib/utils";
 import type { ExistenciaResponse } from "../types/existencia.types";
 import type { AlmacenResponse } from "../../almacen/types/almacen.types";
+import type { LegacyFields } from "@/lib/legacy-fields";
 
 interface ExistenciaListProps {
   existencias: ExistenciaResponse[];
@@ -180,9 +181,9 @@ export function ExistenciaList({
           existencias.map((item) => {
             const rawCreated =
               item.fechaCreacion ||
-              (item as any).createdAt ||
-              (item as any).created_at ||
-              (item as any).creadoEn;
+              (item as LegacyFields).createdAt ||
+              (item as LegacyFields).created_at ||
+              (item as LegacyFields).creadoEn;
             const formattedCreated = formatDate(rawCreated);
 
             const isOutOfStock = item.cantidadDisponible <= 0;

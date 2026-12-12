@@ -39,6 +39,7 @@ import type { ExistenciaPartidaResponse } from "../types/existencia-partida.type
 import { useExistencias } from "../../existencia/hooks/use-existencia";
 import { usePartidasInventario } from "../../partida-inventario/hooks/use-partida-inventario";
 import type { ExistenciaResponse } from "../../existencia/types/existencia.types";
+import type { ApiErrorLike } from "@/lib/api/api-error";
 
 interface ExistenciaPartidaFormDialogProps {
   open: boolean;
@@ -175,7 +176,8 @@ export function ExistenciaPartidaFormDialog({
       }
       onSuccessCallback?.();
       onOpenChange(false);
-    } catch (error: any) {
+    } catch (caught) {
+      const error = caught as ApiErrorLike;
       const errorMsg =
         error?.response?.data?.message ||
         error?.response?.data?.detail ||

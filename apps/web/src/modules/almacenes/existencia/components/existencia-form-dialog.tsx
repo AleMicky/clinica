@@ -32,6 +32,7 @@ import {
 import type { ExistenciaResponse } from "../types/existencia.types";
 import { AlmacenAutocomplete } from "../../almacen";
 import { ProductoAutocomplete } from "../../producto";
+import type { ApiErrorLike } from "@/lib/api/api-error";
 
 interface ExistenciaFormDialogProps {
   open: boolean;
@@ -158,7 +159,8 @@ export function ExistenciaFormDialog({
           onOpenChange(false);
         }
       }
-    } catch (error: any) {
+    } catch (caught) {
+      const error = caught as ApiErrorLike;
       const errorMsg =
         error?.response?.data?.message ||
         error?.response?.data?.detail ||

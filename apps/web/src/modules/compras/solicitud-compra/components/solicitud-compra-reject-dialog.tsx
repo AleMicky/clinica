@@ -22,6 +22,7 @@ import {
 } from "../schemas/solicitud-compra.schema";
 import { useRechazarSolicitudCompra } from "../hooks/use-solicitud-compra";
 import type { SolicitudCompraResponse } from "../types/solicitud-compra.types";
+import type { ApiErrorLike } from "@/lib/api/api-error";
 
 interface SolicitudCompraRejectDialogProps {
   open: boolean;
@@ -67,7 +68,8 @@ export function SolicitudCompraRejectDialog({
       toast.success(`Solicitud "${solicitud.numero}" rechazada.`);
       onSuccessCallback?.();
       onOpenChange(false);
-    } catch (error: any) {
+    } catch (caught) {
+      const error = caught as ApiErrorLike;
       const errorMsg =
         error?.response?.data?.message ||
         error?.response?.data?.detail ||

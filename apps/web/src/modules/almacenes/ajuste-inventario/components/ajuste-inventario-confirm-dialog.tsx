@@ -17,6 +17,7 @@ import {
   TipoAjusteInventario,
   type AjusteInventarioResponse,
 } from "../types/ajuste-inventario.types";
+import type { ApiErrorLike } from "@/lib/api/api-error";
 
 interface AjusteInventarioConfirmDialogProps {
   open: boolean;
@@ -43,7 +44,8 @@ export function AjusteInventarioConfirmDialog({
       );
       onSuccessCallback?.();
       onOpenChange(false);
-    } catch (error: any) {
+    } catch (caught) {
+      const error = caught as ApiErrorLike;
       const errorMsg =
         error?.response?.data?.message ||
         error?.response?.data?.detail ||

@@ -29,6 +29,7 @@ import {
   useUpdateCategoriaServicio,
 } from "../hooks/use-categoria-servicio";
 import type { CategoriaServicioResponse } from "../types/categoria-servicio.types";
+import type { ApiErrorLike } from "@/lib/api/api-error";
 
 interface CategoriaServicioFormDialogProps {
   open: boolean;
@@ -102,7 +103,8 @@ export function CategoriaServicioFormDialog({
       }
       onSuccessCallback?.();
       onOpenChange(false);
-    } catch (error: any) {
+    } catch (caught) {
+      const error = caught as ApiErrorLike;
       const errorMsg =
         error?.response?.data?.message ||
         error?.response?.data?.detail ||

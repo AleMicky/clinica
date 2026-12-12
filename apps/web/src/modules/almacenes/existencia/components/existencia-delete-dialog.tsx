@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { ConfirmDeleteDialog } from "@/components/shared";
 import { useDeleteExistencia } from "../hooks/use-existencia";
 import type { ExistenciaResponse } from "../types/existencia.types";
+import type { ApiErrorLike } from "@/lib/api/api-error";
 
 interface ExistenciaDeleteDialogProps {
   open: boolean;
@@ -30,7 +31,8 @@ export function ExistenciaDeleteDialog({
       );
       onSuccessCallback?.();
       onOpenChange(false);
-    } catch (error: any) {
+    } catch (caught) {
+      const error = caught as ApiErrorLike;
       const errorMsg =
         error?.response?.data?.message ||
         error?.response?.data?.detail ||

@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { ConfirmDeleteDialog } from "@/components/shared";
 import { useDeleteCategoriaProducto } from "../hooks/use-categoria-producto";
 import type { CategoriaProductoResponse } from "../types/categoria-producto.types";
+import type { ApiErrorLike } from "@/lib/api/api-error";
 
 interface CategoriaProductoDeleteDialogProps {
   open: boolean;
@@ -28,7 +29,8 @@ export function CategoriaProductoDeleteDialog({
       toast.success(`Categoría "${categoriaToDelete.nombre}" eliminada correctamente.`);
       onSuccessCallback?.();
       onOpenChange(false);
-    } catch (error: any) {
+    } catch (caught) {
+      const error = caught as ApiErrorLike;
       const errorMsg =
         error?.response?.data?.message ||
         error?.response?.data?.detail ||

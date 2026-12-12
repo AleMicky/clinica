@@ -20,14 +20,14 @@ export type ApiErrorInfo = {
     errors?: Record<string, string[]>;
 };
 
-function extractDetailedError(data: any): string | null {
+function extractDetailedError(data: ProblemDetails | null | undefined): string | null {
     if (!data) return null;
 
     // 1. Array or Dictionary format for 'errors' (FluentValidation / ASP.NET / RequestValidator)
     if (data.errors) {
         if (Array.isArray(data.errors)) {
             const msgs = data.errors
-                .map((e: any) => (typeof e === "string" ? e : e?.message || e?.detail || JSON.stringify(e)))
+                .map((e) => (typeof e === "string" ? e : e?.message || JSON.stringify(e)))
                 .filter(Boolean);
             if (msgs.length > 0) return msgs.join("\n");
         } else if (typeof data.errors === "object") {
@@ -139,3 +139,17 @@ export function getApiErrorMessage(
 
     return "Ocurrió un error inesperado.";
 }
+
+/** Forma mínima de un error de API (axios u otro) para leer mensajes en catch/onError. */
+export type ApiErrorLike = {
+    message?: string;
+    response?: {
+        status?: number;
+        data?: {
+            message?: string;
+            detail?: string;
+            title?: string;
+            [key: string]: unknown;
+        };
+    };
+};

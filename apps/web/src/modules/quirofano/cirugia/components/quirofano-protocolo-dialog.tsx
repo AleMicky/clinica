@@ -20,6 +20,7 @@ import { Badge } from "@/components/ui/badge";
 import { useFinalizarCirugia, useRegistrarGastosMaterialesCirugia } from "../hooks/use-quirofano";
 import { MaterialQuirofanoAutocomplete } from "./material-quirofano-autocomplete";
 import type { CirugiaResponse, FinalizarCirugiaRequest } from "../types/quirofano.types";
+import type { ApiErrorLike } from "@/lib/api/api-error";
 
 interface QuirofanoProtocoloDialogProps {
   readonly open: boolean;
@@ -131,7 +132,8 @@ export function QuirofanoProtocoloDialog({
 
       onSuccessCallback?.();
       onOpenChange(false);
-    } catch (error: any) {
+    } catch (caught) {
+      const error = caught as ApiErrorLike;
       const errorMsg =
         error?.response?.data?.message ||
         error?.response?.data?.detail ||

@@ -32,6 +32,7 @@ import { monedaSchema, type MonedaFormValues } from "../schemas/moneda.schema";
 import { useCreateMoneda, useUpdateMoneda } from "../hooks/use-monedas";
 import type { MonedaItem } from "./moneda-table";
 import type { Moneda, MonedaResponse } from "../types/moneda.types";
+import type { ApiErrorLike } from "@/lib/api/api-error";
 
 interface MonedaFormDialogProps {
   open: boolean;
@@ -136,7 +137,8 @@ export function MonedaFormDialog({
       }
       onSuccessCallback?.();
       onOpenChange(false);
-    } catch (error: any) {
+    } catch (caught) {
+      const error = caught as ApiErrorLike;
       const errorMsg =
         error?.response?.data?.message ||
         error?.response?.data?.detail ||

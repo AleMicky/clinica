@@ -36,6 +36,7 @@ import {
   EstadoSolicitudCompra,
   getSolicitudCompraById,
 } from "@/modules/compras/solicitud-compra";
+import type { ApiErrorLike } from "@/lib/api/api-error";
 
 interface CotizacionCompraFormDialogProps {
   open: boolean;
@@ -201,7 +202,8 @@ export function CotizacionCompraFormDialog({
 
       onSuccessCallback?.();
       onOpenChange(false);
-    } catch (error: any) {
+    } catch (caught) {
+      const error = caught as ApiErrorLike;
       const errorMsg =
         error?.response?.data?.message ||
         error?.response?.data?.detail ||

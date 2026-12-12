@@ -12,6 +12,7 @@ import {
   useDeleteTipoCambio,
 } from "../hooks/use-tipos-cambio";
 import { useMonedas } from "../../moneda/hooks/use-monedas";
+import type { MonedaResponse } from "../../moneda/types/moneda.types";
 import type { TipoCambioResponse } from "../types/tipo-cambio.types";
 
 export function TipoCambioModuleView() {
@@ -45,7 +46,7 @@ export function TipoCambioModuleView() {
 
   // Create a map of moneda ID -> Moneda object for fast lookup of currency codes
   const monedasMap = React.useMemo(() => {
-    const map = new Map<number, any>();
+    const map = new Map<number, MonedaResponse>();
     if (monedasData?.items) {
       monedasData.items.forEach((m) => map.set(m.id, m));
     }

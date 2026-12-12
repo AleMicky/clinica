@@ -22,6 +22,7 @@ import {
 } from "../schemas/inventario-fisico.schema";
 import { useAnularInventarioFisico } from "../hooks/use-inventario-fisico";
 import type { InventarioFisicoResponse } from "../types/inventario-fisico.types";
+import type { ApiErrorLike } from "@/lib/api/api-error";
 
 interface InventarioFisicoAnularDialogProps {
   open: boolean;
@@ -69,7 +70,8 @@ export function InventarioFisicoAnularDialog({
       );
       onSuccessCallback?.();
       onOpenChange(false);
-    } catch (error: any) {
+    } catch (caught) {
+      const error = caught as ApiErrorLike;
       const errorMsg =
         error?.response?.data?.message ||
         error?.response?.data?.detail ||

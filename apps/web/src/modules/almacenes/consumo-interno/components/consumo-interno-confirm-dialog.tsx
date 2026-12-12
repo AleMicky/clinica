@@ -14,6 +14,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { useConfirmarConsumoInterno } from "../hooks/use-consumo-interno";
 import type { ConsumoInternoResponse } from "../types/consumo-interno.types";
+import type { ApiErrorLike } from "@/lib/api/api-error";
 
 interface ConsumoInternoConfirmDialogProps {
   open: boolean;
@@ -40,7 +41,8 @@ export function ConsumoInternoConfirmDialog({
       );
       onSuccessCallback?.();
       onOpenChange(false);
-    } catch (error: any) {
+    } catch (caught) {
+      const error = caught as ApiErrorLike;
       const errorMsg =
         error?.response?.data?.message ||
         error?.response?.data?.detail ||

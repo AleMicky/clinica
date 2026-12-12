@@ -8,6 +8,7 @@ import { AlmacenDeleteDialog } from "./almacen-delete-dialog";
 import { useAlmacenes } from "../hooks/use-almacen";
 import type { AlmacenResponse } from "../types/almacen.types";
 import { AuditDialog, type AuditInfo } from "@/components/shared";
+import type { LegacyFields } from "@/lib/legacy-fields";
 
 export function AlmacenModuleView() {
   // Search, pagination state
@@ -60,10 +61,10 @@ export function AlmacenModuleView() {
   const [auditInfo, setAuditInfo] = React.useState<AuditInfo | null>(null);
 
   const handleViewAudit = (almacen: AlmacenResponse) => {
-    const rawCreated = almacen.fechaCreacion || almacen.createdAt || (almacen as any).created_at || (almacen as any).creadoEn;
-    const rawUpdated = almacen.fechaModificacion || almacen.updatedAt || (almacen as any).updated_at || (almacen as any).actualizadoEn;
-    const createdUser = almacen.creadoPor || almacen.createdBy || (almacen as any).created_by || (almacen as any).usuarioCreacion;
-    const updatedUser = almacen.modificadoPor || almacen.updatedBy || (almacen as any).updated_by || (almacen as any).usuarioModificacion;
+    const rawCreated = almacen.fechaCreacion || almacen.createdAt || (almacen as LegacyFields).created_at || (almacen as LegacyFields).creadoEn;
+    const rawUpdated = almacen.fechaModificacion || almacen.updatedAt || (almacen as LegacyFields).updated_at || (almacen as LegacyFields).actualizadoEn;
+    const createdUser = almacen.creadoPor || almacen.createdBy || (almacen as LegacyFields).created_by || (almacen as LegacyFields).usuarioCreacion;
+    const updatedUser = almacen.modificadoPor || almacen.updatedBy || (almacen as LegacyFields).updated_by || (almacen as LegacyFields).usuarioModificacion;
 
     setAuditInfo({
       title: "Auditoría de Almacén",

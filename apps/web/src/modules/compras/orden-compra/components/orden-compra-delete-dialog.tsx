@@ -14,6 +14,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { useDeleteOrdenCompra } from "../hooks/use-orden-compra";
 import type { OrdenCompraResponse } from "../types/orden-compra.types";
+import type { ApiErrorLike } from "@/lib/api/api-error";
 
 interface OrdenCompraDeleteDialogProps {
   open: boolean;
@@ -40,7 +41,8 @@ export function OrdenCompraDeleteDialog({
       );
       onSuccessCallback?.();
       onOpenChange(false);
-    } catch (error: any) {
+    } catch (caught) {
+      const error = caught as ApiErrorLike;
       const errorMsg =
         error?.response?.data?.message ||
         error?.response?.data?.detail ||

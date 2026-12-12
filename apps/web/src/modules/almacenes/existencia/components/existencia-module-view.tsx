@@ -12,6 +12,7 @@ import { AuditDialog, type AuditInfo } from "@/components/shared";
 import { ExistenciaPartidasModal } from "../../existencia-partida/components/existencia-partidas-modal";
 import { KardexModal } from "../../kardex";
 import { AlertasStockDialog, useAlertasStock } from "../../alertas-stock";
+import type { LegacyFields } from "@/lib/legacy-fields";
 
 export function ExistenciaModuleView() {
   // Query filters
@@ -98,24 +99,24 @@ export function ExistenciaModuleView() {
   const handleViewAudit = (item: ExistenciaResponse) => {
     const rawCreated =
       item.fechaCreacion ||
-      (item as any).createdAt ||
-      (item as any).created_at ||
-      (item as any).creadoEn;
+      (item as LegacyFields).createdAt ||
+      (item as LegacyFields).created_at ||
+      (item as LegacyFields).creadoEn;
     const rawUpdated =
       item.fechaModificacion ||
-      (item as any).updatedAt ||
-      (item as any).updated_at ||
-      (item as any).actualizadoEn;
+      (item as LegacyFields).updatedAt ||
+      (item as LegacyFields).updated_at ||
+      (item as LegacyFields).actualizadoEn;
     const createdUser =
       item.creadoPor ||
-      (item as any).createdBy ||
-      (item as any).created_by ||
-      (item as any).usuarioCreacion;
+      (item as LegacyFields).createdBy ||
+      (item as LegacyFields).created_by ||
+      (item as LegacyFields).usuarioCreacion;
     const updatedUser =
       item.modificadoPor ||
-      (item as any).updatedBy ||
-      (item as any).updated_by ||
-      (item as any).usuarioModificacion;
+      (item as LegacyFields).updatedBy ||
+      (item as LegacyFields).updated_by ||
+      (item as LegacyFields).usuarioModificacion;
 
     setAuditInfo({
       title: "Auditoría de Existencia / Stock",

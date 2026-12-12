@@ -24,6 +24,7 @@ import {
 } from "../schemas/movimiento-inventario.schema";
 import { useAnularMovimientoInventario } from "../hooks/use-movimiento-inventario";
 import type { MovimientoInventarioResponse } from "../types/movimiento-inventario.types";
+import type { ApiErrorLike } from "@/lib/api/api-error";
 
 interface MovimientoInventarioAnularDialogProps {
   open: boolean;
@@ -73,7 +74,8 @@ export function MovimientoInventarioAnularDialog({
       );
       onSuccessCallback?.();
       onOpenChange(false);
-    } catch (error: any) {
+    } catch (caught) {
+      const error = caught as ApiErrorLike;
       const errorMsg =
         error?.response?.data?.message ||
         error?.response?.data?.detail ||

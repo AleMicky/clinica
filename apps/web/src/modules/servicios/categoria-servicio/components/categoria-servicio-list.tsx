@@ -31,6 +31,7 @@ import {
 } from "@/components/ui/popover";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { CategoriaServicioResponse } from "../types/categoria-servicio.types";
+import type { LegacyFields } from "@/lib/legacy-fields";
 
 interface CategoriaServicioListProps {
   categorias: CategoriaServicioResponse[];
@@ -145,10 +146,10 @@ export function CategoriaServicioList({
             const isSelected = selectedCategoriaId === cat.id;
             const serviciosCount = cat.cantidadServicios ?? cat.totalServicios ?? cat.serviciosCount;
 
-            const rawCreated = cat.fechaCreacion || cat.createdAt || (cat as any).created_at || (cat as any).creadoEn;
-            const rawUpdated = cat.fechaModificacion || cat.updatedAt || (cat as any).updated_at || (cat as any).actualizadoEn;
-            const createdUser = cat.creadoPor || cat.createdBy || (cat as any).created_by || (cat as any).usuarioCreacion;
-            const updatedUser = cat.modificadoPor || cat.updatedBy || (cat as any).updated_by || (cat as any).usuarioModificacion;
+            const rawCreated = cat.fechaCreacion || cat.createdAt || (cat as LegacyFields).created_at || (cat as LegacyFields).creadoEn;
+            const rawUpdated = cat.fechaModificacion || cat.updatedAt || (cat as LegacyFields).updated_at || (cat as LegacyFields).actualizadoEn;
+            const createdUser = cat.creadoPor || cat.createdBy || (cat as LegacyFields).created_by || (cat as LegacyFields).usuarioCreacion;
+            const updatedUser = cat.modificadoPor || cat.updatedBy || (cat as LegacyFields).updated_by || (cat as LegacyFields).usuarioModificacion;
 
             const formattedCreated = formatDate(rawCreated);
             const formattedUpdated = formatDate(rawUpdated);

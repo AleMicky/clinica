@@ -14,6 +14,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { useEnviarAprobacionSolicitudCompra } from "../hooks/use-solicitud-compra";
 import type { SolicitudCompraResponse } from "../types/solicitud-compra.types";
+import type { ApiErrorLike } from "@/lib/api/api-error";
 
 interface SolicitudCompraSendApprovalDialogProps {
   open: boolean;
@@ -40,7 +41,8 @@ export function SolicitudCompraSendApprovalDialog({
       );
       onSuccessCallback?.();
       onOpenChange(false);
-    } catch (error: any) {
+    } catch (caught) {
+      const error = caught as ApiErrorLike;
       const errorMsg =
         error?.response?.data?.message ||
         error?.response?.data?.detail ||

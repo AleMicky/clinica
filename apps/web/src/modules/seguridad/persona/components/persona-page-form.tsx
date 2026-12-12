@@ -23,6 +23,7 @@ import {
   useUpdatePersona,
   usePersona,
 } from "../hooks/use-personas";
+import type { ApiErrorLike } from "@/lib/api/api-error";
 
 interface PersonaPageFormProps {
   id?: number;
@@ -130,7 +131,8 @@ export function PersonaPageForm({ id }: PersonaPageFormProps) {
         toast.success(`Persona "${values.nombres} ${values.apellidoPaterno}" registrada exitosamente.`);
       }
       router.push("/seguridad/personas");
-    } catch (error: any) {
+    } catch (caught) {
+      const error = caught as ApiErrorLike;
       const errorMsg =
         error?.response?.data?.message ||
         error?.response?.data?.detail ||

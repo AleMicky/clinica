@@ -70,7 +70,7 @@ export async function createTarifarioDetalle(
 export async function createTarifarioDetalleCatalogo(
   tarifarioId: number,
   request: CreateTarifarioDetalleCatalogoRequest
-): Promise<any> {
+): Promise<TarifarioDetalleResponse> {
   const response = await apiClient.post(
     `/tarifarios/${tarifarioId}/detalles/catalogo`,
     request

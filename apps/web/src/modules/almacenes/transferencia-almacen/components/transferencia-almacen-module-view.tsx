@@ -18,6 +18,7 @@ import {
   type TransferenciaAlmacenResponse,
 } from "../types/transferencia-almacen.types";
 import { AuditDialog, type AuditInfo } from "@/components/shared";
+import type { LegacyFields } from "@/lib/legacy-fields";
 
 export function TransferenciaAlmacenModuleView() {
   // Form Dialog (Create / Edit)
@@ -163,24 +164,24 @@ export function TransferenciaAlmacenModuleView() {
   const handleViewAudit = (t: TransferenciaAlmacenResponse) => {
     const rawCreated =
       t.fechaCreacion ||
-      (t as any).createdAt ||
-      (t as any).created_at ||
-      (t as any).creadoEn;
+      (t as LegacyFields).createdAt ||
+      (t as LegacyFields).created_at ||
+      (t as LegacyFields).creadoEn;
     const rawUpdated =
       t.fechaModificacion ||
-      (t as any).updatedAt ||
-      (t as any).updated_at ||
-      (t as any).actualizadoEn;
+      (t as LegacyFields).updatedAt ||
+      (t as LegacyFields).updated_at ||
+      (t as LegacyFields).actualizadoEn;
     const createdUser =
       t.creadoPor ||
-      (t as any).createdBy ||
-      (t as any).created_by ||
-      (t as any).usuarioCreacion;
+      (t as LegacyFields).createdBy ||
+      (t as LegacyFields).created_by ||
+      (t as LegacyFields).usuarioCreacion;
     const updatedUser =
       t.modificadoPor ||
-      (t as any).updatedBy ||
-      (t as any).updated_by ||
-      (t as any).usuarioModificacion;
+      (t as LegacyFields).updatedBy ||
+      (t as LegacyFields).updated_by ||
+      (t as LegacyFields).usuarioModificacion;
 
     setAuditInfo({
       title: "Auditoría de Transferencia entre Almacenes",

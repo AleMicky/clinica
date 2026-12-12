@@ -65,7 +65,7 @@ export function ProveedorAutocomplete({
     setSearchQuery("");
   };
 
-  const handleClear = (e: React.MouseEvent) => {
+  const handleClear = (e: React.SyntheticEvent) => {
     e.preventDefault();
     e.stopPropagation();
     onValueChange(null, null);

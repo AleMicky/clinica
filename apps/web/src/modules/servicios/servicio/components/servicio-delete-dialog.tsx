@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { ConfirmDeleteDialog } from "@/components/shared";
 import { useDeleteServicio } from "../hooks/use-servicio";
 import type { ServicioItem } from "../types/servicio.types";
+import type { ApiErrorLike } from "@/lib/api/api-error";
 
 interface ServicioDeleteDialogProps {
   open: boolean;
@@ -31,7 +32,8 @@ export function ServicioDeleteDialog({
       toast.success(`Servicio "${servicioToDelete.nombre}" eliminado correctamente.`);
       onSuccessCallback?.();
       onOpenChange(false);
-    } catch (error: any) {
+    } catch (caught) {
+      const error = caught as ApiErrorLike;
       const errorMsg =
         error?.response?.data?.message ||
         error?.response?.data?.detail ||

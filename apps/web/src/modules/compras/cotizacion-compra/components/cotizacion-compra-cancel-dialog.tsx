@@ -22,6 +22,7 @@ import {
 } from "../schemas/cotizacion-compra.schema";
 import { useCancelarCotizacionCompra } from "../hooks/use-cotizacion-compra";
 import type { CotizacionCompraResponse } from "../types/cotizacion-compra.types";
+import type { ApiErrorLike } from "@/lib/api/api-error";
 
 interface CotizacionCompraCancelDialogProps {
   open: boolean;
@@ -67,7 +68,8 @@ export function CotizacionCompraCancelDialog({
       toast.success(`Cotización "${cotizacion.numero}" cancelada.`);
       onSuccessCallback?.();
       onOpenChange(false);
-    } catch (error: any) {
+    } catch (caught) {
+      const error = caught as ApiErrorLike;
       const errorMsg =
         error?.response?.data?.message ||
         error?.response?.data?.detail ||

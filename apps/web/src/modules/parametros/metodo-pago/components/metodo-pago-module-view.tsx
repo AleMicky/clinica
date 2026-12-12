@@ -15,6 +15,7 @@ import type {
   MetodoPagoMetrics as MetodoPagoMetricsType,
   MetodoPagoResponse,
 } from "../types/metodo-pago.types";
+import type { ApiErrorLike } from "@/lib/api/api-error";
 
 export function MetodoPagoModuleView() {
   const [formDialogOpen, setFormDialogOpen] = React.useState(false);
@@ -81,7 +82,8 @@ export function MetodoPagoModuleView() {
       await deleteMutation.mutateAsync(metodoToDelete.id);
       toast.success(`Método de pago "${metodoToDelete.nombre}" dado de baja.`);
       refetch();
-    } catch (error: any) {
+    } catch (caught) {
+      const error = caught as ApiErrorLike;
       const msg =
         error?.response?.data?.detail ||
         error?.message ||

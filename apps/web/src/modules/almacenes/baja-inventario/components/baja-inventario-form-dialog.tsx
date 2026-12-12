@@ -54,6 +54,7 @@ import {
 } from "../types/baja-inventario.types";
 import { AlmacenAutocomplete } from "../../almacen";
 import { ProductoAutocomplete } from "../../producto";
+import type { ApiErrorLike } from "@/lib/api/api-error";
 
 interface BajaInventarioFormDialogProps {
   open: boolean;
@@ -206,7 +207,8 @@ export function BajaInventarioFormDialog({
       }
       onSuccessCallback?.();
       onOpenChange(false);
-    } catch (error: any) {
+    } catch (caught) {
+      const error = caught as ApiErrorLike;
       const errorMsg =
         error?.response?.data?.message ||
         error?.response?.data?.detail ||

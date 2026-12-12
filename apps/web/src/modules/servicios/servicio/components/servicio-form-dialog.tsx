@@ -27,6 +27,7 @@ import {
 import { useCreateServicio, useUpdateServicio } from "../hooks/use-servicio";
 import type { ServicioResponse } from "../types/servicio.types";
 import type { CategoriaServicioResponse } from "../../categoria-servicio";
+import type { ApiErrorLike } from "@/lib/api/api-error";
 
 interface ServicioFormDialogProps {
   open: boolean;
@@ -114,7 +115,8 @@ export function ServicioFormDialog({
       }
       onSuccessCallback?.();
       onOpenChange(false);
-    } catch (error: any) {
+    } catch (caught) {
+      const error = caught as ApiErrorLike;
       const errorMsg =
         error?.response?.data?.message ||
         error?.response?.data?.detail ||

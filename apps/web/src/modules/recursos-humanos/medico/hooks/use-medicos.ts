@@ -26,6 +26,7 @@ import type {
   UpdateMedicoRequest,
   UpdateMedicoServicioAcuerdoRequest,
 } from "../types/medico.types";
+import type { ApiErrorLike } from "@/lib/api/api-error";
 
 // === Medico Hooks ===
 
@@ -54,7 +55,7 @@ export function useCreateMedico() {
       queryClient.invalidateQueries({ queryKey: ["admisiones"], refetchType: "all" });
       toast.success("Médico registrado exitosamente");
     },
-    onError: (error: any) => {
+    onError: (error: ApiErrorLike) => {
       const message =
         error.response?.data?.message ||
         error.message ||
@@ -76,7 +77,7 @@ export function useUpdateMedico() {
       queryClient.invalidateQueries({ queryKey: ["admisiones"], refetchType: "all" });
       toast.success("Médico actualizado exitosamente");
     },
-    onError: (error: any) => {
+    onError: (error: ApiErrorLike) => {
       const message =
         error.response?.data?.message ||
         error.message ||
@@ -96,7 +97,7 @@ export function useDeleteMedico() {
       queryClient.invalidateQueries({ queryKey: ["admisiones"], refetchType: "all" });
       toast.success("Médico inhabilitado exitosamente");
     },
-    onError: (error: any) => {
+    onError: (error: ApiErrorLike) => {
       const message =
         error.response?.data?.message ||
         error.message ||
@@ -152,7 +153,7 @@ export function useCreateMedicoEspecialidad() {
       queryClient.invalidateQueries({ queryKey: medicoKeys.lists() });
       toast.success("Especialidad asignada exitosamente");
     },
-    onError: (error: any) => {
+    onError: (error: ApiErrorLike) => {
       const message =
         error.response?.data?.message ||
         error.message ||
@@ -184,7 +185,7 @@ export function useUpdateMedicoEspecialidad() {
       queryClient.invalidateQueries({ queryKey: medicoKeys.lists() });
       toast.success("Especialidad actualizada exitosamente");
     },
-    onError: (error: any) => {
+    onError: (error: ApiErrorLike) => {
       const message =
         error.response?.data?.message ||
         error.message ||
@@ -214,7 +215,7 @@ export function useDeleteMedicoEspecialidad() {
       queryClient.invalidateQueries({ queryKey: medicoKeys.lists() });
       toast.success("Especialidad desasignada exitosamente");
     },
-    onError: (error: any) => {
+    onError: (error: ApiErrorLike) => {
       const message =
         error.response?.data?.message ||
         error.message ||
@@ -257,7 +258,7 @@ export function useCreateMedicoServicioAcuerdo() {
       });
       toast.success("Acuerdo de servicio registrado exitosamente");
     },
-    onError: (error: any) => {
+    onError: (error: ApiErrorLike) => {
       const message =
         error.response?.data?.message ||
         error.message ||
@@ -288,7 +289,7 @@ export function useUpdateMedicoServicioAcuerdo() {
       });
       toast.success("Acuerdo de servicio actualizado exitosamente");
     },
-    onError: (error: any) => {
+    onError: (error: ApiErrorLike) => {
       const message =
         error.response?.data?.message ||
         error.message ||
@@ -317,7 +318,7 @@ export function useDeleteMedicoServicioAcuerdo() {
       });
       toast.success("Acuerdo de servicio inhabilitado exitosamente");
     },
-    onError: (error: any) => {
+    onError: (error: ApiErrorLike) => {
       const message =
         error.response?.data?.message ||
         error.message ||

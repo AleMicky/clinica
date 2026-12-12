@@ -32,6 +32,8 @@ import type { RecepcionCompraResponse } from "../types/recepcion-compra.types";
 import { AlmacenAutocomplete } from "@/modules/almacenes/almacen";
 import { ProductoAutocomplete } from "@/modules/almacenes/producto";
 import { OrdenCompraAutocomplete, getOrdenCompraById } from "@/modules/compras/orden-compra";
+import type { OrdenCompraResponse } from "@/modules/compras/orden-compra/types/orden-compra.types";
+import type { ApiErrorLike } from "@/lib/api/api-error";
 
 interface RecepcionCompraFormDialogProps {
   open: boolean;
@@ -89,7 +91,7 @@ export function RecepcionCompraFormDialog({
     0
   );
 
-  const [ordenCompraActual, setOrdenCompraActual] = React.useState<any>(null);
+  const [ordenCompraActual, setOrdenCompraActual] = React.useState<OrdenCompraResponse | null>(null);
 
   React.useEffect(() => {
     if (!open) return;
@@ -138,7 +140,7 @@ export function RecepcionCompraFormDialog({
     }
 
     const yaAgregados = new Set((watch("detalles") || []).map((d) => d.ordenCompraDetalleId));
-    const candidato = ordenCompraActual?.detalles?.find((d: any) => !yaAgregados.has(d.id));
+    const candidato = ordenCompraActual?.detalles?.find((d) => !yaAgregados.has(d.id));
 
     if (candidato) {
       const cantRecibidaPrevia = Number(candidato.cantidadRecibida || 0);
@@ -196,7 +198,8 @@ export function RecepcionCompraFormDialog({
 
       onSuccessCallback?.();
       onOpenChange(false);
-    } catch (error: any) {
+    } catch (caught) {
+      const error = caught as ApiErrorLike;
       const errorMsg =
         error?.response?.data?.message ||
         error?.response?.data?.detail ||

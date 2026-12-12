@@ -93,7 +93,7 @@ export function RecepcionCompraAutocomplete({
     setSearchQuery("");
   };
 
-  const handleClear = (e: React.MouseEvent) => {
+  const handleClear = (e: React.SyntheticEvent) => {
     e.preventDefault();
     e.stopPropagation();
     onValueChange(null, null);
@@ -163,7 +163,7 @@ export function RecepcionCompraAutocomplete({
                 if (e.key === "Enter" || e.key === " ") {
                   e.preventDefault();
                   e.stopPropagation();
-                  handleClear(e as any);
+                  handleClear(e);
                 }
               }}
               className="rounded-full p-0.5 hover:bg-muted hover:text-foreground transition-colors cursor-pointer inline-flex items-center justify-center"

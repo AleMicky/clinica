@@ -22,6 +22,7 @@ import {
 } from "../schemas/baja-inventario.schema";
 import { useAnularBajaInventario } from "../hooks/use-baja-inventario";
 import type { BajaInventarioResponse } from "../types/baja-inventario.types";
+import type { ApiErrorLike } from "@/lib/api/api-error";
 
 interface BajaInventarioAnularDialogProps {
   open: boolean;
@@ -69,7 +70,8 @@ export function BajaInventarioAnularDialog({
       );
       onSuccessCallback?.();
       onOpenChange(false);
-    } catch (error: any) {
+    } catch (caught) {
+      const error = caught as ApiErrorLike;
       const errorMsg =
         error?.response?.data?.message ||
         error?.response?.data?.detail ||

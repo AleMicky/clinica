@@ -44,6 +44,7 @@ import type { ConsumoInternoResponse } from "../types/consumo-interno.types";
 import { AlmacenAutocomplete } from "../../almacen";
 import { ProductoAutocomplete } from "../../producto";
 import { AreaTreeSelect } from "@/modules/recursos-humanos/area/components/area-tree-select";
+import type { ApiErrorLike } from "@/lib/api/api-error";
 
 interface ConsumoInternoFormDialogProps {
   open: boolean;
@@ -196,7 +197,8 @@ export function ConsumoInternoFormDialog({
       }
       onSuccessCallback?.();
       onOpenChange(false);
-    } catch (error: any) {
+    } catch (caught) {
+      const error = caught as ApiErrorLike;
       const errorMsg =
         error?.response?.data?.message ||
         error?.response?.data?.detail ||

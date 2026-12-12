@@ -44,6 +44,7 @@ import {
 } from "../hooks/use-convenio";
 import { useTarifarios, type TarifarioResponse } from "../../tarifario";
 import type { ConvenioItem, ConvenioTarifarioResponse } from "../types/convenio.types";
+import type { ApiErrorLike } from "@/lib/api/api-error";
 
 interface ConvenioTarifariosDialogProps {
   open: boolean;
@@ -112,7 +113,8 @@ export function ConvenioTarifariosDialog({
         fechaFin: "",
       });
       refetch();
-    } catch (error: any) {
+    } catch (caught) {
+      const error = caught as ApiErrorLike;
       const errorMsg =
         error?.response?.data?.message ||
         error?.response?.data?.detail ||

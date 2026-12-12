@@ -12,6 +12,7 @@ import {
   type TipoMovimientoInventarioResponse,
 } from "../types/tipo-movimiento-inventario.types";
 import { AuditDialog, type AuditInfo } from "@/components/shared";
+import type { LegacyFields } from "@/lib/legacy-fields";
 
 export function TipoMovimientoInventarioModuleView() {
   // Query parameters state
@@ -77,24 +78,24 @@ export function TipoMovimientoInventarioModuleView() {
   const handleViewAudit = (tipo: TipoMovimientoInventarioResponse) => {
     const rawCreated =
       tipo.fechaCreacion ||
-      (tipo as any).createdAt ||
-      (tipo as any).created_at ||
-      (tipo as any).creadoEn;
+      (tipo as LegacyFields).createdAt ||
+      (tipo as LegacyFields).created_at ||
+      (tipo as LegacyFields).creadoEn;
     const rawUpdated =
       tipo.fechaModificacion ||
-      (tipo as any).updatedAt ||
-      (tipo as any).updated_at ||
-      (tipo as any).actualizadoEn;
+      (tipo as LegacyFields).updatedAt ||
+      (tipo as LegacyFields).updated_at ||
+      (tipo as LegacyFields).actualizadoEn;
     const createdUser =
       tipo.creadoPor ||
-      (tipo as any).createdBy ||
-      (tipo as any).created_by ||
-      (tipo as any).usuarioCreacion;
+      (tipo as LegacyFields).createdBy ||
+      (tipo as LegacyFields).created_by ||
+      (tipo as LegacyFields).usuarioCreacion;
     const updatedUser =
       tipo.modificadoPor ||
-      (tipo as any).updatedBy ||
-      (tipo as any).updated_by ||
-      (tipo as any).usuarioModificacion;
+      (tipo as LegacyFields).updatedBy ||
+      (tipo as LegacyFields).updated_by ||
+      (tipo as LegacyFields).usuarioModificacion;
 
     setAuditInfo({
       title: "Auditoría de Tipo de Movimiento",

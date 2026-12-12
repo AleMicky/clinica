@@ -37,6 +37,7 @@ import {
 import { useMonedas } from "../../moneda/hooks/use-monedas";
 import type { TipoCambioResponse } from "../types/tipo-cambio.types";
 import type { TipoCambioItem } from "./tipo-cambio-table";
+import type { ApiErrorLike } from "@/lib/api/api-error";
 
 interface TipoCambioFormDialogProps {
   open: boolean;
@@ -147,7 +148,8 @@ export function TipoCambioFormDialog({
       }
       onSuccessCallback?.();
       onOpenChange(false);
-    } catch (error: any) {
+    } catch (caught) {
+      const error = caught as ApiErrorLike;
       const errorMsg =
         error?.response?.data?.message ||
         error?.response?.data?.detail ||

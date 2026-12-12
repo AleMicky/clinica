@@ -22,6 +22,7 @@ import {
 } from "../schemas/solicitud-compra.schema";
 import { useAprobarSolicitudCompra } from "../hooks/use-solicitud-compra";
 import type { SolicitudCompraResponse } from "../types/solicitud-compra.types";
+import type { ApiErrorLike } from "@/lib/api/api-error";
 
 interface SolicitudCompraApproveDialogProps {
   open: boolean;
@@ -69,7 +70,8 @@ export function SolicitudCompraApproveDialog({
       toast.success(`Solicitud "${solicitud.numero}" aprobada exitosamente.`);
       onSuccessCallback?.();
       onOpenChange(false);
-    } catch (error: any) {
+    } catch (caught) {
+      const error = caught as ApiErrorLike;
       const errorMsg =
         error?.response?.data?.message ||
         error?.response?.data?.detail ||

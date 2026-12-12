@@ -51,6 +51,7 @@ import {
 import { useCategoriasServicio, type CategoriaServicioResponse } from "../../categoria-servicio";
 import { useServicios, type ServicioResponse } from "../../servicio";
 import type { TarifarioDetalleResponse, TarifarioItem } from "../types/tarifario.types";
+import type { ApiErrorLike } from "@/lib/api/api-error";
 
 interface TarifarioPreciosPanelProps {
   selectedTarifario: TarifarioItem | null;
@@ -154,7 +155,8 @@ export function TarifarioPreciosPanel({
       }
       setPrecioInput("");
       refetch();
-    } catch (error: any) {
+    } catch (caught) {
+      const error = caught as ApiErrorLike;
       const errorMsg =
         error?.response?.data?.message ||
         error?.response?.data?.detail ||
@@ -193,7 +195,8 @@ export function TarifarioPreciosPanel({
       toast.success("Precio actualizado correctamente.");
       setEditingDetalleId(null);
       refetch();
-    } catch (error: any) {
+    } catch (caught) {
+      const error = caught as ApiErrorLike;
       const errorMsg =
         error?.response?.data?.message ||
         error?.response?.data?.detail ||

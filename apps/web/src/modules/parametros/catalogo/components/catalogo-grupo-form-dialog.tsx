@@ -28,6 +28,7 @@ import {
 } from "../hooks/use-catalogos";
 import type { CatalogoGrupoResponse } from "../types/catalogo.types";
 import { Textarea } from "@/components/ui/textarea";
+import type { ApiErrorLike } from "@/lib/api/api-error";
 
 interface CatalogoGrupoFormDialogProps {
   open: boolean;
@@ -102,7 +103,8 @@ export function CatalogoGrupoFormDialog({
         onOpenChange(false);
         onSuccessCallback?.(created);
       }
-    } catch (err: any) {
+    } catch (caught) {
+      const err = caught as ApiErrorLike;
       toast.error(
         err?.response?.data?.message ||
         err?.message ||

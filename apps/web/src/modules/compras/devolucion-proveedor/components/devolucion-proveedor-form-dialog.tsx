@@ -36,6 +36,7 @@ import {
   RecepcionCompraAutocomplete,
   getRecepcionCompraById,
 } from "@/modules/compras/recepcion-compra";
+import type { ApiErrorLike } from "@/lib/api/api-error";
 
 interface DevolucionProveedorFormDialogProps {
   open: boolean;
@@ -187,7 +188,8 @@ export function DevolucionProveedorFormDialog({
 
       onSuccessCallback?.();
       onOpenChange(false);
-    } catch (error: any) {
+    } catch (caught) {
+      const error = caught as ApiErrorLike;
       const errorMsg =
         error?.response?.data?.message ||
         error?.response?.data?.detail ||

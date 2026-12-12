@@ -29,6 +29,7 @@ import type {
   TipoAnestesia,
   MaterialQuirofanoStockResponse,
 } from "../types/quirofano.types";
+import type { ApiErrorLike } from "@/lib/api/api-error";
 
 interface QuirofanoFormDialogProps {
   readonly open: boolean;
@@ -499,7 +500,8 @@ export function QuirofanoFormDialog({
       );
       onSuccessCallback?.();
       onOpenChange(false);
-    } catch (error: any) {
+    } catch (caught) {
+      const error = caught as ApiErrorLike;
       const errorMsg =
         error?.response?.data?.message ||
         error?.response?.data?.detail ||

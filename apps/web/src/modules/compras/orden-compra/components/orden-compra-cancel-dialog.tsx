@@ -22,6 +22,7 @@ import {
 } from "../schemas/orden-compra.schema";
 import { useCancelarOrdenCompra } from "../hooks/use-orden-compra";
 import type { OrdenCompraResponse } from "../types/orden-compra.types";
+import type { ApiErrorLike } from "@/lib/api/api-error";
 
 interface OrdenCompraCancelDialogProps {
   open: boolean;
@@ -67,7 +68,8 @@ export function OrdenCompraCancelDialog({
       toast.success(`Orden de compra "${orden.numero}" cancelada.`);
       onSuccessCallback?.();
       onOpenChange(false);
-    } catch (error: any) {
+    } catch (caught) {
+      const error = caught as ApiErrorLike;
       const errorMsg =
         error?.response?.data?.message ||
         error?.response?.data?.detail ||

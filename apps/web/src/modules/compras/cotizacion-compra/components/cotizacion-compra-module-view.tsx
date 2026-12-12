@@ -21,6 +21,8 @@ import {
 } from "../types/cotizacion-compra.types";
 import { AuditDialog, type AuditInfo } from "@/components/shared";
 import { toast } from "sonner";
+import type { LegacyFields } from "@/lib/legacy-fields";
+import type { ApiErrorLike } from "@/lib/api/api-error";
 
 export function CotizacionCompraModuleView() {
   const [searchTerm, setSearchTerm] = React.useState("");
@@ -106,7 +108,8 @@ export function CotizacionCompraModuleView() {
       await recibirMutation.mutateAsync(c.id);
       toast.success(`Cotización "${c.numero}" marcada como Recibida.`);
       refetch();
-    } catch (error: any) {
+    } catch (caught) {
+      const error = caught as ApiErrorLike;
       toast.error(error?.message || "Error al marcar como recibida.");
     }
   };
@@ -118,7 +121,8 @@ export function CotizacionCompraModuleView() {
         `Cotización "${c.numero}" (${c.proveedorRazonSocial || "Proveedor"}) seleccionada como Ganadora y Orden de Compra generada automáticamente.`
       );
       refetch();
-    } catch (error: any) {
+    } catch (caught) {
+      const error = caught as ApiErrorLike;
       toast.error(error?.message || "Error al seleccionar cotización.");
     }
   };
@@ -128,7 +132,8 @@ export function CotizacionCompraModuleView() {
       await rechazarMutation.mutateAsync(c.id);
       toast.success(`Cotización "${c.numero}" rechazada.`);
       refetch();
-    } catch (error: any) {
+    } catch (caught) {
+      const error = caught as ApiErrorLike;
       toast.error(error?.message || "Error al rechazar cotización.");
     }
   };
@@ -160,14 +165,14 @@ export function CotizacionCompraModuleView() {
   const handleViewAudit = (c: CotizacionCompraResponse) => {
     const rawCreated =
       c.fechaCreacion ||
-      (c as any).createdAt ||
-      (c as any).created_at ||
-      (c as any).creadoEn;
+      (c as LegacyFields).createdAt ||
+      (c as LegacyFields).created_at ||
+      (c as LegacyFields).creadoEn;
     const rawUpdated =
       c.fechaModificacion ||
-      (c as any).updatedAt ||
-      (c as any).updated_at ||
-      (c as any).actualizadoEn;
+      (c as LegacyFields).updatedAt ||
+      (c as LegacyFields).updated_at ||
+      (c as LegacyFields).actualizadoEn;
 
     setAuditInfo({
       title: "Auditoría de Cotización de Compra",
@@ -175,9 +180,9 @@ export function CotizacionCompraModuleView() {
       entityCode: c.numero,
       id: c.id,
       createdAt: rawCreated,
-      createdBy: c.creadoPor || (c as any).createdBy,
+      createdBy: c.creadoPor || (c as LegacyFields).createdBy,
       updatedAt: rawUpdated,
-      updatedBy: c.modificadoPor || (c as any).updatedBy,
+      updatedBy: c.modificadoPor || (c as LegacyFields).updatedBy,
       extraDetails: [
         { label: "Estado", value: getEstadoCotizacionCompraLabel(c.estado) },
         { label: "Proveedor", value: c.proveedorRazonSocial || "-" },

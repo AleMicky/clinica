@@ -19,8 +19,6 @@ const eslintConfig = defineConfig([
       "@typescript-eslint/no-empty-object-type": ["error", { allowInterfaces: "with-single-extends" }],
       // Los alias de NotificationType (Information/Success/Warning) son intencionales.
       "@typescript-eslint/no-duplicate-enum-values": "off",
-      // Deuda técnica existente: se reporta como aviso, no bloquea.
-      "@typescript-eslint/no-explicit-any": "warn",
       "react-hooks/set-state-in-effect": "warn",
     },
   },

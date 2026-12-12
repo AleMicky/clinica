@@ -14,6 +14,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { useIniciarConteoInventarioFisico } from "../hooks/use-inventario-fisico";
 import type { InventarioFisicoResponse } from "../types/inventario-fisico.types";
+import type { ApiErrorLike } from "@/lib/api/api-error";
 
 interface InventarioFisicoIniciarConteoDialogProps {
   open: boolean;
@@ -40,7 +41,8 @@ export function InventarioFisicoIniciarConteoDialog({
       );
       onSuccessCallback?.();
       onOpenChange(false);
-    } catch (error: any) {
+    } catch (caught) {
+      const error = caught as ApiErrorLike;
       const errorMsg =
         error?.response?.data?.message ||
         error?.response?.data?.detail ||

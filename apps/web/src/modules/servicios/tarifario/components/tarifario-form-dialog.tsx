@@ -35,6 +35,7 @@ import {
 import { useCreateTarifario, useUpdateTarifario } from "../hooks/use-tarifario";
 import { useMonedas } from "@/modules/parametros/moneda";
 import type { TarifarioResponse } from "../types/tarifario.types";
+import type { ApiErrorLike } from "@/lib/api/api-error";
 
 interface TarifarioFormDialogProps {
   open: boolean;
@@ -134,7 +135,8 @@ export function TarifarioFormDialog({
       }
       onSuccessCallback?.();
       onOpenChange(false);
-    } catch (error: any) {
+    } catch (caught) {
+      const error = caught as ApiErrorLike;
       const errorMsg =
         error?.response?.data?.message ||
         error?.response?.data?.detail ||

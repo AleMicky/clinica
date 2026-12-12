@@ -14,6 +14,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { useDeleteCotizacionCompra } from "../hooks/use-cotizacion-compra";
 import type { CotizacionCompraResponse } from "../types/cotizacion-compra.types";
+import type { ApiErrorLike } from "@/lib/api/api-error";
 
 interface CotizacionCompraDeleteDialogProps {
   open: boolean;
@@ -40,7 +41,8 @@ export function CotizacionCompraDeleteDialog({
       );
       onSuccessCallback?.();
       onOpenChange(false);
-    } catch (error: any) {
+    } catch (caught) {
+      const error = caught as ApiErrorLike;
       const errorMsg =
         error?.response?.data?.message ||
         error?.response?.data?.detail ||

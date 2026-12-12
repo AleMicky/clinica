@@ -31,6 +31,7 @@ import {
 import type { SolicitudCompraResponse } from "../types/solicitud-compra.types";
 import { AlmacenAutocomplete } from "@/modules/almacenes/almacen";
 import { ProductoAutocomplete } from "@/modules/almacenes/producto";
+import type { ApiErrorLike } from "@/lib/api/api-error";
 
 interface SolicitudCompraFormDialogProps {
   open: boolean;
@@ -172,7 +173,8 @@ export function SolicitudCompraFormDialog({
 
       onSuccessCallback?.();
       onOpenChange(false);
-    } catch (error: any) {
+    } catch (caught) {
+      const error = caught as ApiErrorLike;
       const errorMsg =
         error?.response?.data?.message ||
         error?.response?.data?.detail ||

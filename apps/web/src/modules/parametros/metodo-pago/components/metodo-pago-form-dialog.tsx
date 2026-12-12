@@ -25,6 +25,7 @@ import {
   useUpdateMetodoPago,
 } from "../hooks/use-metodos-pago";
 import type { MetodoPagoResponse } from "../types/metodo-pago.types";
+import type { ApiErrorLike } from "@/lib/api/api-error";
 
 interface MetodoPagoFormDialogProps {
   open: boolean;
@@ -93,7 +94,8 @@ export function MetodoPagoFormDialog({
       }
       onSuccess?.();
       onOpenChange(false);
-    } catch (error: any) {
+    } catch (caught) {
+      const error = caught as ApiErrorLike;
       const msg =
         error?.response?.data?.detail ||
         error?.message ||

@@ -14,6 +14,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { useConfirmarBajaInventario } from "../hooks/use-baja-inventario";
 import type { BajaInventarioResponse } from "../types/baja-inventario.types";
+import type { ApiErrorLike } from "@/lib/api/api-error";
 
 interface BajaInventarioConfirmDialogProps {
   open: boolean;
@@ -40,7 +41,8 @@ export function BajaInventarioConfirmDialog({
       );
       onSuccessCallback?.();
       onOpenChange(false);
-    } catch (error: any) {
+    } catch (caught) {
+      const error = caught as ApiErrorLike;
       const errorMsg =
         error?.response?.data?.message ||
         error?.response?.data?.detail ||

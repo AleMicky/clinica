@@ -63,7 +63,7 @@ export function MarcaAutocomplete({
     setSearchQuery("");
   };
 
-  const handleClear = (e: React.MouseEvent) => {
+  const handleClear = (e: React.SyntheticEvent) => {
     e.stopPropagation();
     onValueChange(null, null);
     setSearchQuery("");

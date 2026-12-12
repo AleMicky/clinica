@@ -23,6 +23,7 @@ import {
   useUpdatePaciente,
   usePaciente,
 } from "../hooks/use-pacientes";
+import type { ApiErrorLike } from "@/lib/api/api-error";
 
 interface PacientePageFormProps {
   id?: number;
@@ -131,7 +132,8 @@ export function PacientePageForm({ id }: PacientePageFormProps) {
         toast.success(`Paciente "${values.nombres} ${values.apellidoPaterno}" registrado exitosamente.`);
       }
       router.push("/recepcion/pacientes");
-    } catch (error: any) {
+    } catch (caught) {
+      const error = caught as ApiErrorLike;
       const errorMsg =
         error?.response?.data?.message ||
         error?.response?.data?.detail ||

@@ -30,6 +30,7 @@ import type {
   CatalogoGrupoResponse,
   CatalogoItemResponse,
 } from "../types/catalogo.types";
+import type { ApiErrorLike } from "@/lib/api/api-error";
 
 interface CatalogoItemFormDialogProps {
   open: boolean;
@@ -112,7 +113,8 @@ export function CatalogoItemFormDialog({
       }
       onOpenChange(false);
       onSuccessCallback?.();
-    } catch (err: any) {
+    } catch (caught) {
+      const err = caught as ApiErrorLike;
       toast.error(
         err?.response?.data?.message ||
           err?.message ||

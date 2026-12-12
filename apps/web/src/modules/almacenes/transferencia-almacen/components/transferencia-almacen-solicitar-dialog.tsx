@@ -14,6 +14,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { useSolicitarTransferenciaAlmacen } from "../hooks/use-transferencia-almacen";
 import type { TransferenciaAlmacenResponse } from "../types/transferencia-almacen.types";
+import type { ApiErrorLike } from "@/lib/api/api-error";
 
 interface TransferenciaAlmacenSolicitarDialogProps {
   open: boolean;
@@ -40,7 +41,8 @@ export function TransferenciaAlmacenSolicitarDialog({
       );
       onSuccessCallback?.();
       onOpenChange(false);
-    } catch (error: any) {
+    } catch (caught) {
+      const error = caught as ApiErrorLike;
       const errorMsg =
         error?.response?.data?.message ||
         error?.response?.data?.detail ||

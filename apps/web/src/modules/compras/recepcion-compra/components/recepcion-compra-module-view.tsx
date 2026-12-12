@@ -19,6 +19,8 @@ import {
 } from "../types/recepcion-compra.types";
 import { AuditDialog, type AuditInfo } from "@/components/shared";
 import { toast } from "sonner";
+import type { LegacyFields } from "@/lib/legacy-fields";
+import type { ApiErrorLike } from "@/lib/api/api-error";
 
 export function RecepcionCompraModuleView() {
   const [searchTerm, setSearchTerm] = React.useState("");
@@ -105,7 +107,8 @@ export function RecepcionCompraModuleView() {
         `Recepción "${r.numero}" confirmada. Stock ingresado al almacén.`
       );
       refetch();
-    } catch (error: any) {
+    } catch (caught) {
+      const error = caught as ApiErrorLike;
       const errorMsg =
         error?.response?.data?.message ||
         error?.response?.data?.detail ||
@@ -142,14 +145,14 @@ export function RecepcionCompraModuleView() {
   const handleViewAudit = (r: RecepcionCompraResponse) => {
     const rawCreated =
       r.fechaCreacion ||
-      (r as any).createdAt ||
-      (r as any).created_at ||
-      (r as any).creadoEn;
+      (r as LegacyFields).createdAt ||
+      (r as LegacyFields).created_at ||
+      (r as LegacyFields).creadoEn;
     const rawUpdated =
       r.fechaModificacion ||
-      (r as any).updatedAt ||
-      (r as any).updated_at ||
-      (r as any).actualizadoEn;
+      (r as LegacyFields).updatedAt ||
+      (r as LegacyFields).updated_at ||
+      (r as LegacyFields).actualizadoEn;
 
     setAuditInfo({
       title: "Auditoría de Recepción de Compra",
@@ -157,9 +160,9 @@ export function RecepcionCompraModuleView() {
       entityCode: r.numero,
       id: r.id,
       createdAt: rawCreated,
-      createdBy: r.creadoPor || (r as any).createdBy,
+      createdBy: r.creadoPor || (r as LegacyFields).createdBy,
       updatedAt: rawUpdated,
-      updatedBy: r.modificadoPor || (r as any).updatedBy,
+      updatedBy: r.modificadoPor || (r as LegacyFields).updatedBy,
       extraDetails: [
         { label: "Estado", value: getEstadoRecepcionCompraLabel(r.estado) },
         { label: "Orden Compra", value: r.ordenCompraNumero || "-" },

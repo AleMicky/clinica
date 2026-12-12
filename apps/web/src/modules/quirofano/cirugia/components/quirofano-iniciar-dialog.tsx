@@ -15,6 +15,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useIniciarCirugia } from "../hooks/use-quirofano";
 import type { CirugiaResponse } from "../types/quirofano.types";
 import { toast } from "sonner";
+import type { ApiErrorLike } from "@/lib/api/api-error";
 
 interface QuirofanoIniciarDialogProps {
   open: boolean;
@@ -57,7 +58,8 @@ export function QuirofanoIniciarDialog({
       });
       toast.success(`Cirugía ${cirugia.numero} iniciada. Estado: En Curso`);
       onOpenChange(false);
-    } catch (error: any) {
+    } catch (caught) {
+      const error = caught as ApiErrorLike;
       toast.error(
         error?.response?.data?.message ||
           error?.message ||

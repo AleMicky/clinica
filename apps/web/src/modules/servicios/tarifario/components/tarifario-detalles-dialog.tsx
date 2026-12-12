@@ -53,6 +53,7 @@ import {
 import { useCategoriasServicio, type CategoriaServicioResponse } from "../../categoria-servicio";
 import { useServicios, type ServicioResponse } from "../../servicio";
 import type { TarifarioDetalleResponse, TarifarioItem } from "../types/tarifario.types";
+import type { ApiErrorLike } from "@/lib/api/api-error";
 
 interface TarifarioDetallesDialogProps {
   open: boolean;
@@ -118,7 +119,8 @@ export function TarifarioDetallesDialog({
       toast.success("Precio asignado correctamente al servicio.");
       reset({ servicioId: 0, precio: 0 });
       refetch();
-    } catch (error: any) {
+    } catch (caught) {
+      const error = caught as ApiErrorLike;
       const errorMsg =
         error?.response?.data?.message ||
         error?.response?.data?.detail ||

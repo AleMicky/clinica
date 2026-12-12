@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { ConfirmDeleteDialog } from "@/components/shared";
 import { useDeleteTipoMovimientoInventario } from "../hooks/use-tipo-movimiento-inventario";
 import type { TipoMovimientoInventarioResponse } from "../types/tipo-movimiento-inventario.types";
+import type { ApiErrorLike } from "@/lib/api/api-error";
 
 interface TipoMovimientoInventarioDeleteDialogProps {
   open: boolean;
@@ -30,7 +31,8 @@ export function TipoMovimientoInventarioDeleteDialog({
       );
       onSuccessCallback?.();
       onOpenChange(false);
-    } catch (error: any) {
+    } catch (caught) {
+      const error = caught as ApiErrorLike;
       const errorMsg =
         error?.response?.data?.message ||
         error?.response?.data?.detail ||

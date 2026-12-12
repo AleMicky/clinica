@@ -21,6 +21,8 @@ import {
 } from "../types/devolucion-proveedor.types";
 import { AuditDialog, type AuditInfo } from "@/components/shared";
 import { toast } from "sonner";
+import type { LegacyFields } from "@/lib/legacy-fields";
+import type { ApiErrorLike } from "@/lib/api/api-error";
 
 export function DevolucionProveedorModuleView() {
   const [searchTerm, setSearchTerm] = React.useState("");
@@ -108,7 +110,8 @@ export function DevolucionProveedorModuleView() {
       await enviarAprobacionMutation.mutateAsync(d.id);
       toast.success(`Devolución "${d.numero}" enviada a Aprobación.`);
       refetch();
-    } catch (error: any) {
+    } catch (caught) {
+      const error = caught as ApiErrorLike;
       const msg = error?.response?.data?.message || error?.response?.data?.detail || error?.message || "Error al enviar a aprobación.";
       toast.error(msg);
     }
@@ -119,7 +122,8 @@ export function DevolucionProveedorModuleView() {
       await aprobarMutation.mutateAsync(d.id);
       toast.success(`Devolución "${d.numero}" aprobada.`);
       refetch();
-    } catch (error: any) {
+    } catch (caught) {
+      const error = caught as ApiErrorLike;
       const msg = error?.response?.data?.message || error?.response?.data?.detail || error?.message || "Error al aprobar la devolución.";
       toast.error(msg);
     }
@@ -130,7 +134,8 @@ export function DevolucionProveedorModuleView() {
       await rechazarMutation.mutateAsync(d.id);
       toast.success(`Devolución "${d.numero}" rechazada.`);
       refetch();
-    } catch (error: any) {
+    } catch (caught) {
+      const error = caught as ApiErrorLike;
       const msg = error?.response?.data?.message || error?.response?.data?.detail || error?.message || "Error al rechazar la devolución.";
       toast.error(msg);
     }
@@ -143,7 +148,8 @@ export function DevolucionProveedorModuleView() {
         `Devolución "${d.numero}" confirmada. Stock descontado del almacén.`
       );
       refetch();
-    } catch (error: any) {
+    } catch (caught) {
+      const error = caught as ApiErrorLike;
       const msg = error?.response?.data?.message || error?.response?.data?.detail || error?.message || "Error al confirmar la devolución.";
       toast.error(msg);
     }
@@ -176,14 +182,14 @@ export function DevolucionProveedorModuleView() {
   const handleViewAudit = (d: DevolucionProveedorResponse) => {
     const rawCreated =
       d.fechaCreacion ||
-      (d as any).createdAt ||
-      (d as any).created_at ||
-      (d as any).creadoEn;
+      (d as LegacyFields).createdAt ||
+      (d as LegacyFields).created_at ||
+      (d as LegacyFields).creadoEn;
     const rawUpdated =
       d.fechaModificacion ||
-      (d as any).updatedAt ||
-      (d as any).updated_at ||
-      (d as any).actualizadoEn;
+      (d as LegacyFields).updatedAt ||
+      (d as LegacyFields).updated_at ||
+      (d as LegacyFields).actualizadoEn;
 
     setAuditInfo({
       title: "Auditoría de Devolución a Proveedor",
@@ -191,9 +197,9 @@ export function DevolucionProveedorModuleView() {
       entityCode: d.numero,
       id: d.id,
       createdAt: rawCreated,
-      createdBy: d.creadoPor || (d as any).createdBy,
+      createdBy: d.creadoPor || (d as LegacyFields).createdBy,
       updatedAt: rawUpdated,
-      updatedBy: d.modificadoPor || (d as any).updatedBy,
+      updatedBy: d.modificadoPor || (d as LegacyFields).updatedBy,
       extraDetails: [
         { label: "Proveedor", value: d.proveedorRazonSocial || "-" },
         { label: "Almacén", value: d.almacenNombre || "-" },

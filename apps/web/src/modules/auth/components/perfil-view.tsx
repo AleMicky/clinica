@@ -19,6 +19,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Separator } from "@/components/ui/separator";
+import type { ApiErrorLike } from "@/lib/api/api-error";
 
 function getInitials(name?: string | null): string {
   if (!name || !name.trim()) return "US";
@@ -122,7 +123,8 @@ export function PerfilView() {
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
-    } catch (err: any) {
+    } catch (caught) {
+      const err = caught as ApiErrorLike;
       const errorMessage =
         err?.response?.data?.detail ||
         err?.response?.data?.message ||

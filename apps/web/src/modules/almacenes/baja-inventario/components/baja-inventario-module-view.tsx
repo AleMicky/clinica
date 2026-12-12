@@ -16,6 +16,7 @@ import {
   type BajaInventarioResponse,
 } from "../types/baja-inventario.types";
 import { AuditDialog, type AuditInfo } from "@/components/shared";
+import type { LegacyFields } from "@/lib/legacy-fields";
 
 export function BajaInventarioModuleView() {
   // Query state
@@ -129,24 +130,24 @@ export function BajaInventarioModuleView() {
   const handleViewAudit = (b: BajaInventarioResponse) => {
     const rawCreated =
       b.fechaCreacion ||
-      (b as any).createdAt ||
-      (b as any).created_at ||
-      (b as any).creadoEn;
+      (b as LegacyFields).createdAt ||
+      (b as LegacyFields).created_at ||
+      (b as LegacyFields).creadoEn;
     const rawUpdated =
       b.fechaModificacion ||
-      (b as any).updatedAt ||
-      (b as any).updated_at ||
-      (b as any).actualizadoEn;
+      (b as LegacyFields).updatedAt ||
+      (b as LegacyFields).updated_at ||
+      (b as LegacyFields).actualizadoEn;
     const createdUser =
       b.creadoPor ||
-      (b as any).createdBy ||
-      (b as any).created_by ||
-      (b as any).usuarioCreacion;
+      (b as LegacyFields).createdBy ||
+      (b as LegacyFields).created_by ||
+      (b as LegacyFields).usuarioCreacion;
     const updatedUser =
       b.modificadoPor ||
-      (b as any).updatedBy ||
-      (b as any).updated_by ||
-      (b as any).usuarioModificacion;
+      (b as LegacyFields).updatedBy ||
+      (b as LegacyFields).updated_by ||
+      (b as LegacyFields).usuarioModificacion;
 
     setAuditInfo({
       title: "Auditoría de Baja de Inventario",

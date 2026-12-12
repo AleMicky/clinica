@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { ConfirmDeleteDialog } from "@/components/shared";
 import { useDeleteExistenciaPartida } from "../hooks/use-existencia-partida";
 import type { ExistenciaPartidaResponse } from "../types/existencia-partida.types";
+import type { ApiErrorLike } from "@/lib/api/api-error";
 
 interface ExistenciaPartidaDeleteDialogProps {
   open: boolean;
@@ -30,7 +31,8 @@ export function ExistenciaPartidaDeleteDialog({
       );
       onSuccessCallback?.();
       onOpenChange(false);
-    } catch (error: any) {
+    } catch (caught) {
+      const error = caught as ApiErrorLike;
       const errorMsg =
         error?.response?.data?.message ||
         error?.response?.data?.detail ||

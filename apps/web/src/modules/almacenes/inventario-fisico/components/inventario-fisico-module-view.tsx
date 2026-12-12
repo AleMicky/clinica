@@ -17,6 +17,7 @@ import {
   type InventarioFisicoResponse,
 } from "../types/inventario-fisico.types";
 import { AuditDialog, type AuditInfo } from "@/components/shared";
+import type { LegacyFields } from "@/lib/legacy-fields";
 
 export function InventarioFisicoModuleView() {
   // Query state
@@ -142,24 +143,24 @@ export function InventarioFisicoModuleView() {
   const handleViewAudit = (inv: InventarioFisicoResponse) => {
     const rawCreated =
       inv.fechaCreacion ||
-      (inv as any).createdAt ||
-      (inv as any).created_at ||
-      (inv as any).creadoEn;
+      (inv as LegacyFields).createdAt ||
+      (inv as LegacyFields).created_at ||
+      (inv as LegacyFields).creadoEn;
     const rawUpdated =
       inv.fechaModificacion ||
-      (inv as any).updatedAt ||
-      (inv as any).updated_at ||
-      (inv as any).actualizadoEn;
+      (inv as LegacyFields).updatedAt ||
+      (inv as LegacyFields).updated_at ||
+      (inv as LegacyFields).actualizadoEn;
     const createdUser =
       inv.creadoPor ||
-      (inv as any).createdBy ||
-      (inv as any).created_by ||
-      (inv as any).usuarioCreacion;
+      (inv as LegacyFields).createdBy ||
+      (inv as LegacyFields).created_by ||
+      (inv as LegacyFields).usuarioCreacion;
     const updatedUser =
       inv.modificadoPor ||
-      (inv as any).updatedBy ||
-      (inv as any).updated_by ||
-      (inv as any).usuarioModificacion;
+      (inv as LegacyFields).updatedBy ||
+      (inv as LegacyFields).updated_by ||
+      (inv as LegacyFields).usuarioModificacion;
 
     setAuditInfo({
       title: "Auditoría de Inventario Físico",
