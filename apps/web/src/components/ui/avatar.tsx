@@ -34,6 +34,7 @@ export function AvatarImage({
   if (!src || hasError) return null;
 
   return (
+    // eslint-disable-next-line @next/next/no-img-element -- URL dinámica de avatar; next/image exigiría configurar dominios remotos
     <img
       src={src}
       alt={alt}

@@ -199,6 +199,7 @@ const TreeNodeItem = React.memo(function TreeNodeItem({
     <div
       className="flex flex-col select-none"
       role="treeitem"
+      aria-selected={false}
       aria-expanded={hasChildren ? isExpanded : undefined}
     >
       <div

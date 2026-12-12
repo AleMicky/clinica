@@ -12,7 +12,7 @@ export function LogoutButton() {
         try {
             await logoutMutation.mutateAsync();
         } finally {
-            window.location.href = "/login";
+            window.location.assign(`${window.location.origin}/login`);
         }
     }
 

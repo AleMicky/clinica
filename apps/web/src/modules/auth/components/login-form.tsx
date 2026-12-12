@@ -32,7 +32,7 @@ export function LoginForm() {
 
   useEffect(() => {
     if (!isAuthLoading && isAuthenticated) {
-      window.location.href = "/dashboard";
+      window.location.assign(`${window.location.origin}/dashboard`);
     }
   }, [isAuthenticated, isAuthLoading]);
 
@@ -58,7 +58,7 @@ export function LoginForm() {
 
     try {
       await loginMutation.mutateAsync(values);
-      window.location.href = "/dashboard";
+      window.location.assign(`${window.location.origin}/dashboard`);
     } catch (error) {
       setServerError(getApiErrorMessage(error));
     }
