@@ -15,7 +15,8 @@ public static class InternacionEndpoints
         var camas = app.MapGroup("/camas")
             .WithTags("Camas")
             .RequireAuthorization()
-            .RequireMenuAccess([MenuCodes.Internacion]);
+            // Gestionar camas exige CAMAS; consultarlas también lo necesitan las pantallas que asignan camas.
+            .RequireMenuAccess([MenuCodes.Camas], [MenuCodes.Camas, MenuCodes.Internacion, MenuCodes.Emergencias]);
 
         camas.MapGet("/", async (string? estado, IInternacionService service, CancellationToken ct) =>
             Results.Ok(await service.ListarCamasAsync(EnumQuery.Parse<EstadoCama>(estado), ct)))

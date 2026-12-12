@@ -182,7 +182,9 @@ public sealed class AutorizacionMenuTests : IDisposable
         Assert.Contains(MenuCodes.QuirofanoCirugias, quirofano);
         Assert.Contains(MenuCodes.ConsumosInternos, quirofano);
 
-        Assert.Contains(MenuCodes.Internacion, await MenuDe(RolNombres.EnfermeriaInternacion));
+        var internacion = await MenuDe(RolNombres.EnfermeriaInternacion);
+        Assert.Contains(MenuCodes.Internacion, internacion);
+        Assert.Contains(MenuCodes.Camas, internacion);
         Assert.Contains(MenuCodes.Emergencias, await MenuDe(RolNombres.Emergencias));
     }
 

@@ -1,8 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ArrowLeftRight, BedDouble, Eye, LogOut, Pencil, Plus } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { ArrowLeftRight, BedDouble, Eye, LogOut, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -16,33 +15,21 @@ import {
 import { DataTablePagination, SearchInput } from "@/components/shared";
 import { cn } from "@/lib/utils";
 import { formatDatetime } from "../../shared/format";
-import { useCamas, useInternaciones } from "../hooks/use-internaciones";
-import type {
-  CamaResponse,
-  EstadoCama,
-  InternacionResponse,
-} from "../types/internacion.types";
+import { useInternaciones } from "../hooks/use-internaciones";
+import type { InternacionResponse } from "../types/internacion.types";
 import { InternacionDetalleDialog } from "./internacion-detalle-dialog";
 import {
   AltaDialog,
-  CamaDialog,
   IngresoDialog,
   TrasladoDialog,
 } from "./internacion-dialogs";
 
-type Vista = "activa" | "alta" | "camas";
+type Vista = "activa" | "alta";
 
 const VISTAS: Array<{ key: Vista; label: string }> = [
   { key: "activa", label: "Internados" },
   { key: "alta", label: "Altas" },
-  { key: "camas", label: "Camas" },
 ];
-
-const CAMA_ESTILO: Record<EstadoCama, { label: string; className: string }> = {
-  disponible: { label: "Disponible", className: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30" },
-  ocupada: { label: "Ocupada", className: "bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/30" },
-  mantenimiento: { label: "Mantenimiento", className: "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30" },
-};
 
 export function InternacionModuleView() {
   const [vista, setVista] = React.useState<Vista>("activa");
@@ -54,16 +41,13 @@ export function InternacionModuleView() {
   const [detalleId, setDetalleId] = React.useState<number | null>(null);
   const [trasladando, setTrasladando] = React.useState<InternacionResponse | null>(null);
   const [dandoAlta, setDandoAlta] = React.useState<InternacionResponse | null>(null);
-  const [camaDialog, setCamaDialog] = React.useState<{ cama: CamaResponse | null } | null>(null);
 
-  const esCamas = vista === "camas";
   const { data, isLoading } = useInternaciones({
     page,
     pageSize,
     search: search || undefined,
-    estado: esCamas ? undefined : vista,
+    estado: vista,
   });
-  const { data: camas = [], isLoading: cargandoCamas } = useCamas(undefined, esCamas);
 
   const items = React.useMemo(() => data?.items ?? [], [data]);
 
@@ -77,22 +61,15 @@ export function InternacionModuleView() {
           <div>
             <h1 className="text-base font-bold tracking-tight">Internación</h1>
             <p className="text-[11px] text-muted-foreground">
-              Ingresos, camas, traslados, altas y notas de enfermería.
+              Ingresos, traslados, altas y notas de enfermería.
             </p>
           </div>
         </div>
         <div className="flex items-center gap-2 self-end sm:self-auto">
-          {esCamas ? (
-            <Button size="sm" className="h-8 px-3.5 text-xs gap-1.5" onClick={() => setCamaDialog({ cama: null })}>
-              <Plus className="size-3.5" />
-              Nueva cama
-            </Button>
-          ) : (
-            <Button size="sm" className="h-8 px-3.5 text-xs gap-1.5" onClick={() => setIngresoOpen(true)}>
-              <Plus className="size-3.5" />
-              Nuevo ingreso
-            </Button>
-          )}
+          <Button size="sm" className="h-8 px-3.5 text-xs gap-1.5" onClick={() => setIngresoOpen(true)}>
+            <Plus className="size-3.5" />
+            Nuevo ingreso
+          </Button>
         </div>
       </div>
 
@@ -117,54 +94,20 @@ export function InternacionModuleView() {
             </button>
           ))}
         </div>
-        {!esCamas && (
-          <div className="w-full sm:w-72">
-            <SearchInput
-              value={search}
-              onChange={(v) => {
-                setSearch(v);
-                setPage(1);
-              }}
-              placeholder="Buscar por paciente, HC, cama..."
-              className="h-8 text-xs bg-background"
-            />
-          </div>
-        )}
+        <div className="w-full sm:w-72">
+          <SearchInput
+            value={search}
+            onChange={(v) => {
+              setSearch(v);
+              setPage(1);
+            }}
+            placeholder="Buscar por paciente, HC, cama..."
+            className="h-8 text-xs bg-background"
+          />
+        </div>
       </div>
 
-      {esCamas ? (
-        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-2.5">
-          {cargandoCamas ? (
-            Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-20 rounded-xl" />)
-          ) : camas.length === 0 ? (
-            <p className="col-span-full text-center text-sm text-muted-foreground py-8">
-              Aún no hay camas registradas.
-            </p>
-          ) : (
-            camas.map((c) => {
-              const estilo = CAMA_ESTILO[c.estado];
-              return (
-                <button
-                  key={c.id}
-                  type="button"
-                  onClick={() => setCamaDialog({ cama: c })}
-                  className="rounded-xl border border-border/70 bg-card p-3 text-left hover:border-primary/40 transition-colors cursor-pointer"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="font-bold text-sm">{c.codigo}</span>
-                    <Pencil className="size-3 text-muted-foreground" />
-                  </div>
-                  <p className="text-[11px] text-muted-foreground truncate">{c.ubicacion || "Sin ubicación"}</p>
-                  <Badge variant="outline" className={cn("mt-2 text-[10px]", estilo.className)}>
-                    {estilo.label}
-                  </Badge>
-                </button>
-              );
-            })
-          )}
-        </div>
-      ) : (
-        <>
+      <>
           <div className="rounded-xl border border-border/70 bg-card overflow-x-auto">
             <Table>
               <TableHeader>
@@ -244,8 +187,7 @@ export function InternacionModuleView() {
             isLoading={isLoading}
             itemLabel="internaciones"
           />
-        </>
-      )}
+      </>
 
       {ingresoOpen && <IngresoDialog open onOpenChange={setIngresoOpen} />}
       {detalleId != null && <InternacionDetalleDialog internacionId={detalleId} onClose={() => setDetalleId(null)} />}
@@ -254,9 +196,6 @@ export function InternacionModuleView() {
       )}
       {dandoAlta && (
         <AltaDialog open onOpenChange={(o) => !o && setDandoAlta(null)} internacion={dandoAlta} />
-      )}
-      {camaDialog && (
-        <CamaDialog open onOpenChange={(o) => !o && setCamaDialog(null)} cama={camaDialog.cama} />
       )}
     </div>
   );

@@ -76,7 +76,7 @@ public static class RolOpcionMenuSeed
 
         // Enfermería de internación y emergencias: permisos propios; pacientes y stock en lectura compartida.
         await AsignarAsync(dbContext, opciones, RolNombres.EnfermeriaInternacion,
-            ["PRINCIPAL", "INICIO", "ATENCION_CLINICA", "INTERNACION", "LOGISTICA_ALMACENES", "CONSUMOS_INTERNOS"]);
+            ["PRINCIPAL", "INICIO", "ATENCION_CLINICA", "INTERNACION", "CAMAS", "LOGISTICA_ALMACENES", "CONSUMOS_INTERNOS"]);
 
         await AsignarAsync(dbContext, opciones, RolNombres.Emergencias,
             ["PRINCIPAL", "INICIO", "ATENCION_CLINICA", "EMERGENCIAS", "LOGISTICA_ALMACENES", "CONSUMOS_INTERNOS"]);

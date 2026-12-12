@@ -31,6 +31,7 @@ public static class MenuCodes
     // Atención clínica (solo permiso, sin pantalla todavía)
     public const string Internacion = "INTERNACION";
     public const string Emergencias = "EMERGENCIAS";
+    public const string Camas = "CAMAS";
 
     // Almacenes
     public const string AlmacenPuntos = "ALMACEN_PUNTOS";

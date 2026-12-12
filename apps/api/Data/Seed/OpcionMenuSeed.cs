@@ -236,7 +236,7 @@ public static class OpcionMenuSeed
                 "Caja & Ventas",
                 null,
                 null,
-                3,
+                4,
                 null),
 
             new(
@@ -252,7 +252,7 @@ public static class OpcionMenuSeed
                 "Reportes de Ventas",
                 "/ventas/reportes",
                 "FileSpreadsheet",
-                2,
+                8,
                 "CAJA_VENTAS"),
 
             new(
@@ -268,7 +268,7 @@ public static class OpcionMenuSeed
                 "Reportes de Cobranzas",
                 "/caja/reportes",
                 "FileSpreadsheet",
-                3,
+                9,
                 "CAJA_VENTAS"),
 
             new(
@@ -276,7 +276,7 @@ public static class OpcionMenuSeed
                 "Arqueos y Cierres",
                 "/caja/arqueos",
                 "Calculator",
-                3,
+                5,
                 "CAJA_VENTAS"),
 
             new(
@@ -284,7 +284,7 @@ public static class OpcionMenuSeed
                 "Mi Turno de Caja",
                 "/caja/mi-turno",
                 "UserCheck",
-                4,
+                3,
                 "CAJA_VENTAS"),
 
             new(
@@ -292,7 +292,7 @@ public static class OpcionMenuSeed
                 "Turnos de Caja",
                 "/caja/turnos",
                 "Clock",
-                5,
+                4,
                 "CAJA_VENTAS"),
 
             new(
@@ -308,7 +308,7 @@ public static class OpcionMenuSeed
                 "Reportes de Movimientos",
                 "/caja/movimientos/reportes",
                 "FileSpreadsheet",
-                7,
+                10,
                 "CAJA_VENTAS"),
 
             new(
@@ -316,7 +316,7 @@ public static class OpcionMenuSeed
                 "Liquidaciones",
                 "/caja/liquidaciones",
                 "Landmark",
-                8,
+                7,
                 "CAJA_VENTAS"),
 
             new(
@@ -324,7 +324,7 @@ public static class OpcionMenuSeed
                 "Configuración de Caja",
                 null,
                 "Settings",
-                9,
+                11,
                 "CAJA_VENTAS"),
 
             new(
@@ -344,14 +344,14 @@ public static class OpcionMenuSeed
                 "CONF"),
 
             // =========================================================
-            // ATENCIÓN CLÍNICA (solo permisos, sin pantalla todavía)
+            // 3. ATENCIÓN CLÍNICA
             // =========================================================
             new(
                 "ATENCION_CLINICA",
                 "Atención Clínica",
                 null,
                 null,
-                8,
+                3,
                 null),
 
             new(
@@ -370,6 +370,14 @@ public static class OpcionMenuSeed
                 2,
                 "ATENCION_CLINICA"),
 
+            new(
+                "CAMAS",
+                "Camas",
+                "/atencion/camas",
+                "BedSingle",
+                3,
+                "ATENCION_CLINICA"),
+
             // =========================================================
             // 4. LOGÍSTICA & ALMACENES
             // =========================================================
@@ -378,7 +386,7 @@ public static class OpcionMenuSeed
                 "Logística & Almacenes",
                 null,
                 null,
-                4,
+                5,
                 null),
 
             new(
@@ -537,7 +545,7 @@ public static class OpcionMenuSeed
                 null,
                 "Activity",
                 4,
-                "LOGISTICA_ALMACENES"),
+                "ATENCION_CLINICA"),
 
             new(
                 "QUIROFANO_CIRUGIAS",
@@ -555,7 +563,7 @@ public static class OpcionMenuSeed
                 "Compras",
                 null,
                 null,
-                5,
+                6,
                 null),
 
             new(
@@ -614,7 +622,7 @@ public static class OpcionMenuSeed
                 "Gestión Humana",
                 null,
                 null,
-                6,
+                7,
                 null),
 
             new(
@@ -697,7 +705,7 @@ public static class OpcionMenuSeed
                 "Configuración & Sistema",
                 null,
                 null,
-                7,
+                8,
                 null),
 
             new(
