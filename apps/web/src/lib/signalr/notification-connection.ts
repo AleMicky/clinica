@@ -6,9 +6,11 @@ export function createNotificationConnection() {
     const hubUrl = `${hubBaseUrl}/hubs/notificaciones`;
 
     return new signalR.HubConnectionBuilder()
-        // La autenticación viaja en la cookie HttpOnly de la sesión.
+        // La autenticación viaja en la cookie HttpOnly de la sesión. El negociado es un POST y la API
+        // solo acepta la cookie en peticiones que modifican datos si traen esta cabecera (defensa CSRF).
         .withUrl(hubUrl, {
             withCredentials: true,
+            headers: { "X-Clinica-Client": "web" },
         })
         .withAutomaticReconnect([
             0,

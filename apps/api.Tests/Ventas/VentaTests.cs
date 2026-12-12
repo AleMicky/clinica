@@ -327,6 +327,69 @@ public sealed class VentaTests : IDisposable
         Assert.Equal(EstadoVenta.Pagada, (await Ventas.ObtenerAsync(venta.Id)).Estado);
     }
 
+    // ---------- Anulación con cobros ----------
+
+    private async Task<(VentaResponse Venta, int CobroId)> VentaConCobroConfirmadoAsync(EscenarioClinica e)
+    {
+        var venta = await Ventas.CrearAsync(Solicitud(e)); // 90.00
+        await CambiarEstado(venta.Id, EstadoVenta.PendienteCobro, e.CajaId);
+        var cobro = await _app.Db.Cobros.AsNoTracking().SingleAsync();
+        await _app.Get<ICobroService>().ConfirmarAsync(cobro.Id, new ConfirmarCobroRequest
+        {
+            Detalles = [new CobroDetalleRequest { MetodoPagoId = e.EfectivoId, MonedaId = e.MonedaId, Monto = 90m }]
+        });
+        return (venta, cobro.Id);
+    }
+
+    [Fact]
+    public async Task No_se_anula_una_venta_con_cobros_confirmados()
+    {
+        var e = await EscenarioClinica.CrearAsync(_app);
+        var (venta, _) = await VentaConCobroConfirmadoAsync(e);
+
+        var porEliminar = await Assert.ThrowsAsync<ConflictException>(() => Ventas.EliminarAsync(venta.Id));
+        var porEstado = await Assert.ThrowsAsync<ConflictException>(() => CambiarEstado(venta.Id, EstadoVenta.Anulada));
+
+        Assert.Contains("cobros confirmados", porEliminar.Message);
+        Assert.Contains("cobros confirmados", porEstado.Message);
+        Assert.Equal(EstadoVenta.Pagada, (await Ventas.ObtenerAsync(venta.Id)).Estado);
+    }
+
+    [Fact]
+    public async Task Un_cobro_solo_registrado_no_impide_anular_la_venta()
+    {
+        var e = await EscenarioClinica.CrearAsync(_app);
+        var venta = await Ventas.CrearAsync(Solicitud(e));
+        await CambiarEstado(venta.Id, EstadoVenta.PendienteCobro, e.CajaId);
+
+        var anulada = await CambiarEstado(venta.Id, EstadoVenta.Anulada);
+
+        Assert.Equal(EstadoVenta.Anulada, anulada.Estado);
+    }
+
+    [Fact]
+    public async Task Una_venta_sin_cobros_sigue_pudiendose_anular()
+    {
+        var e = await EscenarioClinica.CrearAsync(_app);
+        var venta = await Ventas.CrearAsync(Solicitud(e));
+
+        await Ventas.EliminarAsync(venta.Id);
+
+        await Assert.ThrowsAsync<NotFoundException>(() => Ventas.ObtenerAsync(venta.Id));
+    }
+
+    [Fact]
+    public async Task Con_el_cobro_anulado_la_venta_puede_anularse()
+    {
+        var e = await EscenarioClinica.CrearAsync(_app);
+        var (venta, cobroId) = await VentaConCobroConfirmadoAsync(e);
+        await _app.Get<ICobroService>().AnularAsync(cobroId, new AnularCobroRequest { MotivoAnulacion = "Error de caja" });
+
+        await Ventas.EliminarAsync(venta.Id);
+
+        await Assert.ThrowsAsync<NotFoundException>(() => Ventas.ObtenerAsync(venta.Id));
+    }
+
     // ---------- Listado, métricas y exportación ----------
 
     private static readonly Clinica.Api.Shared.Pagination.PaginationRequest Pagina = new() { Page = 1, PageSize = 20 };

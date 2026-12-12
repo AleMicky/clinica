@@ -1,5 +1,6 @@
 using Clinica.Api.Data;
 using Clinica.Api.Modules.Cajas.Cobro.Dtos;
+using Clinica.Api.Modules.Cajas.Cobro.Enums;
 using Clinica.Api.Modules.Cajas.Cobro.Services;
 using Clinica.Api.Modules.Parametros.Correlativo.Dtos;
 using Clinica.Api.Modules.Parametros.Correlativo.Services;
@@ -175,6 +176,8 @@ public sealed class VentaService(
         if (entity.Estado == EstadoVenta.Anulada)
             throw new ConflictException("La venta ya está anulada.");
 
+        await ValidarSinCobrosConfirmadosAsync(entity.Id, cancellationToken);
+
         entity.Estado = EstadoVenta.Anulada;
         entity.Activo = false;
 
@@ -218,6 +221,11 @@ public sealed class VentaService(
             throw new ConflictException(
                 $"No se puede transitar de {entity.Estado} " +
                 $"a {request.EstadoDestino}.");
+        }
+
+        if (request.EstadoDestino == EstadoVenta.Anulada)
+        {
+            await ValidarSinCobrosConfirmadosAsync(entity.Id, cancellationToken);
         }
 
         // Estos estados únicamente los controla Cobros.
@@ -462,6 +470,24 @@ public sealed class VentaService(
         await EnsureMonedaExistsAsync(monedaId, cancellationToken);
         await ValidarDetallesAsync(detalles, cancellationToken);
         await ValidarPagadoresAsync(pagadores, cancellationToken);
+    }
+
+    /// <summary>
+    /// Una venta con dinero cobrado no se anula: primero hay que devolver los cobros. Un cobro devuelto por
+    /// completo ya no retiene dinero y no bloquea.
+    /// </summary>
+    private async Task ValidarSinCobrosConfirmadosAsync(int ventaId, CancellationToken cancellationToken)
+    {
+        var tieneCobros = await dbContext.Cobros.AnyAsync(
+            c => c.VentaPagador.VentaId == ventaId &&
+                 (c.Estado == EstadoCobro.Confirmado || c.Estado == EstadoCobro.DevueltoParcial),
+            cancellationToken);
+
+        if (tieneCobros)
+        {
+            throw new ConflictException(
+                "No se puede anular la venta porque tiene cobros confirmados. Devuelva los cobros primero.");
+        }
     }
 
     private static NotFoundException CreateNotFoundException(int id) =>
