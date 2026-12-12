@@ -4,6 +4,7 @@ using Clinica.Api.Modules.Compras;
 using Clinica.Api.Modules.Farmacia;
 using Clinica.Api.Modules.Notificaciones;
 using Clinica.Api.Modules.Parametros;
+using Clinica.Api.Modules.AtencionClinica;
 using Clinica.Api.Modules.Quirofano;
 using Clinica.Api.Modules.Recepcion;
 using Clinica.Api.Modules.RecursosHumanos;
@@ -23,6 +24,7 @@ public static class ModuleExtensions
         services.AddAlmacenesModule();
         services.AddFarmaciaModule();
         services.AddQuirofanoModule();
+        services.AddAtencionClinicaModule();
         services.AddSeguridadModule();
         services.AddParametrosModule();
         services.AddRecursosHumanosModule();
@@ -44,6 +46,7 @@ public static class ModuleExtensions
         api.MapAlmacenesModule();
         api.MapFarmaciaModule();
         api.MapQuirofanoModule();
+        api.MapAtencionClinicaModule();
         api.MapSeguridadModule();
         api.MapParametrosModule();
         api.MapRecursosHumanosModule();

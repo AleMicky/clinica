@@ -1,0 +1,210 @@
+"use client";
+
+import * as React from "react";
+import { CheckCircle2, ClipboardPlus, HeartPulse, Play, Siren, Stethoscope } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { DataTablePagination, SearchInput } from "@/components/shared";
+import { cn } from "@/lib/utils";
+import { toast } from "sonner";
+import { getApiErrorMessage } from "@/lib/api/api-error";
+import { formatDatetime, resumenSignos } from "../../shared/format";
+import { useEmergencias, useIniciarAtencion } from "../hooks/use-emergencias";
+import {
+  ESTADOS_EMERGENCIA,
+  PRIORIDADES,
+  type EmergenciaResponse,
+} from "../types/emergencia.types";
+import {
+  CerrarEmergenciaDialog,
+  NuevaEmergenciaDialog,
+  TriajeDialog,
+} from "./emergencia-dialogs";
+
+type Vista = "cola" | "historial";
+
+function minutosEnEspera(desde: string): number {
+  return Math.max(0, Math.floor((Date.now() - new Date(desde).getTime()) / 60000));
+}
+
+export function EmergenciaModuleView() {
+  const [vista, setVista] = React.useState<Vista>("cola");
+  const [page, setPage] = React.useState(1);
+  const [pageSize, setPageSize] = React.useState(10);
+  const [search, setSearch] = React.useState("");
+
+  const [nuevaOpen, setNuevaOpen] = React.useState(false);
+  const [triaje, setTriaje] = React.useState<EmergenciaResponse | null>(null);
+  const [cerrando, setCerrando] = React.useState<EmergenciaResponse | null>(null);
+
+  const iniciar = useIniciarAtencion();
+  const esCola = vista === "cola";
+
+  const { data, isLoading } = useEmergencias({
+    page,
+    pageSize,
+    search: search || undefined,
+    soloActivas: esCola,
+  });
+  const items = React.useMemo(() => data?.items ?? [], [data]);
+
+  const handleIniciar = async (e: EmergenciaResponse) => {
+    try {
+      await iniciar.mutateAsync(e.id);
+      toast.success(`Atención iniciada: ${e.pacienteNombre}.`);
+    } catch (error) {
+      toast.error(getApiErrorMessage(error));
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-3 w-full animate-in fade-in-50 duration-300">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-card px-4 py-2.5 rounded-xl border border-border/70 shadow-2xs">
+        <div className="flex items-center gap-2.5">
+          <div className="size-8.5 rounded-lg bg-red-500/10 text-red-600 flex items-center justify-center border border-red-500/20 shrink-0">
+            <Siren className="size-4.5" />
+          </div>
+          <div>
+            <h1 className="text-base font-bold tracking-tight">Emergencias</h1>
+            <p className="text-[11px] text-muted-foreground">
+              Triaje y atención. La cola se ordena por prioridad y hora de llegada.
+            </p>
+          </div>
+        </div>
+        <Button size="sm" className="h-8 px-3.5 text-xs gap-1.5 self-end sm:self-auto" onClick={() => setNuevaOpen(true)}>
+          <ClipboardPlus className="size-3.5" />
+          Nueva emergencia
+        </Button>
+      </div>
+
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+        <div className="flex items-center gap-1.5">
+          {(["cola", "historial"] as const).map((v) => (
+            <button
+              key={v}
+              type="button"
+              onClick={() => {
+                setVista(v);
+                setPage(1);
+              }}
+              className={cn(
+                "inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer",
+                vista === v
+                  ? "bg-primary text-primary-foreground shadow-xs"
+                  : "bg-muted/70 text-muted-foreground hover:bg-muted hover:text-foreground"
+              )}
+            >
+              {v === "cola" ? "Cola activa" : "Historial"}
+            </button>
+          ))}
+        </div>
+        <div className="w-full sm:w-72">
+          <SearchInput
+            value={search}
+            onChange={(v) => {
+              setSearch(v);
+              setPage(1);
+            }}
+            placeholder="Buscar por paciente, HC, motivo..."
+            className="h-8 text-xs bg-background"
+          />
+        </div>
+      </div>
+
+      {isLoading ? (
+        <div className="space-y-2">
+          {Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-24 rounded-xl" />)}
+        </div>
+      ) : items.length === 0 ? (
+        <div className="flex flex-col items-center justify-center p-10 text-center rounded-2xl border-2 border-dashed border-border/70 bg-card/50 gap-2">
+          <HeartPulse className="size-6 text-muted-foreground" />
+          <p className="text-sm text-muted-foreground">
+            {esCola ? "No hay pacientes en espera ni en atención." : "No hay emergencias registradas."}
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-2.5">
+          {items.map((e) => {
+            const prioridad = PRIORIDADES.find((p) => p.value === e.prioridad) ?? PRIORIDADES[2];
+            const activa = e.estado === "enEspera" || e.estado === "enAtencion";
+            return (
+              <div
+                key={e.id}
+                className="p-3.5 rounded-xl border border-border/70 bg-card flex flex-col lg:flex-row lg:items-center justify-between gap-3"
+              >
+                <div className="flex items-start gap-3 min-w-0 flex-1">
+                  <div
+                    className={cn(
+                      "size-10 rounded-xl flex items-center justify-center font-bold text-base shrink-0 border",
+                      prioridad.className
+                    )}
+                    title={prioridad.label}
+                  >
+                    {prioridad.nivel}
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-sm font-bold">{e.pacienteNombre}</span>
+                      <span className="text-[11px] text-muted-foreground">HC {e.numeroHistoriaClinica}</span>
+                      <Badge variant="outline" className="text-[10px]">
+                        {ESTADOS_EMERGENCIA[e.estado]}
+                      </Badge>
+                    </div>
+                    <p className="text-xs text-foreground/80 truncate">{e.motivoConsulta}</p>
+                    <p className="text-[11px] text-muted-foreground">
+                      {e.numero} · Ingreso {formatDatetime(e.fechaHoraIngreso)}
+                      {activa && ` · ${minutosEnEspera(e.fechaHoraIngreso)} min`} · {resumenSignos(e)}
+                    </p>
+                    {!activa && e.conducta && (
+                      <p className="text-[11px] text-muted-foreground">Conducta: {e.conducta}</p>
+                    )}
+                  </div>
+                </div>
+
+                {activa && (
+                  <div className="flex flex-wrap gap-1.5 shrink-0">
+                    <Button size="sm" variant="outline" className="h-7 px-2 text-xs gap-1" onClick={() => setTriaje(e)}>
+                      <Stethoscope className="size-3.5" />
+                      Triaje
+                    </Button>
+                    {e.estado === "enEspera" ? (
+                      <Button size="sm" className="h-7 px-2 text-xs gap-1" disabled={iniciar.isPending} onClick={() => handleIniciar(e)}>
+                        <Play className="size-3.5" />
+                        Iniciar atención
+                      </Button>
+                    ) : (
+                      <Button size="sm" className="h-7 px-2 text-xs gap-1" onClick={() => setCerrando(e)}>
+                        <CheckCircle2 className="size-3.5" />
+                        Cerrar
+                      </Button>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      <DataTablePagination
+        totalItems={data?.totalItems ?? 0}
+        currentPage={page}
+        pageSize={pageSize}
+        onPageChange={setPage}
+        onPageSizeChange={(s) => {
+          setPageSize(s);
+          setPage(1);
+        }}
+        isLoading={isLoading}
+        itemLabel="emergencias"
+      />
+
+      {nuevaOpen && <NuevaEmergenciaDialog open onOpenChange={setNuevaOpen} />}
+      {triaje && <TriajeDialog open onOpenChange={(o) => !o && setTriaje(null)} emergencia={triaje} />}
+      {cerrando && (
+        <CerrarEmergenciaDialog open onOpenChange={(o) => !o && setCerrando(null)} emergencia={cerrando} />
+      )}
+    </div>
+  );
+}

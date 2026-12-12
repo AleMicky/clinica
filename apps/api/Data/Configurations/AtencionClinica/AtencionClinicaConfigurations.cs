@@ -1,0 +1,81 @@
+using Clinica.Api.Modules.AtencionClinica.Emergencias.Entity;
+using Clinica.Api.Modules.AtencionClinica.Internaciones.Entity;
+using Clinica.Api.Shared.Persistence;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
+namespace Clinica.Api.Data.Configurations.AtencionClinica;
+
+public sealed class CamaConfiguration : AuditableEntityConfiguration<Cama>
+{
+    protected override void ConfigureEntity(EntityTypeBuilder<Cama> builder)
+    {
+        builder.ToTable("Camas");
+        builder.Property(x => x.Codigo).HasMaxLength(20).IsRequired();
+        builder.Property(x => x.Ubicacion).HasMaxLength(100);
+        builder.Property(x => x.Estado).IsRequired();
+        builder.HasIndex(x => x.Codigo);
+    }
+}
+
+public sealed class InternacionConfiguration : AuditableEntityConfiguration<Internacion>
+{
+    protected override void ConfigureEntity(EntityTypeBuilder<Internacion> builder)
+    {
+        builder.ToTable("Internaciones");
+        builder.Property(x => x.Numero).HasMaxLength(30).IsRequired();
+        builder.Property(x => x.FechaIngreso).IsRequired();
+        builder.Property(x => x.MotivoIngreso).HasMaxLength(500).IsRequired();
+        builder.Property(x => x.Diagnostico).HasMaxLength(500);
+        builder.Property(x => x.Estado).IsRequired();
+        builder.Property(x => x.MotivoAlta).HasMaxLength(500);
+
+        builder.HasIndex(x => x.Numero).IsUnique();
+        builder.HasIndex(x => x.Estado);
+        builder.HasIndex(x => x.PacienteId);
+
+        builder.HasOne(x => x.Admision).WithMany().HasForeignKey(x => x.AdmisionId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne(x => x.Paciente).WithMany().HasForeignKey(x => x.PacienteId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne(x => x.Cama).WithMany().HasForeignKey(x => x.CamaId).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+public sealed class NotaEnfermeriaConfiguration : AuditableEntityConfiguration<NotaEnfermeria>
+{
+    protected override void ConfigureEntity(EntityTypeBuilder<NotaEnfermeria> builder)
+    {
+        builder.ToTable("NotasEnfermeria");
+        builder.Property(x => x.FechaHora).IsRequired();
+        builder.Property(x => x.Nota).HasMaxLength(1000).IsRequired();
+        builder.Property(x => x.Temperatura).HasPrecision(4, 1);
+
+        builder.HasIndex(x => x.InternacionId);
+
+        builder.HasOne(x => x.Internacion)
+            .WithMany(x => x.Notas)
+            .HasForeignKey(x => x.InternacionId)
+            .OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+public sealed class EmergenciaConfiguration : AuditableEntityConfiguration<Emergencia>
+{
+    protected override void ConfigureEntity(EntityTypeBuilder<Emergencia> builder)
+    {
+        builder.ToTable("Emergencias");
+        builder.Property(x => x.Numero).HasMaxLength(30).IsRequired();
+        builder.Property(x => x.FechaHoraIngreso).IsRequired();
+        builder.Property(x => x.MotivoConsulta).HasMaxLength(500).IsRequired();
+        builder.Property(x => x.Prioridad).IsRequired();
+        builder.Property(x => x.Estado).IsRequired();
+        builder.Property(x => x.Temperatura).HasPrecision(4, 1);
+        builder.Property(x => x.Conducta).HasMaxLength(500);
+
+        builder.HasIndex(x => x.Numero).IsUnique();
+        builder.HasIndex(x => new { x.Estado, x.Prioridad });
+        builder.HasIndex(x => x.PacienteId);
+
+        builder.HasOne(x => x.Admision).WithMany().HasForeignKey(x => x.AdmisionId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne(x => x.Paciente).WithMany().HasForeignKey(x => x.PacienteId).OnDelete(DeleteBehavior.Restrict);
+    }
+}

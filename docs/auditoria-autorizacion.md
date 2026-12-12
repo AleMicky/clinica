@@ -33,6 +33,9 @@ Generada leyendo `Modules/**/*Endpoints.cs` en `apps/api`. **Estado: implementad
 | Almacenes | `/reservas-stock` | 9 | 2 | 7 | Solo autenticado | EXISTENCIAS, FARMACIA_DISPENSACIONES |
 | Almacenes | `/tipos-movimiento-inventario` | 5 | 2 | 3 | Solo autenticado | TIPOS_MOVIMIENTO |
 | Almacenes | `/transferencias-almacen` | 10 | 2 | 8 | Solo autenticado | TRANSFERENCIAS_ALMACEN |
+| Atención clínica | `/camas` | 3 | 1 | 2 | INTERNACION | INTERNACION |
+| Atención clínica | `/emergencias` | 6 | 2 | 4 | EMERGENCIAS | EMERGENCIAS |
+| Atención clínica | `/internaciones` | 6 | 2 | 4 | INTERNACION | INTERNACION |
 | Cajas | `/arqueos-caja` | 4 | 3 | 1 | Solo autenticado | ARQUEOS_CIERRES (lectura también REPORTES_COBROS, LIQUIDACIONES) |
 | Cajas | `/cajas` | 6 | 2 | 4 | Solo autenticado | PUNTOS_CAJA |
 | Cajas | `/cobros` | 7 | 4 | 3 | Solo autenticado | COBROS, REPORTES_COBROS (lectura también LIQUIDACIONES) |
@@ -102,7 +105,7 @@ Roles sembrados en `RolNombres`, con visibilidad sobre todas las cajas (`VisionG
 
 ## Roles de enfermería y emergencias
 
-Sembrados en `RolNombres`. `INTERNACION` y `EMERGENCIAS` son solo permisos (grupo "Atención Clínica", sin pantalla). Consultan pacientes y stock por lectura compartida (`LecturaPacientes`, `LecturaStock`) y consumen insumos con CONSUMOS_INTERNOS.
+Sembrados en `RolNombres`. `INTERNACION` y `EMERGENCIAS` son las opciones de menú de las pantallas `/atencion/internacion` (camas, ingresos, traslados, altas y notas de enfermería) y `/atencion/emergencias` (triaje y atención) del grupo "Atención Clínica". Consultan pacientes y stock por lectura compartida (`LecturaPacientes`, `LecturaStock`) y consumen insumos con CONSUMOS_INTERNOS.
 
 - `ENFERMERIA_QUIROFANO`: QUIROFANO_CIRUGIAS (operar cirugías) y CONSUMOS_INTERNOS.
 - `ENFERMERIA_INTERNACION`: INTERNACION y CONSUMOS_INTERNOS.

@@ -357,7 +357,7 @@ public static class OpcionMenuSeed
             new(
                 "INTERNACION",
                 "Internación",
-                null,
+                "/atencion/internacion",
                 "BedDouble",
                 1,
                 "ATENCION_CLINICA"),
@@ -365,7 +365,7 @@ public static class OpcionMenuSeed
             new(
                 "EMERGENCIAS",
                 "Emergencias",
-                null,
+                "/atencion/emergencias",
                 "Siren",
                 2,
                 "ATENCION_CLINICA"),

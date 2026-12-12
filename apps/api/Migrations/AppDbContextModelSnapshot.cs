@@ -1371,6 +1371,290 @@ namespace Clinica.Api.Migrations
                     b.ToTable("TransferenciasAlmacenDetalles", (string)null);
                 });
 
+            modelBuilder.Entity("Clinica.Api.Modules.AtencionClinica.Emergencias.Entity.Emergencia", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Activo")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<int>("AdmisionId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Conducta")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("CreadoPor")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("Estado")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("FechaCreacion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("FechaHoraAtencion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("FechaHoraEgreso")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("FechaHoraIngreso")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("FechaModificacion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("FrecuenciaCardiaca")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("FrecuenciaRespiratoria")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ModificadoPor")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("MotivoConsulta")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Numero")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<int>("PacienteId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("PresionDiastolica")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("PresionSistolica")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Prioridad")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("SaturacionOxigeno")
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("Temperatura")
+                        .HasPrecision(4, 1)
+                        .HasColumnType("decimal(4,1)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AdmisionId");
+
+                    b.HasIndex("Numero")
+                        .IsUnique();
+
+                    b.HasIndex("PacienteId");
+
+                    b.HasIndex("Estado", "Prioridad");
+
+                    b.ToTable("Emergencias", (string)null);
+                });
+
+            modelBuilder.Entity("Clinica.Api.Modules.AtencionClinica.Internaciones.Entity.Cama", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Activo")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<string>("Codigo")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("CreadoPor")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("Estado")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("FechaCreacion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("FechaModificacion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ModificadoPor")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Ubicacion")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Codigo");
+
+                    b.ToTable("Camas", (string)null);
+                });
+
+            modelBuilder.Entity("Clinica.Api.Modules.AtencionClinica.Internaciones.Entity.Internacion", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Activo")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<int>("AdmisionId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CamaId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("CreadoPor")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Diagnostico")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int>("Estado")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("FechaAlta")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("FechaCreacion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("FechaIngreso")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("FechaModificacion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ModificadoPor")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("MotivoAlta")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("MotivoIngreso")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Numero")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<int>("PacienteId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AdmisionId");
+
+                    b.HasIndex("CamaId");
+
+                    b.HasIndex("Estado");
+
+                    b.HasIndex("Numero")
+                        .IsUnique();
+
+                    b.HasIndex("PacienteId");
+
+                    b.ToTable("Internaciones", (string)null);
+                });
+
+            modelBuilder.Entity("Clinica.Api.Modules.AtencionClinica.Internaciones.Entity.NotaEnfermeria", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Activo")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<string>("CreadoPor")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime>("FechaCreacion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("FechaHora")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("FechaModificacion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("FrecuenciaCardiaca")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("FrecuenciaRespiratoria")
+                        .HasColumnType("int");
+
+                    b.Property<int>("InternacionId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ModificadoPor")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Nota")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<int?>("PresionDiastolica")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("PresionSistolica")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("SaturacionOxigeno")
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("Temperatura")
+                        .HasPrecision(4, 1)
+                        .HasColumnType("decimal(4,1)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InternacionId");
+
+                    b.ToTable("NotasEnfermeria", (string)null);
+                });
+
             modelBuilder.Entity("Clinica.Api.Modules.Cajas.ArqueoCaja.Entity.ArqueoCaja", b =>
                 {
                     b.Property<int>("Id")
@@ -5818,6 +6102,63 @@ namespace Clinica.Api.Migrations
                     b.Navigation("TransferenciaAlmacen");
                 });
 
+            modelBuilder.Entity("Clinica.Api.Modules.AtencionClinica.Emergencias.Entity.Emergencia", b =>
+                {
+                    b.HasOne("Clinica.Api.Modules.Recepcion.Admision.Entity.Admision", "Admision")
+                        .WithMany()
+                        .HasForeignKey("AdmisionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Clinica.Api.Modules.Recepcion.Pacientes.Entity.Paciente", "Paciente")
+                        .WithMany()
+                        .HasForeignKey("PacienteId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Admision");
+
+                    b.Navigation("Paciente");
+                });
+
+            modelBuilder.Entity("Clinica.Api.Modules.AtencionClinica.Internaciones.Entity.Internacion", b =>
+                {
+                    b.HasOne("Clinica.Api.Modules.Recepcion.Admision.Entity.Admision", "Admision")
+                        .WithMany()
+                        .HasForeignKey("AdmisionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Clinica.Api.Modules.AtencionClinica.Internaciones.Entity.Cama", "Cama")
+                        .WithMany()
+                        .HasForeignKey("CamaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Clinica.Api.Modules.Recepcion.Pacientes.Entity.Paciente", "Paciente")
+                        .WithMany()
+                        .HasForeignKey("PacienteId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Admision");
+
+                    b.Navigation("Cama");
+
+                    b.Navigation("Paciente");
+                });
+
+            modelBuilder.Entity("Clinica.Api.Modules.AtencionClinica.Internaciones.Entity.NotaEnfermeria", b =>
+                {
+                    b.HasOne("Clinica.Api.Modules.AtencionClinica.Internaciones.Entity.Internacion", "Internacion")
+                        .WithMany("Notas")
+                        .HasForeignKey("InternacionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Internacion");
+                });
+
             modelBuilder.Entity("Clinica.Api.Modules.Cajas.ArqueoCaja.Entity.ArqueoCaja", b =>
                 {
                     b.HasOne("Clinica.Api.Modules.Cajas.TurnoCaja.Entity.TurnoCaja", "TurnoCaja")
@@ -6930,6 +7271,11 @@ namespace Clinica.Api.Migrations
             modelBuilder.Entity("Clinica.Api.Modules.Almacenes.TransferenciaAlmacen.Entity.TransferenciaAlmacen", b =>
                 {
                     b.Navigation("Detalles");
+                });
+
+            modelBuilder.Entity("Clinica.Api.Modules.AtencionClinica.Internaciones.Entity.Internacion", b =>
+                {
+                    b.Navigation("Notas");
                 });
 
             modelBuilder.Entity("Clinica.Api.Modules.Cajas.ArqueoCaja.Entity.ArqueoCaja", b =>
