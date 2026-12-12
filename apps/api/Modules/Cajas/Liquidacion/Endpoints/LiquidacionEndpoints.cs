@@ -21,10 +21,10 @@ public static class LiquidacionEndpoints
         group.MapGet("/", async (
                 [AsParameters] PaginationRequest pagination,
                 string? search,
-                EstadoLiquidacion? estado,
+                string? estado,
                 ILiquidacionService service,
                 CancellationToken ct) =>
-                Results.Ok(await service.ListarAsync(pagination, search, estado, ct)))
+                Results.Ok(await service.ListarAsync(pagination, search, EnumQuery.Parse<EstadoLiquidacion>(estado), ct)))
             .WithName("ListarLiquidaciones");
 
         group.MapGet("/turnos-por-liquidar", async (

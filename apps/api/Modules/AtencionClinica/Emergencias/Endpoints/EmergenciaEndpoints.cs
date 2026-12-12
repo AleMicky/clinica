@@ -20,11 +20,12 @@ public static class EmergenciaEndpoints
         group.MapGet("/", async (
                 [AsParameters] PaginationRequest pagination,
                 string? search,
-                EstadoEmergencia? estado,
+                string? estado,
                 bool? soloActivas,
                 IEmergenciaService service,
                 CancellationToken ct) =>
-                Results.Ok(await service.ListarAsync(pagination, search, estado, soloActivas ?? false, ct)))
+                Results.Ok(await service.ListarAsync(
+                    pagination, search, EnumQuery.Parse<EstadoEmergencia>(estado), soloActivas ?? false, ct)))
             .WithName("ListarEmergencias");
 
         group.MapGet("/{id:int}", async (int id, IEmergenciaService service, CancellationToken ct) =>

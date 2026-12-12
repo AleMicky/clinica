@@ -17,8 +17,8 @@ public static class InternacionEndpoints
             .RequireAuthorization()
             .RequireMenuAccess([MenuCodes.Internacion]);
 
-        camas.MapGet("/", async (EstadoCama? estado, IInternacionService service, CancellationToken ct) =>
-            Results.Ok(await service.ListarCamasAsync(estado, ct)))
+        camas.MapGet("/", async (string? estado, IInternacionService service, CancellationToken ct) =>
+            Results.Ok(await service.ListarCamasAsync(EnumQuery.Parse<EstadoCama>(estado), ct)))
             .WithName("ListarCamas");
 
         camas.MapPost("/", async (CamaRequest request, IInternacionService service, CancellationToken ct) =>
@@ -42,10 +42,10 @@ public static class InternacionEndpoints
         group.MapGet("/", async (
                 [AsParameters] PaginationRequest pagination,
                 string? search,
-                EstadoInternacion? estado,
+                string? estado,
                 IInternacionService service,
                 CancellationToken ct) =>
-                Results.Ok(await service.ListarAsync(pagination, search, estado, ct)))
+                Results.Ok(await service.ListarAsync(pagination, search, EnumQuery.Parse<EstadoInternacion>(estado), ct)))
             .WithName("ListarInternaciones");
 
         group.MapGet("/{id:int}", async (int id, IInternacionService service, CancellationToken ct) =>
