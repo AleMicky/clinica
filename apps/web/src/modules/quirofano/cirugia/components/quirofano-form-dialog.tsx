@@ -3,26 +3,7 @@
 import * as React from "react";
 import { useForm, useFieldArray, Controller, useWatch, type Control } from "react-hook-form";
 import { toast } from "sonner";
-import {
-  Activity,
-  Plus,
-  Trash2,
-  Copy,
-  Package,
-  DoorOpen,
-  Calendar,
-  Loader2,
-  FileSpreadsheet,
-  AlertTriangle,
-  Layers,
-  FileText,
-  Clock,
-  Check,
-  User,
-  Stethoscope,
-  Scissors,
-  ShieldCheck,
-} from "lucide-react";
+import { Plus, Trash2, Copy, Package, DoorOpen, Calendar, Loader2, FileSpreadsheet, AlertTriangle, Layers, FileText, Check, User, Stethoscope, Scissors, ShieldCheck } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -42,7 +23,6 @@ import { MaterialQuirofanoAutocomplete } from "./material-quirofano-autocomplete
 import { usePacientes } from "@/modules/recepcion/pacientes/hooks/use-pacientes";
 import { useAdmisiones } from "@/modules/recepcion/admisiones/hooks/use-admisiones";
 import { useMedicos } from "@/modules/recursos-humanos/medico";
-import { useAlmacenes } from "@/modules/almacenes/almacen/hooks/use-almacen";
 import type {
   CreateCirugiaRequest,
   TipoCirugia,

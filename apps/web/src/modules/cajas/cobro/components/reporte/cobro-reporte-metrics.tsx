@@ -1,17 +1,7 @@
 "use client";
 
 import * as React from "react";
-import {
-  TrendingUp,
-  Receipt,
-  Wallet,
-  Clock,
-  Ban,
-  CheckCircle2,
-  ArrowUpRight,
-  CreditCard,
-  Percent,
-} from "lucide-react";
+import { TrendingUp, Receipt, Wallet, Clock, Ban, CheckCircle2, ArrowUpRight, Percent } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { CobroMetrics } from "../../types/cobro.types";
 

@@ -1,14 +1,6 @@
 "use client";
 
-import {
-  Clock,
-  CheckCircle2,
-  XCircle,
-  FileSpreadsheet,
-  CheckCheck,
-  Ban,
-  CalendarX,
-} from "lucide-react";
+import { Clock, CheckCircle2, XCircle, FileSpreadsheet, CheckCheck, Ban } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   EstadoCotizacionCompra,

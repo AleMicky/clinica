@@ -1,33 +1,12 @@
 "use client";
 
 import * as React from "react";
-import {
-  Activity,
-  Calendar,
-  Clock,
-  Eye,
-  FileSpreadsheet,
-  CheckCircle2,
-  Play,
-  Ban,
-  Scissors,
-  User,
-  Stethoscope,
-  DoorOpen,
-  Package,
-  Layers,
-  Search,
-  Filter,
-} from "lucide-react";
+import { Activity, Calendar, Clock, Eye, FileSpreadsheet, CheckCircle2, Play, Ban, Scissors, User, Stethoscope, DoorOpen, Search, Filter } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { cn, formatDate } from "@/lib/utils";
-import type {
-  CirugiaResponse,
-  EstadoCirugia,
-  TipoCirugia,
-} from "../types/quirofano.types";
+import { formatDate } from "@/lib/utils";
+import type { CirugiaResponse, EstadoCirugia } from "../types/quirofano.types";
 
 interface QuirofanoListProps {
   cirugias: CirugiaResponse[];

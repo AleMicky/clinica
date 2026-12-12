@@ -2,19 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import {
-  RefreshCw,
-  Search,
-  Shield,
-  ArrowRight,
-  ChevronRight,
-  FolderTree,
-  LayoutGrid,
-  Sparkles,
-  X,
-  Compass,
-  Zap,
-} from "lucide-react";
+import { RefreshCw, Search, Shield, ArrowRight, FolderTree, LayoutGrid, X, Compass } from "lucide-react";
 import { useAuth } from "@/providers/auth-provider";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";

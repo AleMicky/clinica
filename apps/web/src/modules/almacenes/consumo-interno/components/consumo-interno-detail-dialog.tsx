@@ -1,17 +1,7 @@
 "use client";
 
 import * as React from "react";
-import {
-  Utensils,
-  Warehouse,
-  Calendar,
-  FileText,
-  Printer,
-  CheckCircle2,
-  Ban,
-  Building2,
-  Link,
-} from "lucide-react";
+import { Warehouse, Calendar, FileText, Printer, CheckCircle2, Ban, Building2, Link } from "lucide-react";
 
 import {
   Dialog,

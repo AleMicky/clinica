@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { toast } from "sonner";
-import { Send, Loader2, GitCompareArrows } from "lucide-react";
+import { Send, Loader2 } from "lucide-react";
 import {
   Dialog,
   DialogContent,

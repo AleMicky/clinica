@@ -3,18 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
-import {
-  Activity,
-  AlertCircle,
-  Eye,
-  EyeOff,
-  LoaderCircle,
-  Lock,
-  LogIn,
-  Receipt,
-  ShieldCheck,
-  User,
-} from "lucide-react";
+import { AlertCircle, Eye, EyeOff, LoaderCircle, Lock, LogIn, Receipt, ShieldCheck, User } from "lucide-react";
 import { useForm } from "react-hook-form";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";

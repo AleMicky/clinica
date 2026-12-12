@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import { FolderTree, Tag, CheckCircle2, XCircle } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { CatalogoMetrics } from "../types/catalogo.types";
 
 interface CatalogoMetricsProps {

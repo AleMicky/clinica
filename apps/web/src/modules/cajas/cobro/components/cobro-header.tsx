@@ -2,21 +2,11 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
-import { ROUTES } from "@/config/routes";
-import {
-  RefreshCw,
-  Wallet,
-  Clock,
-  CheckCircle2,
-  DollarSign,
-  Calendar,
-  ChevronDown,
-  FileSpreadsheet,
-} from "lucide-react";
+import { RefreshCw, Wallet, Clock, CheckCircle2, DollarSign, Calendar, ChevronDown } from "lucide-react";
 import type { CobroMetrics as CobroMetricsType } from "../types/cobro.types";
 
 function formatDisplayDate(isoStr?: string): string {

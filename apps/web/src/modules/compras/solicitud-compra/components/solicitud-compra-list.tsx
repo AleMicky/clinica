@@ -36,12 +36,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { DataTablePagination } from "@/components/shared";
-import {
-  EstadoSolicitudCompra,
-  normalizeEstadoSolicitudCompra,
-  getEstadoSolicitudCompraLabel,
-  type SolicitudCompraResponse,
-} from "../types/solicitud-compra.types";
+import { EstadoSolicitudCompra, normalizeEstadoSolicitudCompra, type SolicitudCompraResponse } from "../types/solicitud-compra.types";
 import { AlmacenAutocomplete } from "@/modules/almacenes/almacen";
 
 interface SolicitudCompraListProps {

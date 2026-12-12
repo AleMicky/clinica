@@ -7,7 +7,6 @@ import { ExistenciaFormDialog } from "./existencia-form-dialog";
 import { ExistenciaDeleteDialog } from "./existencia-delete-dialog";
 import { useExistencias } from "../hooks/use-existencia";
 import { useAlmacenes } from "../../almacen/hooks/use-almacen";
-import { useProductos } from "../../producto/hooks/use-producto";
 import type { ExistenciaResponse } from "../types/existencia.types";
 import { AuditDialog, type AuditInfo } from "@/components/shared";
 import { ExistenciaPartidasModal } from "../../existencia-partida/components/existencia-partidas-modal";

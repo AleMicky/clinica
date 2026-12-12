@@ -1,19 +1,7 @@
 "use client";
 
 import * as React from "react";
-import {
-  GitCompareArrows,
-  Calendar,
-  Warehouse,
-  FileText,
-  Printer,
-  Send,
-  CheckCircle2,
-  Truck,
-  PackageCheck,
-  Ban,
-  ArrowRight,
-} from "lucide-react";
+import { Warehouse, FileText, Printer, Send, CheckCircle2, Truck, PackageCheck, Ban, ArrowRight } from "lucide-react";
 
 import {
   Dialog,
@@ -24,7 +12,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 
 import {

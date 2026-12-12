@@ -3,24 +3,7 @@
 import * as React from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import {
-  Loader2,
-  Plus,
-  Trash2,
-  Handshake,
-  Edit2,
-  DollarSign,
-  Building2,
-  User,
-  Search,
-  X,
-  AlertCircle,
-  Stethoscope,
-  FolderTree,
-  Calculator,
-  Calendar,
-  Save,
-} from "lucide-react";
+import { Loader2, Plus, Trash2, Handshake, Edit2, DollarSign, Building2, User, Search, X, AlertCircle, Stethoscope, FolderTree, Calculator, Save } from "lucide-react";
 
 import {
   Dialog,

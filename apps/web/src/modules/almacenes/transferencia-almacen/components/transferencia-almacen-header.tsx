@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeftRight, Plus, RefreshCw, GitCompareArrows } from "lucide-react";
+import { RefreshCw, GitCompareArrows } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 

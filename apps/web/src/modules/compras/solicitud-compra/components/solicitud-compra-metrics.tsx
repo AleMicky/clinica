@@ -1,14 +1,6 @@
 "use client";
 
-import {
-  Clock,
-  CheckCircle2,
-  XCircle,
-  ShoppingCart,
-  Hourglass,
-  PackageCheck,
-  Ban,
-} from "lucide-react";
+import { Clock, CheckCircle2, ShoppingCart, PackageCheck, Ban } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   EstadoSolicitudCompra,

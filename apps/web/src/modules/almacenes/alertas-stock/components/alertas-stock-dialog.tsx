@@ -1,20 +1,7 @@
 "use client";
 
 import * as React from "react";
-import {
-  AlertTriangle,
-  AlertOctagon,
-  CalendarX,
-  Clock,
-  Warehouse,
-  Package,
-  Search,
-  RefreshCw,
-  Loader2,
-  CheckCircle2,
-  Calendar,
-  Layers,
-} from "lucide-react";
+import { AlertTriangle, AlertOctagon, CalendarX, Clock, Warehouse, Search, RefreshCw, Loader2, CheckCircle2, Calendar, Layers } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -28,10 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn, formatDate } from "@/lib/utils";
 import { useAlertasStock } from "../hooks/use-alertas-stock";
-import type {
-  AlertaStockResponse,
-  TipoAlertaStock,
-} from "../types/alerta-stock.types";
+import type { TipoAlertaStock } from "../types/alerta-stock.types";
 
 interface AlertasStockDialogProps {
   open: boolean;

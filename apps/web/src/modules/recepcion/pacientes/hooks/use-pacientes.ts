@@ -14,14 +14,7 @@ import {
   updatePacienteConvenio,
 } from "../api/paciente.api";
 import { pacienteKeys } from "../api/paciente.key";
-import type {
-  CreatePacienteConvenioRequest,
-  CreatePacienteRequest,
-  ExcelImportResult,
-  PacienteQueryParams,
-  UpdatePacienteConvenioRequest,
-  UpdatePacienteRequest,
-} from "../types/paciente.types";
+import type { CreatePacienteConvenioRequest, CreatePacienteRequest, PacienteQueryParams, UpdatePacienteConvenioRequest, UpdatePacienteRequest } from "../types/paciente.types";
 
 export function usePacientes(params?: PacienteQueryParams) {
   return useQuery({

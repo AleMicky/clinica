@@ -4,30 +4,10 @@ import * as React from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
-import {
-  Tag,
-  Loader2,
-  Plus,
-  Trash2,
-  Inbox,
-  Calendar,
-  Handshake,
-  RefreshCw,
-  Info,
-  History,
-  Clock,
-} from "lucide-react";
+import { Tag, Loader2, Plus, Trash2, Inbox, Calendar, Handshake, RefreshCw, History } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import {
   Table,
   TableBody,

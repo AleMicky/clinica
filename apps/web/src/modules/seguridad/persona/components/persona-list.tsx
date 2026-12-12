@@ -4,19 +4,7 @@ import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SearchInput, DataTablePagination, StatusBadge } from "@/components/shared";
-import {
-  Edit,
-  Trash2,
-  Users,
-  User,
-  Phone,
-  MapPin,
-  Calendar,
-  Heart,
-  ShieldCheck,
-  History,
-  CreditCard,
-} from "lucide-react";
+import { Edit, Trash2, Users, User, Phone, MapPin, Calendar, Heart, ShieldCheck, History } from "lucide-react";
 import type { PersonaResponse } from "../types/persona.types";
 
 interface PersonaListProps {

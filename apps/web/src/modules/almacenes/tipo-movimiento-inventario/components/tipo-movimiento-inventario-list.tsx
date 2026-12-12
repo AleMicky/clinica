@@ -1,21 +1,7 @@
 "use client";
 
 import * as React from "react";
-import {
-  ArrowLeftRight,
-  ArrowDownLeft,
-  ArrowUpRight,
-  Search,
-  Plus,
-  MoreVertical,
-  Edit,
-  Trash2,
-  Inbox,
-  Clock,
-  RefreshCw,
-  SlidersHorizontal,
-  Download,
-} from "lucide-react";
+import { ArrowLeftRight, ArrowDownLeft, ArrowUpRight, Search, Plus, MoreVertical, Edit, Trash2, Inbox, Clock, RefreshCw, Download } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";

@@ -12,18 +12,7 @@ import {
   SearchInput,
   DataTablePagination,
 } from "@/components/shared";
-import {
-  MoreVertical,
-  Calendar,
-  CreditCard,
-  Ban,
-  Receipt,
-  Building2,
-  Vault,
-  Wallet,
-  User,
-  ChevronRight,
-} from "lucide-react";
+import { MoreVertical, CreditCard, Ban, ChevronRight } from "lucide-react";
 import {
   EstadoCobro,
   type CobroResponse,

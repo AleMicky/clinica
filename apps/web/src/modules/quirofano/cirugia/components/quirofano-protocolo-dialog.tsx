@@ -3,20 +3,7 @@
 import * as React from "react";
 import { useForm, useFieldArray, Controller } from "react-hook-form";
 import { toast } from "sonner";
-import {
-  FileSpreadsheet,
-  CheckCircle2,
-  Plus,
-  Trash2,
-  Package,
-  Layers,
-  Scissors,
-  Loader2,
-  Check,
-  AlertTriangle,
-  Clock,
-  ShieldCheck,
-} from "lucide-react";
+import { FileSpreadsheet, CheckCircle2, Plus, Trash2, Package, Layers, Scissors, Loader2, Check } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -29,7 +16,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { formatDate } from "@/lib/utils";
 
 import {
   useFinalizarCirugia,

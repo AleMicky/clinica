@@ -1,24 +1,7 @@
 "use client";
 
 import * as React from "react";
-import {
-  Layers,
-  Search,
-  Plus,
-  MoreVertical,
-  Edit,
-  Trash2,
-  Inbox,
-  Clock,
-  RefreshCw,
-  Warehouse,
-  Package,
-  Calendar,
-  CalendarX,
-  AlertTriangle,
-  DollarSign,
-  CalendarCheck,
-} from "lucide-react";
+import { Layers, Search, Plus, MoreVertical, Edit, Trash2, Inbox, Clock, RefreshCw, Warehouse, Calendar, CalendarX, AlertTriangle, CalendarCheck } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";

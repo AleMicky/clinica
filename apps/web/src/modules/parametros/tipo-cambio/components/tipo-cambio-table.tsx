@@ -1,15 +1,7 @@
 "use client";
 
 import * as React from "react";
-import {
-  Search,
-  MoreHorizontal,
-  Edit,
-  Trash2,
-  RefreshCw,
-  ArrowRight,
-} from "lucide-react";
-import { Input } from "@/components/ui/input";
+import { MoreHorizontal, Edit, Trash2, RefreshCw, ArrowRight } from "lucide-react";
 import {
   Card,
   CardContent,
@@ -39,7 +31,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { StatusBadge, DataTablePagination, SearchInput } from "@/components/shared";
 import type { MonedaResponse } from "../../moneda/types/moneda.types";
-import type { TipoCambioResponse } from "../types/tipo-cambio.types";
 
 export interface TipoCambioItem {
   id: number;

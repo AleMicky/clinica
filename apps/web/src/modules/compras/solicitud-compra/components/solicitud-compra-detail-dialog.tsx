@@ -1,20 +1,7 @@
 "use client";
 
 import * as React from "react";
-import {
-  ShoppingCart,
-  Warehouse,
-  Calendar,
-  FileText,
-  Printer,
-  CheckCircle2,
-  XCircle,
-  Ban,
-  Send,
-  User,
-  Clock,
-  Package,
-} from "lucide-react";
+import { Warehouse, Calendar, FileText, Printer, CheckCircle2, Ban, Send, User, Clock, Package } from "lucide-react";
 
 import {
   Dialog,
@@ -26,7 +13,6 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Badge } from "@/components/ui/badge";
 
 import {
   EstadoSolicitudCompra,

@@ -1,19 +1,7 @@
 "use client";
 
 import * as React from "react";
-import {
-  FileText,
-  Warehouse,
-  Package,
-  Calendar,
-  ArrowDownLeft,
-  ArrowUpRight,
-  Loader2,
-  RefreshCw,
-  Coins,
-  Scale,
-  Receipt,
-} from "lucide-react";
+import { Warehouse, Package, Calendar, ArrowDownLeft, ArrowUpRight, Loader2, RefreshCw, Coins, Scale, Receipt } from "lucide-react";
 import {
   Dialog,
   DialogContent,

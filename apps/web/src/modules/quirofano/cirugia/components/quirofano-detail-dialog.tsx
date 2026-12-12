@@ -1,20 +1,7 @@
 "use client";
 
 import * as React from "react";
-import {
-  Activity,
-  Printer,
-  X,
-  FileSpreadsheet,
-  CheckCircle2,
-  Calendar,
-  Clock,
-  User,
-  Stethoscope,
-  Scissors,
-  DoorOpen,
-  Package,
-} from "lucide-react";
+import { Printer, Scissors, Package } from "lucide-react";
 import {
   Dialog,
   DialogContent,

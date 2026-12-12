@@ -1,13 +1,7 @@
 "use client";
 
 import * as React from "react";
-import {
-  Calendar,
-  Activity,
-  CheckCircle2,
-  XCircle,
-  Package,
-} from "lucide-react";
+import { Calendar, Activity, CheckCircle2, Package } from "lucide-react";
 import type { CirugiaMetricsResponse } from "../types/quirofano.types";
 
 interface QuirofanoMetricsProps {

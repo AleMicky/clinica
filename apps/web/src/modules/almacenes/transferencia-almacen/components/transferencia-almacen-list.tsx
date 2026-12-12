@@ -1,27 +1,7 @@
 "use client";
 
 import * as React from "react";
-import {
-  GitCompareArrows,
-  Search,
-  Plus,
-  MoreVertical,
-  Edit,
-  Trash2,
-  CheckCircle2,
-  Ban,
-  Eye,
-  Inbox,
-  Clock,
-  Download,
-  Warehouse,
-  ShieldCheck,
-  X,
-  Send,
-  Truck,
-  PackageCheck,
-  ArrowRight,
-} from "lucide-react";
+import { GitCompareArrows, Search, Plus, MoreVertical, Edit, Trash2, CheckCircle2, Ban, Eye, Inbox, Clock, Download, Warehouse, ShieldCheck, X, Send, Truck, PackageCheck } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";

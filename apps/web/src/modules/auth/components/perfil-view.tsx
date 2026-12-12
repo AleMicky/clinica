@@ -2,32 +2,7 @@
 
 import React, { useState } from "react";
 import { useSearchParams } from "next/navigation";
-import {
-  User,
-  Shield,
-  KeyRound,
-  Mail,
-  Phone,
-  MapPin,
-  Calendar,
-  IdCard,
-  CheckCircle2,
-  AlertCircle,
-  LoaderCircle,
-  LogOut,
-  Sparkles,
-  Lock,
-  Eye,
-  EyeOff,
-  Copy,
-  Check,
-  RotateCw,
-  ShieldCheck,
-  Fingerprint,
-  HeartPulse,
-  BadgeCheck,
-  CheckCheck,
-} from "lucide-react";
+import { User, Shield, KeyRound, Mail, Phone, MapPin, Calendar, IdCard, CheckCircle2, AlertCircle, LoaderCircle, LogOut, Sparkles, Lock, Eye, EyeOff, Copy, Check, RotateCw, ShieldCheck, Fingerprint, BadgeCheck, CheckCheck } from "lucide-react";
 
 import { useAuth } from "@/providers/auth-provider";
 import { useChangePassword } from "@/modules/auth/hooks/use-change-password";

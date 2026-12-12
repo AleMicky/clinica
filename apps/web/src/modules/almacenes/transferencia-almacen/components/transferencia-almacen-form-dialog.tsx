@@ -4,19 +4,7 @@ import * as React from "react";
 import { useForm, useFieldArray, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
-import {
-  GitCompareArrows,
-  Plus,
-  Trash2,
-  Package,
-  Warehouse,
-  Calendar,
-  Loader2,
-  FileSpreadsheet,
-  AlertCircle,
-  Hash,
-  ArrowRight,
-} from "lucide-react";
+import { GitCompareArrows, Plus, Trash2, Package, Warehouse, Calendar, Loader2, FileSpreadsheet, AlertCircle, Hash } from "lucide-react";
 
 import {
   Dialog,

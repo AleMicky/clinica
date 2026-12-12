@@ -8,17 +8,7 @@ import {
   Activity,
   Layers,
 } from "lucide-react";
-import {
-  ResponsiveContainer,
-  AreaChart,
-  Area,
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  Tooltip,
-  CartesianGrid,
-} from "recharts";
+import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid } from "recharts";
 import type { VentaMetrics } from "../../types/ventas.types";
 import { cn } from "@/lib/utils";
 

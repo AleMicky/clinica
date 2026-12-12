@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Building2, Users, FileText, Phone } from "lucide-react";
+import { Building2, Users, FileText } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
 interface ProveedorHeaderProps {

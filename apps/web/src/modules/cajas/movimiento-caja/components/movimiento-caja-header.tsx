@@ -1,19 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import {
-  Plus,
-  ArrowLeftRight,
-  RefreshCw,
-  FileSpreadsheet,
-  ShieldCheck,
-  UserCheck,
-  Store,
-} from "lucide-react";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Plus, ArrowLeftRight, RefreshCw, ShieldCheck, UserCheck, Store } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ROUTES } from "@/config/routes";
-import { cn } from "@/lib/utils";
 
 interface MovimientoCajaHeaderProps {
   readonly onNewMovimientoClick: () => void;

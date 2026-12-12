@@ -1,14 +1,6 @@
 "use client";
 
-import {
-  Clock,
-  CheckCircle2,
-  Ban,
-  Trash2,
-  CalendarX,
-  AlertTriangle,
-  Flame,
-} from "lucide-react";
+import { Clock, CheckCircle2, Trash2, CalendarX, AlertTriangle, Flame } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   EstadoBajaInventario,
