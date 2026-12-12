@@ -301,6 +301,13 @@ public sealed class RecepcionCompraService(
         int id,
         CancellationToken cancellationToken = default)
     {
+        // El movimiento de inventario y la orden de compra deben cambiar juntos o ninguno.
+        var ownsTransaction = dbContext.Database.CurrentTransaction is null;
+        await using var transaction = ownsTransaction
+            ? await dbContext.Database.BeginTransactionAsync(
+                System.Data.IsolationLevel.Serializable, cancellationToken)
+            : null;
+
         var entity = await ObtenerCabeceraConDetallesAsync(id, cancellationToken);
 
         if (entity.Estado != EstadoRecepcionCompra.Borrador)
@@ -351,6 +358,11 @@ public sealed class RecepcionCompraService(
 
         await dbContext.SaveChangesAsync(cancellationToken);
 
+        if (transaction is not null)
+        {
+            await transaction.CommitAsync(cancellationToken);
+        }
+
         return await ObtenerAsync(id, cancellationToken);
     }
 
@@ -359,6 +371,13 @@ public sealed class RecepcionCompraService(
         AnularRecepcionCompraRequest request,
         CancellationToken cancellationToken = default)
     {
+        // El movimiento de inventario y la orden de compra deben cambiar juntos o ninguno.
+        var ownsTransaction = dbContext.Database.CurrentTransaction is null;
+        await using var transaction = ownsTransaction
+            ? await dbContext.Database.BeginTransactionAsync(
+                System.Data.IsolationLevel.Serializable, cancellationToken)
+            : null;
+
         var entity = await ObtenerCabeceraConDetallesAsync(id, cancellationToken);
 
         if (entity.Estado != EstadoRecepcionCompra.Confirmada)
@@ -430,6 +449,11 @@ public sealed class RecepcionCompraService(
         entity.Observacion = request.MotivoAnulacion.Trim();
 
         await dbContext.SaveChangesAsync(cancellationToken);
+
+        if (transaction is not null)
+        {
+            await transaction.CommitAsync(cancellationToken);
+        }
 
         return await ObtenerAsync(id, cancellationToken);
     }

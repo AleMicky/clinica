@@ -56,6 +56,8 @@ public sealed class TestApp : IDisposable
         _scope = _root.CreateScope();
     }
 
+    public IServiceProvider Services => _root;
+
     public AppDbContext Db => Get<AppDbContext>();
 
     public T Get<T>() where T : notnull =>

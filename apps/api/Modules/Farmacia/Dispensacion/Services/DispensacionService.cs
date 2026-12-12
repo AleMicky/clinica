@@ -845,12 +845,10 @@ public sealed class DispensacionService(
             await LiberarReservaStockDispensacionAsync(entity.AlmacenId, detallesActivos, cancellationToken);
             await dbContext.SaveChangesAsync(cancellationToken);
 
-            // 2. Asegurar que exista el TipoMovimientoInventario correspondiente
+            // 2. Tipo de movimiento (lo siembra TipoMovimientoInventarioSeed; el servicio informa si falta)
             var codigoTipoMov = entity.Tipo == TipoDispensacion.VentaAmbulatoria
                 ? "DESPACHO_VENTA"
                 : "DISPENSACION_PACIENTE";
-
-            await AsegurarTipoMovimientoInventarioAsync(codigoTipoMov, NaturalezaMovimiento.Salida, cancellationToken);
 
             // 3. Generar y confirmar el Movimiento de Inventario oficial (actualiza Existencias, ExistenciasPartidas y Kárdex)
             var detallesMovimiento = detallesActivos.Select(det => new MovimientoInventarioDetalleRequest
@@ -1064,37 +1062,6 @@ public sealed class DispensacionService(
                 ep.Cantidad += det.Cantidad;
             }
         }
-    }
-
-    private async Task AsegurarTipoMovimientoInventarioAsync(
-        string codigo,
-        NaturalezaMovimiento naturaleza,
-        CancellationToken cancellationToken)
-    {
-        var existe = await dbContext.TiposMovimientoInventario
-            .AnyAsync(x => x.Codigo == codigo && x.Activo, cancellationToken);
-
-        if (existe) return;
-
-        var nombre = codigo switch
-        {
-            "DESPACHO_VENTA" => "Salida por Venta Directa",
-            "DISPENSACION_PACIENTE" => "Dispensación a Paciente",
-            "DEVOLUCION_PACIENTE" => "Devolución de Paciente",
-            _ => codigo
-        };
-
-        dbContext.TiposMovimientoInventario.Add(new TipoMovimientoInventario
-        {
-            Codigo = codigo,
-            Nombre = nombre,
-            Descripcion = $"Movimiento automático de farmacia ({nombre})",
-            Naturaleza = naturaleza,
-            Activo = true,
-            FechaCreacion = DateTime.UtcNow
-        });
-
-        await dbContext.SaveChangesAsync(cancellationToken);
     }
 
     private static OrigenCobroMostrador ComoOrigenDeCobro(Entity.Dispensacion entity) => new()

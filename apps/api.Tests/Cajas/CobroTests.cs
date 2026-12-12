@@ -36,6 +36,7 @@ public sealed class CobroTests : IDisposable
     /// <summary>Caja con turno abierto y una venta de 100.00 con un único pagador.</summary>
     private async Task<Escenario> CrearEscenarioAsync(decimal montoVenta = 100m)
     {
+        await MaestrosData.SembrarAsync(_app);
         var db = _app.Db;
 
         var persona = new Persona
@@ -50,8 +51,8 @@ public sealed class CobroTests : IDisposable
 
         var empleado = new Empleado { PersonaId = persona.Id };
         var caja = new Caja { Codigo = "CAJA-01", Nombre = "Caja principal" };
-        var moneda = new Moneda { Codigo = "BOB", Nombre = "Boliviano", Simbolo = "Bs", EsBase = true };
-        var metodo = new MetodoPago { Codigo = "EFE", Nombre = "Efectivo" };
+        var moneda = await db.Monedas.SingleAsync(m => m.EsBase);
+        var metodo = await db.MetodosPago.SingleAsync(m => m.Codigo == "EFECTIVO");
         db.Users.Add(new Usuario
         {
             UserName = "ana",
@@ -59,7 +60,7 @@ public sealed class CobroTests : IDisposable
             PersonaId = persona.Id,
             Activo = true
         });
-        db.AddRange(empleado, caja, moneda, metodo);
+        db.AddRange(empleado, caja);
         await db.SaveChangesAsync();
 
         var pacientePersona = new Persona

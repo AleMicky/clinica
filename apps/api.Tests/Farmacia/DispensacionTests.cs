@@ -22,6 +22,7 @@ public sealed class DispensacionTests : IDisposable
     /// <summary>Deja 10 unidades del producto en el almacén.</summary>
     private async Task<InventarioData> CrearStockAsync(decimal cantidad = 10m)
     {
+        await MaestrosData.SembrarAsync(_app);
         var data = await InventarioData.CrearAsync(_app.Db);
         var movimientos = _app.Get<IMovimientoInventarioService>();
 

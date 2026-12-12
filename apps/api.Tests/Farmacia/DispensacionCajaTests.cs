@@ -24,6 +24,7 @@ public sealed class DispensacionCajaTests : IDisposable
 
     private async Task<Escenario> CrearEscenarioAsync()
     {
+        await MaestrosData.SembrarAsync(_app);
         var inventario = await InventarioData.CrearAsync(_app.Db);
         var caja = await CajaData.CrearTurnoAbiertoAsync(_app.Db);
 

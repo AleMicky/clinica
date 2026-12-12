@@ -66,5 +66,6 @@ app.MapModules();
 
 await app.ApplyMigrationsAsync();
 await app.RunSeedsAsync();
+await app.ValidateRequiredDataAsync();
 
 app.Run();

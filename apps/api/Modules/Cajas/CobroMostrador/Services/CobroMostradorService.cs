@@ -1,4 +1,6 @@
 using Clinica.Api.Data;
+using Clinica.Api.Modules.Cajas.Shared;
+using Clinica.Api.Shared.Constants;
 using MovimientoCajaEntity = Clinica.Api.Modules.Cajas.MovimientoCaja.Entity.MovimientoCaja;
 using CobroEntity = Clinica.Api.Modules.Cajas.Cobro.Entity.Cobro;
 using TurnoCajaEntity = Clinica.Api.Modules.Cajas.TurnoCaja.Entity.TurnoCaja;
@@ -125,8 +127,8 @@ public sealed class CobroMostradorService(
             return null;
         }
 
-        var monedaBase = await AsegurarMonedaBaseAsync(cancellationToken);
-        var servicioFarmacia = await AsegurarServicioFarmaciaAsync(cancellationToken);
+        var monedaBase = await ObtenerMonedaBaseAsync(cancellationToken);
+        var servicioFarmacia = await ObtenerServicioFarmaciaAsync(cancellationToken);
         var pacienteId = await ResolverPacienteParaVentaAsync(origen, cancellationToken);
         var admisionId = await ResolverAdmisionParaVentaAsync(origen, pacienteId, turnoCaja.EmpleadoId, servicioFarmacia.Id, cancellationToken);
 
@@ -216,7 +218,7 @@ public sealed class CobroMostradorService(
             return comprobanteManual;
         }
 
-        var monedaBase = await AsegurarMonedaBaseAsync(cancellationToken);
+        var monedaBase = await ObtenerMonedaBaseAsync(cancellationToken);
         var metodoPago = await ResolverMetodoPagoAsync(metodoPagoNombre, cancellationToken);
 
         // Buscar si ya tenía un Cobro pendiente creado al registrar el documento de origen
@@ -279,13 +281,7 @@ public sealed class CobroMostradorService(
         }
 
         // Registrar Movimiento de Caja (Ingreso por Farmacia)
-        var (tipoIngreso, conceptoFarmacia) = await AsegurarConceptoCajaAsync(
-            tipoCodigo: "ING",
-            tipoNombre: "Ingreso a Caja",
-            naturaleza: "ENTRADA",
-            conceptoCodigo: origen.ConceptoIngresoCodigo,
-            conceptoNombre: origen.ConceptoIngresoNombre,
-            cancellationToken);
+        var (tipoIngreso, conceptoFarmacia) = await dbContext.ObtenerConceptoCajaAsync("ING", origen.ConceptoIngresoCodigo, cancellationToken);
 
         dbContext.MovimientosCaja.Add(new MovimientoCajaEntity
         {
@@ -343,14 +339,8 @@ public sealed class CobroMostradorService(
             var turnoCaja = await ObtenerTurnoCajaAbiertoAsync(cancellationToken);
             if (turnoCaja != null)
             {
-                var monedaBase = await AsegurarMonedaBaseAsync(cancellationToken);
-                var (tipoEgreso, conceptoDevolucion) = await AsegurarConceptoCajaAsync(
-                    tipoCodigo: "EGR",
-                    tipoNombre: "Egreso de Caja",
-                    naturaleza: "SALIDA",
-                    conceptoCodigo: "EGR-DEV",
-                    conceptoNombre: "Devolución / Reembolso",
-                    cancellationToken);
+                var monedaBase = await ObtenerMonedaBaseAsync(cancellationToken);
+                var (tipoEgreso, conceptoDevolucion) = await dbContext.ObtenerConceptoCajaAsync("EGR", "EGR-DEV", cancellationToken);
 
                 dbContext.MovimientosCaja.Add(new MovimientoCajaEntity
                 {
@@ -383,7 +373,7 @@ public sealed class CobroMostradorService(
 
         if (admision is null || admision.Estado == EstadoAdmision.Cancelada) return;
 
-        var servicioFarmacia = await AsegurarServicioFarmaciaAsync(cancellationToken);
+        var servicioFarmacia = await ObtenerServicioFarmaciaAsync(cancellationToken);
 
         admision.Detalles.Add(new AdmisionDetalle
         {
@@ -398,26 +388,11 @@ public sealed class CobroMostradorService(
         });
     }
 
-    private async Task<Moneda> AsegurarMonedaBaseAsync(CancellationToken cancellationToken)
+    private async Task<Moneda> ObtenerMonedaBaseAsync(CancellationToken cancellationToken)
     {
-        var moneda = await dbContext.Monedas
-            .FirstOrDefaultAsync(m => m.EsBase && m.Activo, cancellationToken)
-            ?? await dbContext.Monedas.FirstOrDefaultAsync(m => m.Activo, cancellationToken);
-
-        if (moneda != null) return moneda;
-
-        moneda = new Moneda
-        {
-            Codigo = "BOB",
-            Nombre = "Boliviano",
-            Simbolo = "Bs.",
-            EsBase = true,
-            Activo = true,
-            FechaCreacion = DateTime.UtcNow
-        };
-        dbContext.Monedas.Add(moneda);
-        await dbContext.SaveChangesAsync(cancellationToken);
-        return moneda;
+        return await dbContext.Monedas
+                   .FirstOrDefaultAsync(m => m.EsBase && m.Activo, cancellationToken)
+               ?? throw CajaMaestrosExtensions.FaltaDatoMaestro("la moneda base");
     }
 
     private async Task<MetodoPago> ResolverMetodoPagoAsync(
@@ -426,7 +401,7 @@ public sealed class CobroMostradorService(
     {
         var upper = metodoPagoNombre.Trim().ToUpperInvariant();
 
-        // 1. Buscar coincidencia exacta por nombre o código
+        // 1. Coincidencia exacta por nombre o código
         var metodoExacto = await dbContext.MetodosPago
             .FirstOrDefaultAsync(
                 m => m.Activo &&
@@ -435,7 +410,7 @@ public sealed class CobroMostradorService(
 
         if (metodoExacto != null) return metodoExacto;
 
-        // 2. Buscar por código normalizado o coincidencia parcial
+        // 2. Código normalizado o coincidencia parcial
         var codigoBuscado = upper switch
         {
             var s when s.Contains("EFECTIVO") => "EFECTIVO",
@@ -445,118 +420,28 @@ public sealed class CobroMostradorService(
             _ => upper
         };
 
-        var metodo = await dbContext.MetodosPago
-            .FirstOrDefaultAsync(
-                m => m.Activo &&
-                     (m.Codigo.ToUpper() == codigoBuscado ||
-                      m.Nombre.ToUpper().Contains(upper)),
-                cancellationToken)
-            ?? await dbContext.MetodosPago.FirstOrDefaultAsync(m => m.Activo, cancellationToken);
-
-        if (metodo != null) return metodo;
-
-        metodo = new MetodoPago
-        {
-            Codigo = "EFECTIVO",
-            Nombre = "Efectivo",
-            RequiereReferencia = false,
-            Activo = true,
-            FechaCreacion = DateTime.UtcNow
-        };
-        dbContext.MetodosPago.Add(metodo);
-        await dbContext.SaveChangesAsync(cancellationToken);
-        return metodo;
+        return await dbContext.MetodosPago
+                   .FirstOrDefaultAsync(
+                       m => m.Activo &&
+                            (m.Codigo.ToUpper() == codigoBuscado ||
+                             m.Nombre.ToUpper().Contains(upper)),
+                       cancellationToken)
+               ?? await dbContext.MetodosPago.FirstOrDefaultAsync(m => m.Activo, cancellationToken)
+               ?? throw CajaMaestrosExtensions.FaltaDatoMaestro("un método de pago activo");
     }
 
-    private async Task<(TipoMovimientoCaja Tipo, ConceptoMovimientoCaja Concepto)> AsegurarConceptoCajaAsync(
-        string tipoCodigo,
-        string tipoNombre,
-        string naturaleza,
-        string conceptoCodigo,
-        string conceptoNombre,
-        CancellationToken cancellationToken)
+    private async Task<Servicio> ObtenerServicioFarmaciaAsync(CancellationToken cancellationToken)
     {
-        var tipo = await dbContext.TiposMovimientoCaja
-            .FirstOrDefaultAsync(t => t.Codigo == tipoCodigo && t.Activo, cancellationToken);
+        var servicios = await dbContext.Servicio
+            .Where(s => s.Activo &&
+                        (s.Codigo == DatosMaestros.ServicioFarmaciaCodigo ||
+                         s.Codigo == DatosMaestros.ServicioFarmaciaLegadoCodigo))
+            .ToListAsync(cancellationToken);
 
-        if (tipo is null)
-        {
-            tipo = new TipoMovimientoCaja
-            {
-                Codigo = tipoCodigo,
-                Nombre = tipoNombre,
-                Descripcion = tipoNombre,
-                Naturaleza = naturaleza,
-                Activo = true,
-                FechaCreacion = DateTime.UtcNow
-            };
-            dbContext.TiposMovimientoCaja.Add(tipo);
-            await dbContext.SaveChangesAsync(cancellationToken);
-        }
-
-        var concepto = await dbContext.ConceptosMovimientoCaja
-            .FirstOrDefaultAsync(
-                c => c.TipoMovimientoCajaId == tipo.Id &&
-                     c.Codigo == conceptoCodigo &&
-                     c.Activo,
-                cancellationToken);
-
-        if (concepto is null)
-        {
-            concepto = new ConceptoMovimientoCaja
-            {
-                TipoMovimientoCajaId = tipo.Id,
-                Codigo = conceptoCodigo,
-                Nombre = conceptoNombre,
-                Descripcion = conceptoNombre,
-                Activo = true,
-                FechaCreacion = DateTime.UtcNow
-            };
-            dbContext.ConceptosMovimientoCaja.Add(concepto);
-            await dbContext.SaveChangesAsync(cancellationToken);
-        }
-
-        return (tipo, concepto);
-    }
-
-    private async Task<Servicio> AsegurarServicioFarmaciaAsync(CancellationToken cancellationToken)
-    {
-        var servicio = await dbContext.Servicio
-            .FirstOrDefaultAsync(
-                s => s.Activo && (s.Codigo == "FAR-DISP" || s.Codigo == "HOS-159"),
-                cancellationToken);
-
-        if (servicio != null) return servicio;
-
-        var categoria = await dbContext.CategoriaServicio
-            .FirstOrDefaultAsync(c => c.Codigo == "FAR" && c.Activo, cancellationToken);
-
-        if (categoria is null)
-        {
-            categoria = new CategoriaServicio
-            {
-                Codigo = "FAR",
-                Nombre = "FARMACIA Y MEDICAMENTOS",
-                Descripcion = "Dispensación y venta de medicamentos en farmacia",
-                Activo = true,
-                FechaCreacion = DateTime.UtcNow
-            };
-            dbContext.CategoriaServicio.Add(categoria);
-            await dbContext.SaveChangesAsync(cancellationToken);
-        }
-
-        servicio = new Servicio
-        {
-            CategoriaServicioId = categoria.Id,
-            Codigo = "FAR-DISP",
-            Nombre = "Dispensación de Medicamentos (Farmacia)",
-            Descripcion = "Cargo por dispensación de medicamentos e insumos farmacéuticos",
-            Activo = true,
-            FechaCreacion = DateTime.UtcNow
-        };
-        dbContext.Servicio.Add(servicio);
-        await dbContext.SaveChangesAsync(cancellationToken);
-        return servicio;
+        return servicios.FirstOrDefault(s => s.Codigo == DatosMaestros.ServicioFarmaciaCodigo)
+               ?? servicios.FirstOrDefault()
+               ?? throw CajaMaestrosExtensions.FaltaDatoMaestro(
+                   $"el servicio de farmacia '{DatosMaestros.ServicioFarmaciaCodigo}'");
     }
 
     private async Task<int> ResolverPacienteParaVentaAsync(
@@ -568,50 +453,13 @@ public sealed class CobroMostradorService(
             return origen.PacienteId.Value;
         }
 
-        var pacienteMostrador = await dbContext.Pacientes
-            .FirstOrDefaultAsync(
-                p => p.NumeroHistoriaClinica == "HC-FARM-MOSTRADOR" && p.Activo,
-                cancellationToken);
+        var pacienteMostradorId = await dbContext.Pacientes
+            .Where(p => p.NumeroHistoriaClinica == DatosMaestros.PacienteMostradorHistoriaClinica && p.Activo)
+            .Select(p => (int?)p.Id)
+            .FirstOrDefaultAsync(cancellationToken);
 
-        if (pacienteMostrador != null)
-        {
-            return pacienteMostrador.Id;
-        }
-
-        var personaMostrador = await dbContext.Personas
-            .FirstOrDefaultAsync(
-                p => p.TipoDocumento == "CI" && p.NumeroDocumento == "99999999" && p.ComplementoDocumento == null,
-                cancellationToken);
-
-        if (personaMostrador is null)
-        {
-            personaMostrador = new Persona
-            {
-                Nombres = "Cliente Mostrador",
-                ApellidoPaterno = "Farmacia",
-                ApellidoMaterno = null,
-                FechaNacimiento = new DateOnly(1990, 1, 1),
-                TipoDocumento = "CI",
-                NumeroDocumento = "99999999",
-                Genero = "Otro",
-                Activo = true,
-                FechaCreacion = DateTime.UtcNow
-            };
-            dbContext.Personas.Add(personaMostrador);
-            await dbContext.SaveChangesAsync(cancellationToken);
-        }
-
-        pacienteMostrador = new Paciente
-        {
-            PersonaId = personaMostrador.Id,
-            NumeroHistoriaClinica = "HC-FARM-MOSTRADOR",
-            Activo = true,
-            FechaCreacion = DateTime.UtcNow
-        };
-        dbContext.Pacientes.Add(pacienteMostrador);
-        await dbContext.SaveChangesAsync(cancellationToken);
-
-        return pacienteMostrador.Id;
+        return pacienteMostradorId
+               ?? throw CajaMaestrosExtensions.FaltaDatoMaestro("el paciente genérico de mostrador");
     }
 
     private async Task<int> ResolverAdmisionParaVentaAsync(

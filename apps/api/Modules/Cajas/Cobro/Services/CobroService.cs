@@ -1,4 +1,5 @@
 using Clinica.Api.Data;
+using Clinica.Api.Modules.Cajas.Shared;
 using Clinica.Api.Modules.Cajas.Cobro.Dtos;
 using Clinica.Api.Modules.Cajas.Cobro.Enums;
 using Clinica.Api.Modules.Cajas.Cobro.Mappers;
@@ -951,13 +952,7 @@ public sealed class CobroService(
                       (cobro.Observacion != null && cobro.Observacion.Contains(x.Numero))),
                 cancellationToken);
 
-        var (tipoIngreso, conceptoIngreso) = await AsegurarConceptoCajaAsync(
-            tipoCodigo: "ING",
-            tipoNombre: "Ingreso a Caja",
-            naturaleza: "ENTRADA",
-            conceptoCodigo: esFarmacia ? "ING-FAR" : "ING-OTR",
-            conceptoNombre: esFarmacia ? "Cobro de Farmacia / Dispensación" : "Otros Ingresos",
-            cancellationToken);
+        var (tipoIngreso, conceptoIngreso) = await DbContext.ObtenerConceptoCajaAsync("ING", esFarmacia ? "ING-FAR" : "ING-OTR", cancellationToken);
 
         var monedaId = cobro.Detalles
             .Where(d => d.Activo)
@@ -1011,13 +1006,7 @@ public sealed class CobroService(
         if (yaExiste)
             return;
 
-        var (tipoEgreso, conceptoDevolucion) = await AsegurarConceptoCajaAsync(
-            tipoCodigo: "EGR",
-            tipoNombre: "Egreso de Caja",
-            naturaleza: "SALIDA",
-            conceptoCodigo: "EGR-DEV",
-            conceptoNombre: "Devolución / Reembolso",
-            cancellationToken);
+        var (tipoEgreso, conceptoDevolucion) = await DbContext.ObtenerConceptoCajaAsync("EGR", "EGR-DEV", cancellationToken);
 
         var monedaId = cobro.Detalles
             .Where(d => d.Activo)
@@ -1050,51 +1039,6 @@ public sealed class CobroService(
             Observacion = $"Anulación de cobro {cobro.Numero}: {motivoAnulacion}",
             Activo = true
         });
-    }
-
-    private async Task<(TipoMovimientoCajaEntity Tipo, ConceptoMovimientoCajaEntity Concepto)> AsegurarConceptoCajaAsync(
-        string tipoCodigo,
-        string tipoNombre,
-        string naturaleza,
-        string conceptoCodigo,
-        string conceptoNombre,
-        CancellationToken cancellationToken)
-    {
-        var tipo = await DbContext.TiposMovimientoCaja
-            .FirstOrDefaultAsync(t => t.Codigo == tipoCodigo && t.Activo, cancellationToken);
-
-        if (tipo is null)
-        {
-            tipo = new TipoMovimientoCajaEntity
-            {
-                Codigo = tipoCodigo,
-                Nombre = tipoNombre,
-                Descripcion = tipoNombre,
-                Naturaleza = naturaleza,
-                Activo = true
-            };
-            DbContext.TiposMovimientoCaja.Add(tipo);
-            await DbContext.SaveChangesAsync(cancellationToken);
-        }
-
-        var concepto = await DbContext.ConceptosMovimientoCaja
-            .FirstOrDefaultAsync(c => c.Codigo == conceptoCodigo && c.Activo, cancellationToken);
-
-        if (concepto is null)
-        {
-            concepto = new ConceptoMovimientoCajaEntity
-            {
-                TipoMovimientoCajaId = tipo.Id,
-                Codigo = conceptoCodigo,
-                Nombre = conceptoNombre,
-                Descripcion = conceptoNombre,
-                Activo = true
-            };
-            DbContext.ConceptosMovimientoCaja.Add(concepto);
-            await DbContext.SaveChangesAsync(cancellationToken);
-        }
-
-        return (tipo, concepto);
     }
 
     // ============================================================

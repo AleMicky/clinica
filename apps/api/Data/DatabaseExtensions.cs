@@ -52,6 +52,8 @@ public static class DatabaseExtensions
         // El orden importa: hay seeds que dependen de datos de los anteriores.
         await IdentitySeed.SeedAsync(services);
         await CatalogoSeed.SeedAsync(services);
+        await MonedaSeed.SeedAsync(services);
+        await MetodoPagoSeed.SeedAsync(services);
         await BancoSeed.SeedAsync(services);
         await RecursosHumanosSeed.SeedAsync(services);
         await ServiciosSeed.SeedAsync(services);
@@ -67,5 +69,6 @@ public static class DatabaseExtensions
         await RolOpcionMenuSeed.SeedAsync(services);
         await FarmaciaSeed.SeedAsync(services);
         await QuirofanoSeed.SeedAsync(services);
+        await FarmaciaMostradorSeed.SeedAsync(services);
     }
 }
