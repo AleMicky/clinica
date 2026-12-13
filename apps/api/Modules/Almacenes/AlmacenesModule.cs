@@ -42,6 +42,9 @@ public static class AlmacenesModule
         services.AddScoped<ICategoriaProductoService, CategoriaProductoService>();
         services.AddScoped<IMarcaService, MarcaService>();
         services.AddScoped<IProductoService, ProductoService>();
+        services.AddScoped<ProductoConsulta>();
+        services.AddScoped<ProductoReporteService>();
+        services.AddScoped<ProductoEliminacion>();
         services.AddScoped<IProductoImportacionService, ProductoImportacionService>();
         services.AddScoped<IPartidaInventarioService, PartidaInventarioService>();
         services.AddScoped<IExistenciaService, ExistenciaService>();
@@ -54,6 +57,8 @@ public static class AlmacenesModule
         services.AddScoped<MovimientoInventarioReversion>();
         services.AddScoped<ITransferenciaAlmacenService, TransferenciaAlmacenService>();
         services.AddScoped<IInventarioFisicoService, InventarioFisicoService>();
+        services.AddScoped<InventarioFisicoConsulta>();
+        services.AddScoped<InventarioFisicoAjuste>();
         services.AddScoped<IAjusteInventarioService, AjusteInventarioService>();
         services.AddScoped<IConsumoInternoService, ConsumoInternoService>();
         services.AddScoped<IBajaInventarioService, BajaInventarioService>();

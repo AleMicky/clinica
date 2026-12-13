@@ -69,92 +69,24 @@ public interface IInventarioFisicoService
 
 public sealed class InventarioFisicoService(
     AppDbContext dbContext,
-    ICorrelativoService correlativoService
+    ICorrelativoService correlativoService,
+    InventarioFisicoConsulta consulta,
+    InventarioFisicoAjuste ajuste
 )
     : IInventarioFisicoService
 {
-    private const string CodigoTipoAjusteEntrada = "AJUSTE_INV_ENTRADA";
-    private const string CodigoTipoAjusteSalida = "AJUSTE_INV_SALIDA";
-    private const string ReferenciaInventarioFisico = "InventarioFisico";
-
-    public async Task<PagedResult<InventarioFisicoResponse>> ListarAsync(
+    public Task<PagedResult<InventarioFisicoResponse>> ListarAsync(
         int? almacenId,
         EstadoInventarioFisico? estado,
         string? search,
         PaginationRequest pagination,
         CancellationToken cancellationToken = default)
-    {
-        var query = dbContext
-            .InventariosFisicos
-            .AsNoTracking()
-            .Where(x => x.Activo);
+        => consulta.ListarAsync(almacenId, estado, search, pagination, cancellationToken);
 
-        if (almacenId.HasValue)
-        {
-            query = query.Where(x => x.AlmacenId == almacenId.Value);
-        }
-
-        if (estado.HasValue)
-        {
-            query = query.Where(x => x.Estado == estado.Value);
-        }
-
-        if (!string.IsNullOrWhiteSpace(search))
-        {
-            var termino = search.Trim();
-            query = query.Where(x =>
-                x.Numero.Contains(termino) ||
-                (x.Observacion != null && x.Observacion.Contains(termino)));
-        }
-
-        var totalItems = await query.CountAsync(cancellationToken);
-
-        var page = pagination.ValidPage;
-        var pageSize = pagination.ValidPageSize;
-
-        var inventarios = await query
-            .OrderByDescending(x => x.FechaInicio)
-            .Skip((page - 1) * pageSize)
-            .Take(pageSize)
-            .Include(x => x.Almacen)
-            .ToListAsync(cancellationToken);
-
-        var items = inventarios
-            .Select(x => Mapear(
-                x,
-                x.Almacen?.Nombre,
-                detalles: null))
-            .ToList();
-
-        return new PagedResult<InventarioFisicoResponse>(
-            items,
-            page,
-            pageSize,
-            totalItems);
-    }
-
-    public async Task<InventarioFisicoResponse> ObtenerAsync(
+    public Task<InventarioFisicoResponse> ObtenerAsync(
         int id,
         CancellationToken cancellationToken = default)
-    {
-        var entity = await dbContext
-            .InventariosFisicos
-            .AsNoTracking()
-            .Include(x => x.Almacen)
-            .Include(x => x.Detalles)
-            .ThenInclude(d => d.Producto)
-            .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
-
-        if (entity is null || !entity.Activo)
-        {
-            throw new NotFoundException(nameof(InventarioFisicoEntity), id);
-        }
-
-        return Mapear(
-            entity,
-            entity.Almacen?.Nombre,
-            entity.Detalles);
-    }
+        => consulta.ObtenerAsync(id, cancellationToken);
 
     public async Task<InventarioFisicoResponse> CrearAsync(
         CreateInventarioFisicoRequest request,
@@ -265,7 +197,7 @@ public sealed class InventarioFisicoService(
         int id,
         CancellationToken cancellationToken = default)
     {
-        var entity = await ObtenerCabeceraAsync(id, cancellationToken);
+        var entity = await consulta.ObtenerCabeceraAsync(id, cancellationToken);
 
         if (entity.Estado != EstadoInventarioFisico.Borrador)
         {
@@ -351,45 +283,8 @@ public sealed class InventarioFisicoService(
         await using var transaction =
             await dbContext.Database.BeginTransactionAsync(cancellationToken);
 
-        var detallesPositivos = detallesActivos
-            .Where(x => x.Diferencia > 0)
-            .ToList();
-
-        var detallesNegativos = detallesActivos
-            .Where(x => x.Diferencia < 0)
-            .ToList();
-
-        var ajustePositivoTipoId = detallesPositivos.Count > 0
-            ? (await ObtenerTipoAjustePorCodigoAsync(
-                CodigoTipoAjusteEntrada,
-                NaturalezaMovimiento.Entrada,
-                cancellationToken)).Id
-            : (int?)null;
-
-        var ajusteNegativoTipoId = detallesNegativos.Count > 0
-            ? (await ObtenerTipoAjustePorCodigoAsync(
-                CodigoTipoAjusteSalida,
-                NaturalezaMovimiento.Salida,
-                cancellationToken)).Id
-            : (int?)null;
-
-        foreach (var detalle in detallesActivos)
-        {
-            await AplicarDiferenciaExistenciaAsync(
-                entity.AlmacenId,
-                detalle.ProductoId,
-                detalle.Diferencia,
-                cancellationToken);
-        }
-
         var (movimientoPositivoId, movimientoNegativoId) =
-            await CrearMovimientosAjusteAsync(
-                entity,
-                detallesPositivos,
-                detallesNegativos,
-                ajustePositivoTipoId,
-                ajusteNegativoTipoId,
-                cancellationToken);
+            await ajuste.AplicarCierreAsync(entity, detallesActivos, cancellationToken);
 
         entity.MovimientoAjustePositivoId = movimientoPositivoId;
         entity.MovimientoAjusteNegativoId = movimientoNegativoId;
@@ -408,7 +303,7 @@ public sealed class InventarioFisicoService(
         AnularInventarioFisicoRequest request,
         CancellationToken cancellationToken = default)
     {
-        var entity = await ObtenerCabeceraAsync(id, cancellationToken);
+        var entity = await consulta.ObtenerCabeceraAsync(id, cancellationToken);
 
         if (entity.Estado == EstadoInventarioFisico.Anulado)
         {
@@ -506,187 +401,6 @@ public sealed class InventarioFisicoService(
         {
             entity.Detalles.Add(CrearDetalle(detalle));
         }
-    }
-
-    private async Task<TipoMovimientoInventarioEntity> ObtenerTipoAjustePorCodigoAsync(
-        string codigo,
-        NaturalezaMovimiento naturaleza,
-        CancellationToken cancellationToken)
-    {
-        var tipo = await dbContext.TiposMovimientoInventario
-            .FirstOrDefaultAsync(
-                x => x.Codigo == codigo && x.Naturaleza == naturaleza && x.Activo,
-                cancellationToken);
-
-        if (tipo is null)
-        {
-            throw new BusinessException(
-                $"No existe un tipo de movimiento de inventario con código '{codigo}' y naturaleza {naturaleza}. " +
-                "Configúralo antes de cerrar un inventario físico.");
-        }
-
-        return tipo;
-    }
-
-    private async Task AplicarDiferenciaExistenciaAsync(
-        int almacenId,
-        int productoId,
-        decimal diferencia,
-        CancellationToken cancellationToken)
-    {
-        if (diferencia == 0)
-        {
-            return;
-        }
-
-        var existencia = await dbContext.Existencias
-            .FirstOrDefaultAsync(
-                x => x.AlmacenId == almacenId &&
-                     x.ProductoId == productoId,
-                cancellationToken);
-
-        if (existencia is null)
-        {
-            if (diferencia < 0)
-            {
-                throw new BusinessException(
-                    $"No se puede ajustar el stock del producto {productoId} porque la diferencia es negativa y no existe una existencia registrada en el almacén.");
-            }
-
-            dbContext.Existencias.Add(new ExistenciaEntity
-            {
-                AlmacenId = almacenId,
-                ProductoId = productoId,
-                Cantidad = diferencia,
-                CantidadReservada = 0
-            });
-
-            return;
-        }
-
-        var nuevaCantidad = existencia.Cantidad + diferencia;
-
-        if (nuevaCantidad < 0)
-        {
-            throw new BusinessException(
-                $"El ajuste del producto {productoId} deja el stock del almacén en un valor negativo.");
-        }
-
-        existencia.Cantidad = nuevaCantidad;
-    }
-
-    private async Task<(int? PositivoId, int? NegativoId)> CrearMovimientosAjusteAsync(
-        InventarioFisicoEntity inventario,
-        IReadOnlyCollection<InventarioFisicoDetalleEntity> detallesPositivos,
-        IReadOnlyCollection<InventarioFisicoDetalleEntity> detallesNegativos,
-        int? tipoAjusteEntradaId,
-        int? tipoAjusteSalidaId,
-        CancellationToken cancellationToken)
-    {
-        int? positivoId = null;
-        int? negativoId = null;
-
-        if (detallesPositivos.Count > 0)
-        {
-            var movimiento = new MovimientoEntity
-            {
-                Numero = $"INV{inventario.Id}-PA",
-                TipoMovimientoInventarioId = tipoAjusteEntradaId!.Value,
-                AlmacenId = inventario.AlmacenId,
-                FechaMovimiento = DateTime.UtcNow,
-                Estado = EstadoMovimientoInventario.Confirmado,
-                FechaConfirmacion = DateTime.UtcNow,
-                ReferenciaTipo = ReferenciaInventarioFisico,
-                ReferenciaId = inventario.Id,
-                EsIntegrado = true,
-                Observacion = $"Ajuste positivo por inventario físico {inventario.Numero}"
-            };
-
-            foreach (var detalle in detallesPositivos)
-            {
-                movimiento.Detalles.Add(new MovimientoDetalleEntity
-                {
-                    ProductoId = detalle.ProductoId,
-                    Cantidad = detalle.Diferencia
-                });
-            }
-
-            dbContext.MovimientosInventario.Add(movimiento);
-            await dbContext.SaveChangesAsync(cancellationToken);
-
-            positivoId = movimiento.Id;
-        }
-
-        if (detallesNegativos.Count > 0)
-        {
-            var movimiento = new MovimientoEntity
-            {
-                Numero = $"INV{inventario.Id}-NA",
-                TipoMovimientoInventarioId = tipoAjusteSalidaId!.Value,
-                AlmacenId = inventario.AlmacenId,
-                FechaMovimiento = DateTime.UtcNow,
-                Estado = EstadoMovimientoInventario.Confirmado,
-                FechaConfirmacion = DateTime.UtcNow,
-                ReferenciaTipo = ReferenciaInventarioFisico,
-                ReferenciaId = inventario.Id,
-                EsIntegrado = true,
-                Observacion = $"Ajuste negativo por inventario físico {inventario.Numero}"
-            };
-
-            foreach (var detalle in detallesNegativos)
-            {
-                movimiento.Detalles.Add(new MovimientoDetalleEntity
-                {
-                    ProductoId = detalle.ProductoId,
-                    Cantidad = -detalle.Diferencia
-                });
-            }
-
-            dbContext.MovimientosInventario.Add(movimiento);
-            await dbContext.SaveChangesAsync(cancellationToken);
-
-            negativoId = movimiento.Id;
-        }
-
-        return (positivoId, negativoId);
-    }
-
-    private async Task<InventarioFisicoEntity> ObtenerCabeceraAsync(int id, CancellationToken cancellationToken)
-    {
-        var entity = await dbContext.InventariosFisicos
-            .FirstOrDefaultAsync(x => x.Id == id && x.Activo, cancellationToken);
-
-        if (entity is null)
-        {
-            throw new NotFoundException(nameof(InventarioFisicoEntity), id);
-        }
-
-        return entity;
-    }
-
-    private static InventarioFisicoResponse Mapear(InventarioFisicoEntity entity, string? nombreAlmacen,
-        ICollection<InventarioFisicoDetalleEntity>? detalles)
-    {
-        var response = InventarioFisicoMapper.ToResponse(entity);
-        return response with
-        {
-            AlmacenNombre = nombreAlmacen,
-            Detalles = (detalles ?? [])
-            .Where(x => x.Activo)
-            .Select(x => MapearDetalle(x))
-            .ToList()
-        };
-    }
-
-    private static InventarioFisicoDetalleResponse MapearDetalle(
-        InventarioFisicoDetalleEntity entity)
-    {
-        var response = InventarioFisicoMapper.ToResponse(entity);
-        return response with
-        {
-            ProductoNombre = entity.Producto?.Nombre,
-            Diferencia = entity.Diferencia
-        };
     }
 
     private static void NormalizarEncabezado(
