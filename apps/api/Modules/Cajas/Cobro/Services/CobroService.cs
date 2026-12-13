@@ -2,6 +2,7 @@ using Clinica.Api.Data;
 using Clinica.Api.Modules.Cajas.Cobro.Dtos;
 using Clinica.Api.Modules.Cajas.Cobro.Enums;
 using Clinica.Api.Modules.Cajas.Cobro.Mappers;
+using Clinica.Api.Modules.Cajas.MovimientoCaja.Services;
 using Clinica.Api.Modules.Cajas.TurnoCaja.Dtos;
 using Clinica.Api.Modules.Cajas.TurnoCaja.Entity;
 using Clinica.Api.Modules.Parametros.Correlativo.Dtos;
@@ -28,7 +29,8 @@ public sealed class CobroService(
     ICobroDetalleService cobroDetalleService,
     INotificacionService notificacionService,
     CobroConsulta consulta,
-    CobroEfectos efectos
+    CobroEfectos efectos,
+    MovimientoCajaConsulta movimientoConsulta
 ) : ICobroService
 {
     private AppDbContext DbContext { get; } = dbContext;
@@ -276,6 +278,16 @@ public sealed class CobroService(
                     "El turno de caja se encuentra cerrado.");
             }
 
+            if (!movimientoConsulta.EsAdministrador())
+            {
+                var empleadoId = await movimientoConsulta.ObtenerEmpleadoActualIdAsync(cancellationToken);
+                if (empleadoId is null || entity.TurnoCaja.EmpleadoId != empleadoId.Value)
+                {
+                    throw new ConflictException(
+                        "Solo puede confirmar cobros de su propio turno de caja.");
+                }
+            }
+
             if (entity.VentaPagador is null ||
                 !entity.VentaPagador.Activo)
             {
@@ -455,9 +467,6 @@ public sealed class CobroService(
 
             entity.FechaHoraAnulacion =
                 DateTime.UtcNow;
-
-            entity.Activo =
-                true;
 
             await DbContext.SaveChangesAsync(
                 cancellationToken);

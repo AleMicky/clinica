@@ -47,6 +47,7 @@ import {
   type RegistrarArqueoCajaFormValues,
 } from "../schemas/arqueo-caja.schema";
 import {
+  useArqueosCaja,
   useRegistrarArqueoCaja,
   useResumenArqueoCaja,
 } from "../hooks/use-arqueos-caja";
@@ -159,6 +160,13 @@ export function ArqueoCajaPageForm({
     Boolean(selectedTurnoId && selectedTurnoId > 0)
   );
 
+  // Un nuevo arqueo reemplaza al vigente del turno (el anterior queda anulado como historial).
+  const { data: arqueosVigentes } = useArqueosCaja(
+    { turnoCajaId: selectedTurnoId, pageSize: 1 },
+    Boolean(selectedTurnoId && selectedTurnoId > 0)
+  );
+  const yaTieneArqueo = (arqueosVigentes?.items?.length ?? 0) > 0;
+
   // Lista consolidada de métodos de pago
   const metodosList = React.useMemo(() => {
     const apiItems = Array.isArray(metodosData?.items) ? metodosData.items : [];
@@ -260,13 +268,29 @@ export function ArqueoCajaPageForm({
     }
   }, [resumenData, replace]);
 
+  // Cada fila se cuenta en su moneda; los totales van en moneda base con el tipo de cambio del resumen.
+  const tipoCambioPorFila = React.useMemo(() => {
+    const map = new Map<string, number>();
+    (resumenData?.detalles ?? []).forEach((d) => {
+      map.set(`${d.metodoPagoId}-${d.monedaId}`, Number(d.tipoCambio) || 1);
+    });
+    return map;
+  }, [resumenData]);
+
+  const aBase = (
+    item: { metodoPagoId?: number; monedaId?: number } | undefined,
+    monto: number | undefined
+  ) =>
+    (Number(monto) || 0) *
+    (tipoCambioPorFila.get(`${item?.metodoPagoId}-${item?.monedaId}`) ?? 1);
+
   // Totales calculados en tiempo real
   const totalEsperadoCalc = (detallesWatch || []).reduce(
-    (acc, item) => acc + (Number(item?.montoEsperado) || 0),
+    (acc, item) => acc + aBase(item, item?.montoEsperado),
     0
   );
   const totalContadoCalc = (detallesWatch || []).reduce(
-    (acc, item) => acc + (Number(item?.montoContado) || 0),
+    (acc, item) => acc + aBase(item, item?.montoContado),
     0
   );
   const diferenciaCalc = totalContadoCalc - totalEsperadoCalc;
@@ -404,6 +428,17 @@ export function ArqueoCajaPageForm({
                   </p>
                 )}
               </div>
+
+              {yaTieneArqueo && (
+                <div className="flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-700 dark:text-amber-300">
+                  <AlertTriangle className="size-4 shrink-0 mt-0.5" />
+                  <p>
+                    Este turno ya tiene un arqueo. Si algo cambió después de contar (cobros,
+                    devoluciones o movimientos), registre uno nuevo: reemplaza al anterior, que
+                    queda anulado como historial.
+                  </p>
+                </div>
+              )}
 
               {/* Ficha Resumen del Turno */}
               {selectedTurno && (

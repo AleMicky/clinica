@@ -84,5 +84,12 @@ public sealed record ArqueoCajaResumenDetalleResponse
 
     public string MonedaSimbolo { get; init; } = string.Empty;
 
+    /// <summary>Lo que debe haber físicamente, en la moneda de la fila (es lo que se cuenta).</summary>
     public decimal MontoEsperado { get; init; }
+
+    /// <summary>Tipo de cambio con que esta fila se lleva a moneda base (1 en la moneda base).</summary>
+    public decimal TipoCambio { get; init; } = 1m;
+
+    /// <summary>Equivalente en moneda base, para los totales del arqueo.</summary>
+    public decimal MontoEsperadoBase { get; init; }
 }

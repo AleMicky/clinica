@@ -157,7 +157,7 @@ public sealed class ArqueoCajaService(
             })
             .ToList();
 
-        CalcularTotales(entity);
+        CalcularTotales(entity, resumen.Detalles);
 
         // Un nuevo arqueo reemplaza al vigente (queda anulado como historial): se repite cuando algo
         // cambió después de contar.
@@ -189,20 +189,32 @@ public sealed class ArqueoCajaService(
     // CALCULAR TOTALES
     // ============================================================
 
+    /// <summary>
+    /// Las filas se cuentan en su moneda, pero los totales del arqueo van en moneda base: cada fila se
+    /// convierte con el tipo de cambio del resumen (el de los cobros que la originaron).
+    /// </summary>
     private static void CalcularTotales(
-        ArqueoCajaEntity entity)
+        ArqueoCajaEntity entity,
+        IReadOnlyCollection<ArqueoCajaResumenDetalleResponse> resumen)
     {
+        var tipoCambio = resumen.ToDictionary(
+            x => (x.MetodoPagoId, x.MonedaId),
+            x => x.TipoCambio);
+
         var detalles = entity.Detalles
             .Where(x => x.Activo)
             .ToList();
 
+        decimal Base(DetalleArqueoCaja d, decimal monto) =>
+            Redondear(monto * tipoCambio[(d.MetodoPagoId, d.MonedaId)]);
+
         entity.TotalEsperado =
             Redondear(
-                detalles.Sum(x => x.MontoEsperado));
+                detalles.Sum(x => Base(x, x.MontoEsperado)));
 
         entity.TotalContado =
             Redondear(
-                detalles.Sum(x => x.MontoContado));
+                detalles.Sum(x => Base(x, x.MontoContado)));
 
         entity.Diferencia =
             Redondear(

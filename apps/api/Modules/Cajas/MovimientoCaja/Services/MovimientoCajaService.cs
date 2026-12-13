@@ -1,5 +1,6 @@
 using Clinica.Api.Shared.Constants;
 using Clinica.Api.Data;
+using Clinica.Api.Modules.Cajas.ArqueoCaja.Services;
 using Clinica.Api.Modules.Cajas.MovimientoCaja.Dtos;
 using Clinica.Api.Modules.Cajas.MovimientoCaja.Entity;
 using Clinica.Api.Modules.Cajas.MovimientoCaja.Mappers;
@@ -22,7 +23,8 @@ namespace Clinica.Api.Modules.Cajas.MovimientoCaja.Services;
 public sealed class MovimientoCajaService(
     AppDbContext dbContext,
     MovimientoCajaConsulta consulta,
-    ICurrentUserService currentUserService) : IMovimientoCajaService
+    ICurrentUserService currentUserService,
+    ArqueoCajaResumen arqueoResumen) : IMovimientoCajaService
 {
     private AppDbContext DbContext { get; } = dbContext;
     private MovimientoCajaConsulta Consulta { get; } = consulta;
@@ -179,6 +181,17 @@ public sealed class MovimientoCajaService(
         entity.Activo =
             true;
 
+        // Un egreso manual sale del efectivo de la caja: no puede dejarla en negativo.
+        if (entity.NaturalezaAplicada == "SALIDA")
+        {
+            await ValidarEfectivoDisponibleAsync(
+                turno.Id,
+                entity.MonedaId,
+                entity.Monto,
+                "El egreso",
+                cancellationToken);
+        }
+
         await Entities.AddAsync(
             entity,
             cancellationToken);
@@ -226,8 +239,55 @@ public sealed class MovimientoCajaService(
             }
         }
 
+        if (entity.EsAutomatico)
+        {
+            throw new ConflictException(
+                "Este movimiento lo generó el sistema por un cobro o una devolución: " +
+                "anule el cobro o la devolución que lo originó.");
+        }
+
+        // Anular un ingreso manual quita efectivo de la caja.
+        if (entity.NaturalezaAplicada == "ENTRADA")
+        {
+            await ValidarEfectivoDisponibleAsync(
+                entity.TurnoCajaId,
+                entity.MonedaId,
+                entity.Monto,
+                "La anulación",
+                cancellationToken);
+        }
+
         entity.Activo = false;
         await DbContext.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <summary>Efectivo esperado en la caja (por moneda) frente al importe que se va a sacar.</summary>
+    private async Task ValidarEfectivoDisponibleAsync(
+        int turnoCajaId,
+        int monedaId,
+        decimal monto,
+        string operacion,
+        CancellationToken cancellationToken)
+    {
+        var resumen = await arqueoResumen.ObtenerResumenAsync(turnoCajaId, cancellationToken);
+
+        var efectivoId = await DbContext.MetodosPago
+            .AsNoTracking()
+            .Where(x => x.Codigo == "EFECTIVO" && x.Activo)
+            .Select(x => (int?)x.Id)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        var disponible = efectivoId is null
+            ? 0m
+            : resumen.Detalles
+                .Where(d => d.MetodoPagoId == efectivoId && d.MonedaId == monedaId)
+                .Sum(d => d.MontoEsperado);
+
+        if (monto > disponible)
+        {
+            throw new ConflictException(
+                $"{operacion} ({monto:N2}) supera el efectivo disponible en la caja ({disponible:N2}).");
+        }
     }
 
     // ============================================================

@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import {
   ArrowLeft,
   Ban,
+  Undo2,
   Building2,
   CheckCircle2,
   ChevronsUpDown,
@@ -44,6 +45,7 @@ interface CobroDetailCardProps {
   cobro: CobroResponse | null;
   onSuccessCobro?: () => void;
   onAnular?: (cobro: CobroResponse) => void;
+  onDevolver?: (cobro: CobroResponse) => void;
   onBack?: () => void;
   readOnly?: boolean;
 }
@@ -687,6 +689,7 @@ export function CobroDetailCard({
   cobro: initialCobro,
   onSuccessCobro,
   onAnular,
+  onDevolver,
   onBack,
   readOnly = false,
 }: Readonly<CobroDetailCardProps>) {
@@ -926,6 +929,24 @@ export function CobroDetailCard({
               </div>
             )}
           </div>
+
+          {!readOnly &&
+            onDevolver &&
+            (cobro.estado === EstadoCobro.Confirmado ||
+              cobro.estado === EstadoCobro.DevueltoParcial) && (
+              <div className="shrink-0 pt-2 border-t border-border/50">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => onDevolver(cobro)}
+                  className="w-full h-9 text-xs cursor-pointer font-semibold gap-1.5"
+                >
+                  <Undo2 className="size-3.5" />
+                  Devolver dinero
+                </Button>
+              </div>
+            )}
 
           {!readOnly && onAnular && cobro.estado === EstadoCobro.Confirmado && (
             <div className="shrink-0 pt-2 border-t border-border/50">

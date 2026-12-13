@@ -1,3 +1,5 @@
+using Clinica.Api.Modules.Cajas.ArqueoCaja.Dtos;
+using Clinica.Api.Modules.Cajas.ArqueoCaja.Services;
 using Clinica.Api.Modules.Cajas.Cobro.Dtos;
 using Clinica.Api.Modules.Cajas.Cobro.Enums;
 using Clinica.Api.Modules.Cajas.Cobro.Services;
@@ -151,5 +153,39 @@ public sealed class CobroMovimientosTests : IDisposable
         var segundo = await GenerarAsync(e, pagadorId);
 
         Assert.Equal(primero.Id, segundo.Id);
+    }
+
+    [Fact]
+    public async Task El_arqueo_de_un_cobro_mixto_se_cuenta_en_cada_moneda_y_totaliza_en_base()
+    {
+        var e = await EscenarioClinica.CrearAsync(_app);
+        var (_, _, dolarId) = await CobrarMixtoAsync(e);
+        var arqueos = _app.Get<IArqueoCajaService>();
+
+        var resumen = await arqueos.ObtenerResumenAsync(e.TurnoId!.Value);
+
+        // Se cuentan 100 bolivianos y 10 dólares físicos, no 70 "dólares".
+        var bs = resumen.Detalles.Single(d => d.MonedaId == e.MonedaId);
+        var usd = resumen.Detalles.Single(d => d.MonedaId == dolarId);
+        Assert.Equal(100m, bs.MontoEsperado);
+        Assert.Equal(10m, usd.MontoEsperado);
+        Assert.Equal(7m, usd.TipoCambio);
+        Assert.Equal(70m, usd.MontoEsperadoBase);
+        Assert.Equal(170m, resumen.TotalEsperado);
+
+        // Faltan 2 dólares: la diferencia total es -14 en moneda base.
+        var arqueo = await arqueos.RegistrarAsync(new RegistrarArqueoCajaRequest
+        {
+            TurnoCajaId = e.TurnoId.Value,
+            Detalles =
+            [
+                new ArqueoCajaDetalleRequest { MetodoPagoId = e.EfectivoId, MonedaId = e.MonedaId, MontoContado = 100m },
+                new ArqueoCajaDetalleRequest { MetodoPagoId = e.EfectivoId, MonedaId = dolarId, MontoContado = 8m }
+            ]
+        });
+
+        Assert.Equal(170m, arqueo.TotalEsperado);
+        Assert.Equal(156m, arqueo.TotalContado);
+        Assert.Equal(-14m, arqueo.Diferencia);
     }
 }

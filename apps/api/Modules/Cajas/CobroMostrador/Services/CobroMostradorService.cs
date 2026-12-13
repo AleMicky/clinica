@@ -6,6 +6,7 @@ using CobroEntity = Clinica.Api.Modules.Cajas.Cobro.Entity.Cobro;
 using TurnoCajaEntity = Clinica.Api.Modules.Cajas.TurnoCaja.Entity.TurnoCaja;
 using Clinica.Api.Modules.Cajas.Cobro.Entity;
 using Clinica.Api.Modules.Cajas.Cobro.Enums;
+using Clinica.Api.Modules.Cajas.Cobro.Services;
 using Clinica.Api.Modules.Cajas.CobroMostrador.Dtos;
 using Clinica.Api.Modules.Cajas.MovimientoCaja.Entity;
 using Clinica.Api.Modules.Cajas.TurnoCaja.Entity;
@@ -22,6 +23,7 @@ using Clinica.Api.Modules.Servicios.Servicios.Entity;
 using Clinica.Api.Modules.Ventas.Venta.Entity;
 using Clinica.Api.Modules.Ventas.Venta.Enums;
 using Clinica.Api.Shared.Abstractions;
+using Clinica.Api.Shared.Exceptions;
 using Microsoft.EntityFrameworkCore;
 
 namespace Clinica.Api.Modules.Cajas.CobroMostrador.Services;
@@ -66,7 +68,8 @@ public interface ICobroMostradorService
 public sealed class CobroMostradorService(
     AppDbContext dbContext,
     ICorrelativoService correlativoService,
-    ICurrentUserService currentUserService
+    ICurrentUserService currentUserService,
+    CobroEfectos efectos
 ) : ICobroMostradorService
 {
     public async Task<string?> GenerarCobroPendienteAsync(
@@ -109,12 +112,16 @@ public sealed class CobroMostradorService(
             }
         }
 
-        // Si el usuario actual no tiene turno propio (ej. Farmacia / Admin), usar el turno de caja abierto activo
-        return await dbContext.TurnosCaja
+        // Sin turno propio (Farmacia, administración) solo se usa el turno de caja abierto si es el único:
+        // con varias cajas abiertas no hay forma de saber cuál corresponde, y el cobro queda con el
+        // comprobante manual en lugar de caer en la caja de otra persona.
+        var abiertos = await dbContext.TurnosCaja
             .Include(t => t.Empleado)
             .Where(t => t.Estado == EstadoTurnoCaja.Abierto && t.Activo)
-            .OrderByDescending(t => t.FechaHoraApertura)
-            .FirstOrDefaultAsync(cancellationToken);
+            .Take(2)
+            .ToListAsync(cancellationToken);
+
+        return abiertos.Count == 1 ? abiertos[0] : null;
     }
 
     private async Task<CobroEntity?> CrearCobroPendienteAsync(
@@ -228,9 +235,16 @@ public sealed class CobroMostradorService(
             .Include(c => c.Detalles)
             .FirstOrDefaultAsync(
                 c => c.Activo &&
+                     c.Estado != EstadoCobro.Anulado &&
                      ((origen.ComprobanteCobro != null && c.Numero == origen.ComprobanteCobro) ||
                       (c.Observacion != null && c.Observacion.Contains(origen.Numero))),
                 cancellationToken);
+
+        // Ya cobrado: es un reintento. Registrar otro ingreso duplicaría el dinero en la caja.
+        if (cobro is not null && cobro.Estado != EstadoCobro.Registrado)
+        {
+            return cobro.Numero;
+        }
 
         if (cobro is null)
         {
@@ -251,6 +265,14 @@ public sealed class CobroMostradorService(
 
         if (cobro != null && cobro.Estado == EstadoCobro.Registrado)
         {
+            var cobradoAntes = await efectos.TotalNetoCobradoAsync(cobro.VentaPagadorId, cancellationToken);
+            var saldo = (cobro.VentaPagador?.Monto ?? origen.Total) - cobradoAntes;
+            if (origen.Total > saldo)
+            {
+                throw new ConflictException(
+                    $"El monto a cobrar ({origen.Total:N2}) supera el saldo pendiente ({saldo:N2}).");
+            }
+
             cobro.TurnoCajaId = turnoCaja.Id;
             cobro.FechaHora = DateTime.UtcNow;
             cobro.Total = origen.Total;

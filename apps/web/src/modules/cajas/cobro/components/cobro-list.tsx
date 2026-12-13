@@ -12,7 +12,7 @@ import {
   SearchInput,
   DataTablePagination,
 } from "@/components/shared";
-import { MoreVertical, CreditCard, Ban, ChevronRight } from "lucide-react";
+import { MoreVertical, CreditCard, Ban, ChevronRight, Undo2 } from "lucide-react";
 import {
   EstadoCobro,
   type CobroResponse,
@@ -35,6 +35,7 @@ interface CobroListProps {
   onPageSizeChange: (size: number) => void;
   onSelectCobro: (cobro: CobroResponse) => void;
   onAnular: (cobro: CobroResponse) => void;
+  onDevolver: (cobro: CobroResponse) => void;
 }
 
 function formatCurrency(amount?: number | null): string {
@@ -59,6 +60,7 @@ export function CobroList({
   onPageSizeChange,
   onSelectCobro,
   onAnular,
+  onDevolver,
 }: Readonly<CobroListProps>) {
   const tabs: Array<{
     key: EstadoCobro | "TODOS";
@@ -207,6 +209,17 @@ export function CobroList({
                     >
                       Seleccionar Ticket
                     </DropdownMenuItem>
+
+                    {(cobro.estado === EstadoCobro.Confirmado ||
+                      cobro.estado === EstadoCobro.DevueltoParcial) && (
+                      <DropdownMenuItem
+                        onClick={() => onDevolver(cobro)}
+                        className="cursor-pointer"
+                      >
+                        <Undo2 className="size-3.5 mr-1.5" />
+                        Devolver
+                      </DropdownMenuItem>
+                    )}
 
                     {(cobro.estado === EstadoCobro.Registrado ||
                       cobro.estado === EstadoCobro.Confirmado) && (

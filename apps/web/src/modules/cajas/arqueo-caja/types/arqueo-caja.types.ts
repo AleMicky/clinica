@@ -56,7 +56,12 @@ export interface ArqueoCajaResumenDetalleResponse {
   monedaId: number;
   monedaNombre: string;
   monedaSimbolo: string;
+  /** Lo que debe haber físicamente, en la moneda de la fila. */
   montoEsperado: number;
+  /** Tipo de cambio de la fila a moneda base (1 en la moneda base). */
+  tipoCambio: number;
+  /** Equivalente en moneda base, para los totales. */
+  montoEsperadoBase: number;
 }
 
 export interface ArqueoCajaResumenResponse {

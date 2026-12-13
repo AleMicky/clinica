@@ -249,6 +249,8 @@ public sealed class TurnoCajaService(
         UpdateTurnoCajaRequest request,
         CancellationToken cancellationToken = default)
     {
+        await using var transaction = await IniciarTransaccionAsync(cancellationToken);
+
         var entity = await consulta.BuildQuery()
             .FirstOrDefaultAsync(
                 x => x.Id == id && x.Activo,
@@ -292,6 +294,7 @@ public sealed class TurnoCajaService(
 
         MapToExistingEntity(request, entity);
         await DbContext.SaveChangesAsync(cancellationToken);
+        if (transaction is not null) await transaction.CommitAsync(cancellationToken);
         await CargarNavegacionesAsync(entity, cancellationToken);
         return TurnoCajaConsulta.MapToResponse(entity);
     }

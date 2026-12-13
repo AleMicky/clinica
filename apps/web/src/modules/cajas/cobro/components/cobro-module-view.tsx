@@ -9,6 +9,7 @@ import { CobroHeader } from "./cobro-header";
 import { CobroList } from "./cobro-list";
 import { CobroDetailCard } from "./cobro-detail-card";
 import { CobroAnularDialog } from "./cobro-anular-dialog";
+import { DevolucionCobroDialog } from "../../devolucion-cobro/components/devolucion-cobro-dialog";
 import {
   CreditCard,
   ListOrdered,
@@ -46,6 +47,10 @@ export function CobroModuleView() {
   // Modal Anular
   const [anularDialogOpen, setAnularDialogOpen] = React.useState(false);
   const [cobroToAnular, setCobroToAnular] = React.useState<CobroResponse | null>(null);
+
+  // Modal Devolver
+  const [devolverDialogOpen, setDevolverDialogOpen] = React.useState(false);
+  const [cobroToDevolver, setCobroToDevolver] = React.useState<CobroResponse | null>(null);
 
   // Consulta de lista filtrada por estado, búsqueda y rango de fechas
   const {
@@ -141,6 +146,11 @@ export function CobroModuleView() {
     setAnularDialogOpen(true);
   }, []);
 
+  const handlePromptDevolver = React.useCallback((cobro: CobroResponse) => {
+    setCobroToDevolver(cobro);
+    setDevolverDialogOpen(true);
+  }, []);
+
   const handleDateRangeChange = React.useCallback((desde: string, hasta: string) => {
     setFechaDesde(desde);
     setFechaHasta(hasta);
@@ -227,6 +237,7 @@ export function CobroModuleView() {
             onPageSizeChange={handlePageSizeChange}
             onSelectCobro={handleSelectCobro}
             onAnular={handlePromptAnular}
+            onDevolver={handlePromptDevolver}
           />
         </div>
 
@@ -236,6 +247,7 @@ export function CobroModuleView() {
             cobro={selectedCobroForDetail}
             onSuccessCobro={handleSuccessCobro}
             onAnular={handlePromptAnular}
+            onDevolver={handlePromptDevolver}
           />
         </div>
       </div>
@@ -259,6 +271,7 @@ export function CobroModuleView() {
               onPageSizeChange={handlePageSizeChange}
               onSelectCobro={handleSelectCobro}
               onAnular={handlePromptAnular}
+              onDevolver={handlePromptDevolver}
             />
           </div>
         ) : (
@@ -267,11 +280,20 @@ export function CobroModuleView() {
               cobro={selectedCobroForDetail}
               onSuccessCobro={handleSuccessCobro}
               onAnular={handlePromptAnular}
+              onDevolver={handlePromptDevolver}
               onBack={() => setMobileTab("cola")}
             />
           </div>
         )}
       </div>
+
+      {/* Modal: Devolución de dinero */}
+      <DevolucionCobroDialog
+        open={devolverDialogOpen}
+        onOpenChange={setDevolverDialogOpen}
+        cobro={cobroToDevolver}
+        onSuccessCallback={handleRefreshAll}
+      />
 
       {/* Modal: Confirmación de Anulación */}
       <CobroAnularDialog
