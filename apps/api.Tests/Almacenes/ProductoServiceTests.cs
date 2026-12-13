@@ -129,8 +129,57 @@ public sealed class ProductoServiceTests : IDisposable
         Assert.Equal("P-009", actualizado.Codigo);
         Assert.Equal("Ibuprofeno", actualizado.Nombre);
         Assert.Equal(7m, actualizado.PrecioVenta);
-        // El mapper de actualización sí copia ControlaVencimiento (Normalizar solo lo fija al crear).
+        // Sin lotes ni movimientos todavía se puede cambiar.
         Assert.False(actualizado.ControlaVencimiento);
+    }
+
+    [Fact]
+    public async Task Actualizar_no_cambia_el_control_de_vencimiento_si_el_producto_ya_tiene_lotes()
+    {
+        var c = await CatalogosAsync();
+        var creado = await Service.CrearAsync(Request(c) with { ControlaVencimiento = true });
+        _app.Db.PartidasInventario.Add(new PartidaInventario
+            { ProductoId = creado.Id, NumeroPartida = "L1", FechaVencimiento = new DateOnly(2030, 1, 1) });
+        await _app.Db.SaveChangesAsync();
+
+        UpdateProductoRequest Edicion(bool controla) => new()
+        {
+            Codigo = "P-001", Nombre = "Paracetamol bis", CategoriaProductoId = c.CategoriaId,
+            UnidadMedidaId = c.UnidadId, ControlaVencimiento = controla
+        };
+
+        await Assert.ThrowsAsync<ConflictException>(() => Service.ActualizarAsync(creado.Id, Edicion(false)));
+
+        // Editar otros datos sin tocar ese campo sigue permitido.
+        var actualizado = await Service.ActualizarAsync(creado.Id, Edicion(true));
+        Assert.Equal("Paracetamol bis", actualizado.Nombre);
+        Assert.True(actualizado.ControlaVencimiento);
+    }
+
+    [Fact]
+    public async Task Actualizar_no_cambia_el_control_de_vencimiento_si_el_producto_tiene_movimientos()
+    {
+        await CatalogosAsync(); // InventarioData referencia categoría 1 y unidad 1
+        var data = await InventarioData.CrearAsync(_app.Db);
+        _app.Db.MovimientosInventarioDetalles.Add(new Clinica.Api.Modules.Almacenes.MovimientoInventario.Entity
+            .MovimientoInventarioDetalle
+        {
+            MovimientoInventario = new Clinica.Api.Modules.Almacenes.MovimientoInventario.Entity.MovimientoInventario
+            {
+                Numero = "M-1", AlmacenId = data.AlmacenId, TipoMovimientoInventarioId = data.TipoEntradaId,
+                FechaMovimiento = DateTime.UtcNow
+            },
+            ProductoId = data.ProductoId, Cantidad = 1
+        });
+        await _app.Db.SaveChangesAsync();
+        var producto = await _app.Db.Productos.SingleAsync();
+
+        await Assert.ThrowsAsync<ConflictException>(() => Service.ActualizarAsync(producto.Id,
+            new UpdateProductoRequest
+            {
+                Codigo = producto.Codigo, Nombre = producto.Nombre, CategoriaProductoId = producto.CategoriaProductoId,
+                UnidadMedidaId = producto.UnidadMedidaId, ControlaVencimiento = true
+            }));
     }
 
     [Fact]

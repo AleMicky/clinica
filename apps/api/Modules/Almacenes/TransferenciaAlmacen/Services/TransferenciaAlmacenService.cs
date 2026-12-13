@@ -73,97 +73,24 @@ public sealed class TransferenciaAlmacenService(
     AppDbContext dbContext,
     ICurrentUserService currentUserService,
     ICorrelativoService correlativoService,
-    IMovimientoInventarioService movimientoInventarioService)
+    IMovimientoInventarioService movimientoInventarioService,
+    TransferenciaAlmacenConsulta consulta,
+    TransferenciaAlmacenValidacion validacion)
     : ITransferenciaAlmacenService
 {
-    public async Task<PagedResult<TransferenciaAlmacenResponse>> ListarAsync(
+    public Task<PagedResult<TransferenciaAlmacenResponse>> ListarAsync(
         int? almacenOrigenId,
         int? almacenDestinoId,
         EstadoTransferenciaAlmacen? estado,
         string? search,
         PaginationRequest pagination,
         CancellationToken cancellationToken = default)
-    {
-        var query = dbContext
-            .TransferenciasAlmacen
-            .AsNoTracking()
-            .Where(x => x.Activo);
+        => consulta.ListarAsync(almacenOrigenId, almacenDestinoId, estado, search, pagination, cancellationToken);
 
-        if (almacenOrigenId.HasValue)
-        {
-            query = query.Where(x => x.AlmacenOrigenId == almacenOrigenId.Value);
-        }
-
-        if (almacenDestinoId.HasValue)
-        {
-            query = query.Where(x => x.AlmacenDestinoId == almacenDestinoId.Value);
-        }
-
-        if (estado.HasValue)
-        {
-            query = query.Where(x => x.Estado == estado.Value);
-        }
-
-        if (!string.IsNullOrWhiteSpace(search))
-        {
-            var termino = search.Trim();
-            query = query.Where(x =>
-                x.Numero.Contains(termino) ||
-                (x.Observacion != null && x.Observacion.Contains(termino)));
-        }
-
-        var totalItems = await query.CountAsync(cancellationToken);
-
-        var page = pagination.ValidPage;
-        var pageSize = pagination.ValidPageSize;
-
-        var transferencias = await query
-            .OrderByDescending(x => x.FechaSolicitud)
-            .Skip((page - 1) * pageSize)
-            .Take(pageSize)
-            .Include(x => x.AlmacenOrigen)
-            .Include(x => x.AlmacenDestino)
-            .ToListAsync(cancellationToken);
-
-        var items = transferencias
-            .Select(x => Mapear(
-                x,
-                x.AlmacenOrigen?.Nombre,
-                x.AlmacenDestino?.Nombre,
-                detalles: null))
-            .ToList();
-
-        return new PagedResult<TransferenciaAlmacenResponse>(
-            items,
-            page,
-            pageSize,
-            totalItems);
-    }
-
-    public async Task<TransferenciaAlmacenResponse> ObtenerAsync(
+    public Task<TransferenciaAlmacenResponse> ObtenerAsync(
         int id,
         CancellationToken cancellationToken = default)
-    {
-        var entity = await dbContext
-            .TransferenciasAlmacen
-            .AsNoTracking()
-            .Include(x => x.AlmacenOrigen)
-            .Include(x => x.AlmacenDestino)
-            .Include(x => x.Detalles)
-            .ThenInclude(d => d.Producto)
-            .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
-
-        if (entity is null || !entity.Activo)
-        {
-            throw new NotFoundException(nameof(TransferenciaEntity), id);
-        }
-
-        return Mapear(
-            entity,
-            entity.AlmacenOrigen?.Nombre,
-            entity.AlmacenDestino?.Nombre,
-            entity.Detalles);
-    }
+        => consulta.ObtenerAsync(id, cancellationToken);
 
     public async Task<TransferenciaAlmacenResponse> CrearAsync(
         CreateTransferenciaAlmacenRequest request,
@@ -174,13 +101,13 @@ public sealed class TransferenciaAlmacenService(
             throw new BusinessException("La transferencia debe tener al menos un detalle.");
         }
 
-        await ValidarEncabezadoAsync(
+        await validacion.ValidarEncabezadoAsync(
             request.AlmacenOrigenId,
             request.AlmacenDestinoId,
             idExcluido: null,
             cancellationToken);
 
-        await ValidarDetallesAsync(request.Detalles, cancellationToken);
+        await validacion.ValidarDetallesAsync(request.Detalles, cancellationToken);
         
         var correlativo = await correlativoService.GenerarAsync(new GenerarCorrelativoRequest
         {
@@ -231,13 +158,13 @@ public sealed class TransferenciaAlmacenService(
             throw new ConflictException("No se puede editar una transferencia que no esté en estado Borrador.");
         }
 
-        await ValidarEncabezadoAsync(
+        await validacion.ValidarEncabezadoAsync(
             request.AlmacenOrigenId,
             request.AlmacenDestinoId,
             idExcluido: id,
             cancellationToken);
 
-        await ValidarDetallesAsync(request.Detalles, cancellationToken);
+        await validacion.ValidarDetallesAsync(request.Detalles, cancellationToken);
 
         entity.AlmacenOrigenId = request.AlmacenOrigenId;
         entity.AlmacenDestinoId = request.AlmacenDestinoId;
@@ -282,7 +209,7 @@ public sealed class TransferenciaAlmacenService(
         int id,
         CancellationToken cancellationToken = default)
     {
-        var entity = await ObtenerCabeceraAsync(id, cancellationToken);
+        var entity = await consulta.ObtenerCabeceraAsync(id, cancellationToken);
 
         if (entity.Estado != EstadoTransferenciaAlmacen.Borrador)
         {
@@ -304,7 +231,7 @@ public sealed class TransferenciaAlmacenService(
         AprobarTransferenciaAlmacenRequest request,
         CancellationToken cancellationToken = default)
     {
-        var entity = await ObtenerCabeceraConDetallesAsync(id, cancellationToken);
+        var entity = await consulta.ObtenerCabeceraConDetallesAsync(id, cancellationToken);
 
         if (entity.Estado != EstadoTransferenciaAlmacen.Solicitada)
         {
@@ -312,7 +239,7 @@ public sealed class TransferenciaAlmacenService(
                 $"No se puede aprobar una transferencia en estado {entity.Estado}.");
         }
 
-        AplicarCantidades(entity, request.Cantidades, EstadoTransferenciaAlmacen.Aprobada);
+        TransferenciaAlmacenValidacion.AplicarCantidades(entity, request.Cantidades, EstadoTransferenciaAlmacen.Aprobada);
 
         entity.Estado = EstadoTransferenciaAlmacen.Aprobada;
         entity.AprobadoPorId = ObtenerUsuarioActual();
@@ -330,7 +257,7 @@ public sealed class TransferenciaAlmacenService(
     {
         await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
 
-        var entity = await ObtenerCabeceraConDetallesAsync(id, cancellationToken);
+        var entity = await consulta.ObtenerCabeceraConDetallesAsync(id, cancellationToken);
 
         if (entity.Estado != EstadoTransferenciaAlmacen.Aprobada)
         {
@@ -338,7 +265,7 @@ public sealed class TransferenciaAlmacenService(
                 $"No se puede despachar una transferencia en estado {entity.Estado}.");
         }
 
-        AplicarCantidades(entity, request.Cantidades, EstadoTransferenciaAlmacen.Despachada);
+        TransferenciaAlmacenValidacion.AplicarCantidades(entity, request.Cantidades, EstadoTransferenciaAlmacen.Despachada);
 
         entity.Estado = EstadoTransferenciaAlmacen.Despachada;
         entity.DespachadoPorId = ObtenerUsuarioActual();
@@ -362,7 +289,7 @@ public sealed class TransferenciaAlmacenService(
     {
         await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
 
-        var entity = await ObtenerCabeceraConDetallesAsync(id, cancellationToken);
+        var entity = await consulta.ObtenerCabeceraConDetallesAsync(id, cancellationToken);
 
         if (entity.Estado != EstadoTransferenciaAlmacen.Despachada)
         {
@@ -370,7 +297,7 @@ public sealed class TransferenciaAlmacenService(
                 $"No se puede recibir una transferencia en estado {entity.Estado}.");
         }
 
-        AplicarCantidades(entity, request.Cantidades, EstadoTransferenciaAlmacen.Recibida);
+        TransferenciaAlmacenValidacion.AplicarCantidades(entity, request.Cantidades, EstadoTransferenciaAlmacen.Recibida);
 
         entity.Estado = EstadoTransferenciaAlmacen.Recibida;
         entity.RecibidoPorId = ObtenerUsuarioActual();
@@ -393,7 +320,7 @@ public sealed class TransferenciaAlmacenService(
         CancelarTransferenciaAlmacenRequest request,
         CancellationToken cancellationToken = default)
     {
-        var entity = await ObtenerCabeceraAsync(id, cancellationToken);
+        var entity = await consulta.ObtenerCabeceraAsync(id, cancellationToken);
 
         if (entity.Estado == EstadoTransferenciaAlmacen.Recibida ||
             entity.Estado == EstadoTransferenciaAlmacen.Cancelada)
@@ -408,61 +335,6 @@ public sealed class TransferenciaAlmacenService(
         await dbContext.SaveChangesAsync(cancellationToken);
 
         return await ObtenerAsync(id, cancellationToken);
-    }
-
-    private async Task ValidarEncabezadoAsync(
-        int almacenOrigenId,
-        int almacenDestinoId,
-        int? idExcluido,
-        CancellationToken cancellationToken)
-    {
-        var paresAlmacenes = await dbContext.Almacenes
-            .Where(x => x.Activo && (x.Id == almacenOrigenId || x.Id == almacenDestinoId))
-            .Select(x => x.Id)
-            .ToListAsync(cancellationToken);
-
-        if (!paresAlmacenes.Contains(almacenOrigenId))
-        {
-            throw new NotFoundException(nameof(AlmacenEntity), almacenOrigenId);
-        }
-
-        if (!paresAlmacenes.Contains(almacenDestinoId))
-        {
-            throw new NotFoundException(nameof(AlmacenEntity), almacenDestinoId);
-        }
-
-        if (almacenOrigenId == almacenDestinoId)
-        {
-            throw new BusinessException(
-                "El almacén de origen y destino deben ser distintos.");
-        }
-        
-    }
-
-    private async Task ValidarDetallesAsync(
-        IReadOnlyCollection<TransferenciaAlmacenDetalleRequest> detalles,
-        CancellationToken cancellationToken)
-    {
-        var productoIds = detalles.Select(x => x.ProductoId).Distinct().ToList();
-
-        var productosActivos = await dbContext.Productos
-            .Where(x => productoIds.Contains(x.Id) && x.Activo)
-            .Select(x => x.Id)
-            .ToListAsync(cancellationToken);
-
-        foreach (var detalle in detalles)
-        {
-            if (detalle.CantidadSolicitada <= 0)
-            {
-                throw new BusinessException(
-                    "La cantidad solicitada de cada detalle debe ser mayor que cero.");
-            }
-
-            if (!productosActivos.Contains(detalle.ProductoId))
-            {
-                throw new NotFoundException(nameof(ProductoEntity), detalle.ProductoId);
-            }
-        }
     }
 
     private static TransferenciaDetalleEntity CrearDetalle(
@@ -488,108 +360,6 @@ public sealed class TransferenciaAlmacenService(
         {
             entity.Detalles.Add(CrearDetalle(detalle));
         }
-    }
-
-    private static void AplicarCantidades(
-        TransferenciaEntity entity,
-        IReadOnlyCollection<TransferenciaDetalleCantidadRequest> cantidades,
-        EstadoTransferenciaAlmacen estado)
-    {
-        var porId = entity.Detalles
-            .Where(x => x.Activo)
-            .ToDictionary(x => x.Id);
-
-        var vistos = new HashSet<int>();
-
-        foreach (var item in cantidades)
-        {
-            if (item.Cantidad < 0)
-            {
-                throw new BusinessException(
-                    "Las cantidades de la transición no pueden ser negativas.");
-            }
-
-            if (!porId.TryGetValue(item.DetalleId, out var detalle))
-            {
-                throw new NotFoundException(
-                    nameof(TransferenciaDetalleEntity),
-                    item.DetalleId);
-            }
-
-            vistos.Add(item.DetalleId);
-
-            switch (estado)
-            {
-                case EstadoTransferenciaAlmacen.Aprobada:
-                    detalle.CantidadAprobada = item.Cantidad;
-                    break;
-                case EstadoTransferenciaAlmacen.Despachada:
-                    detalle.CantidadDespachada = item.Cantidad;
-                    break;
-                case EstadoTransferenciaAlmacen.Recibida:
-                    detalle.CantidadRecibida = item.Cantidad;
-                    break;
-            }
-        }
-    }
-
-    private async Task<TransferenciaEntity> ObtenerCabeceraAsync(
-        int id,
-        CancellationToken cancellationToken)
-    {
-        var entity = await dbContext.TransferenciasAlmacen
-            .FirstOrDefaultAsync(x => x.Id == id && x.Activo, cancellationToken);
-
-        if (entity is null)
-        {
-            throw new NotFoundException(nameof(TransferenciaEntity), id);
-        }
-
-        return entity;
-    }
-
-    private async Task<TransferenciaEntity> ObtenerCabeceraConDetallesAsync(
-        int id,
-        CancellationToken cancellationToken)
-    {
-        var entity = await dbContext.TransferenciasAlmacen
-            .Include(x => x.Detalles)
-            .FirstOrDefaultAsync(x => x.Id == id && x.Activo, cancellationToken);
-
-        if (entity is null)
-        {
-            throw new NotFoundException(nameof(TransferenciaEntity), id);
-        }
-
-        return entity;
-    }
-
-    private static TransferenciaAlmacenResponse Mapear(
-        TransferenciaEntity entity,
-        string? nombreOrigen,
-        string? nombreDestino,
-        ICollection<TransferenciaDetalleEntity>? detalles)
-    {
-        var response = TransferenciaMapper.ToResponse(entity);
-        return response with
-        {
-            AlmacenOrigenNombre = nombreOrigen,
-            AlmacenDestinoNombre = nombreDestino,
-            Detalles = (detalles ?? [])
-            .Where(x => x.Activo)
-            .Select(x => MapearDetalle(x))
-            .ToList()
-        };
-    }
-
-    private static TransferenciaAlmacenDetalleResponse MapearDetalle(
-        TransferenciaDetalleEntity entity)
-    {
-        var response = TransferenciaMapper.ToResponse(entity);
-        return response with
-        {
-            ProductoNombre = entity.Producto?.Nombre
-        };
     }
 
     private static void NormalizarEncabezado(

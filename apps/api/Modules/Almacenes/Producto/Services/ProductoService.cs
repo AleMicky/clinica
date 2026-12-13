@@ -175,6 +175,11 @@ public sealed class ProductoService(
             idExcluido: id,
             cancellationToken);
 
+        if (request.ControlaVencimiento != entity.ControlaVencimiento)
+        {
+            await ValidarCambioControlVencimientoAsync(id, cancellationToken);
+        }
+
         ProductoMapper.UpdateEntity(request, entity);
         Normalizar(entity, request, esNuevo: false);
 
@@ -205,6 +210,25 @@ public sealed class ProductoService(
         }
 
         return await eliminacion.EliminarAsync(idList, cancellationToken);
+    }
+
+    /// <summary>
+    /// Cambiar si un producto controla vencimiento deja inconsistentes los lotes y movimientos que ya
+    /// tiene (lotes sin fecha o fechas que ya no se exigen), por eso solo se permite mientras no tenga ninguno.
+    /// </summary>
+    private async Task ValidarCambioControlVencimientoAsync(
+        int productoId,
+        CancellationToken cancellationToken)
+    {
+        var tieneHistorial =
+            await dbContext.PartidasInventario.AnyAsync(x => x.ProductoId == productoId, cancellationToken) ||
+            await dbContext.MovimientosInventarioDetalles.AnyAsync(x => x.ProductoId == productoId, cancellationToken);
+
+        if (tieneHistorial)
+        {
+            throw new ConflictException(
+                "No se puede cambiar el control de vencimiento de un producto que ya tiene lotes o movimientos de inventario.");
+        }
     }
 
     private async Task ValidarReferenciasAsync(

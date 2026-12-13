@@ -223,6 +223,51 @@ public sealed class InventarioFisicoTests : IDisposable
     }
 
     [Fact]
+    public async Task Cerrar_con_un_sobrante_deja_las_partidas_coherentes_con_la_existencia_y_conserva_el_costo()
+    {
+        var data = await EscenarioAsync();
+        var id = await InventarioContadoAsync(data, contada: 14);
+
+        await _app.Get<IInventarioFisicoService>().CerrarAsync(id);
+
+        var existencia = await _app.Db.Existencias.SingleAsync();
+        var enPartidas = await _app.Db.ExistenciasPartidas.SumAsync(x => x.Cantidad);
+        Assert.Equal(14m, existencia.Cantidad);
+        Assert.Equal(existencia.Cantidad, enPartidas);
+        Assert.Equal(5m, existencia.CostoPromedio);
+    }
+
+    [Fact]
+    public async Task Cerrar_con_un_faltante_descuenta_tambien_de_las_partidas_y_deja_traza()
+    {
+        var data = await EscenarioAsync();
+        var id = await InventarioContadoAsync(data, contada: 7);
+
+        var cerrado = await _app.Get<IInventarioFisicoService>().CerrarAsync(id);
+
+        var existencia = await _app.Db.Existencias.SingleAsync();
+        Assert.Equal(7m, existencia.Cantidad);
+        Assert.Equal(7m, await _app.Db.ExistenciasPartidas.SumAsync(x => x.Cantidad));
+        // Una traza para la entrada inicial y otra para la salida del ajuste.
+        Assert.Equal(2, await _app.Db.MovimientosInventarioPartidas.CountAsync());
+        Assert.NotNull(cerrado.MovimientoAjusteNegativoId);
+    }
+
+    [Fact]
+    public async Task Un_ajuste_de_cierre_puede_revertirse_anulando_su_movimiento()
+    {
+        var data = await EscenarioAsync();
+        var id = await InventarioContadoAsync(data, contada: 14);
+        var cerrado = await _app.Get<IInventarioFisicoService>().CerrarAsync(id);
+
+        await _app.Get<IMovimientoInventarioService>().AnularAsync(cerrado.MovimientoAjustePositivoId!.Value,
+            new AnularMovimientoInventarioRequest { MotivoAnulacion = "Conteo erróneo" });
+
+        Assert.Equal(10m, await StockAsync());
+        Assert.Equal(10m, await _app.Db.ExistenciasPartidas.SumAsync(x => x.Cantidad));
+    }
+
+    [Fact]
     public async Task Cerrar_sin_diferencias_no_mueve_el_stock_ni_crea_movimientos()
     {
         var data = await EscenarioAsync();

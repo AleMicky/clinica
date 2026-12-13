@@ -1,23 +1,22 @@
 using Clinica.Api.Data;
-using Clinica.Api.Modules.Almacenes.MovimientoInventario.Enums;
-using Clinica.Api.Modules.Almacenes.TipoMovimientoInventario.Enums;
-using Clinica.Api.Shared.Exceptions;
+using Clinica.Api.Modules.Almacenes.MovimientoInventario.Dtos;
+using Clinica.Api.Modules.Almacenes.MovimientoInventario.Services;
 using Microsoft.EntityFrameworkCore;
-using ExistenciaEntity = Clinica.Api.Modules.Almacenes.Existencia.Entity.Existencia;
 using InventarioFisicoDetalleEntity = Clinica.Api.Modules.Almacenes.InventarioFisico.Entity.InventarioFisicoDetalle;
 using InventarioFisicoEntity = Clinica.Api.Modules.Almacenes.InventarioFisico.Entity.InventarioFisico;
-using MovimientoDetalleEntity = Clinica.Api.Modules.Almacenes.MovimientoInventario.Entity.MovimientoInventarioDetalle;
-using MovimientoEntity = Clinica.Api.Modules.Almacenes.MovimientoInventario.Entity.MovimientoInventario;
-using TipoMovimientoInventarioEntity =
-    Clinica.Api.Modules.Almacenes.TipoMovimientoInventario.Entity.TipoMovimientoInventario;
 
 namespace Clinica.Api.Modules.Almacenes.InventarioFisico.Services;
 
 /// <summary>
-/// Aplica al cerrar un inventario físico las diferencias contadas: ajusta las existencias y
-/// registra los movimientos de ajuste. No abre transacciones: lo controla quien lo invoca.
+/// Aplica al cerrar un inventario físico las diferencias contadas generando movimientos de
+/// ajuste reales (entrada para sobrantes, salida para faltantes) y confirmándolos por el flujo
+/// normal de inventario, de modo que existencias, partidas, costo promedio y trazas queden
+/// coherentes y el ajuste pueda revertirse anulando su movimiento. No abre transacciones: lo
+/// controla quien lo invoca.
 /// </summary>
-public sealed class InventarioFisicoAjuste(AppDbContext dbContext)
+public sealed class InventarioFisicoAjuste(
+    AppDbContext dbContext,
+    IMovimientoInventarioService movimientoInventarioService)
 {
     private const string CodigoTipoAjusteEntrada = "AJUSTE_INV_ENTRADA";
     private const string CodigoTipoAjusteSalida = "AJUSTE_INV_SALIDA";
@@ -29,186 +28,87 @@ public sealed class InventarioFisicoAjuste(AppDbContext dbContext)
         IReadOnlyCollection<InventarioFisicoDetalleEntity> detallesActivos,
         CancellationToken cancellationToken)
     {
-        var detallesPositivos = detallesActivos
-            .Where(x => x.Diferencia > 0)
-            .ToList();
+        var sobrantes = detallesActivos.Where(x => x.Diferencia > 0).ToList();
+        var faltantes = detallesActivos.Where(x => x.Diferencia < 0).ToList();
 
-        var detallesNegativos = detallesActivos
-            .Where(x => x.Diferencia < 0)
-            .ToList();
-
-        var ajustePositivoTipoId = detallesPositivos.Count > 0
-            ? (await ObtenerTipoAjustePorCodigoAsync(
-                CodigoTipoAjusteEntrada,
-                NaturalezaMovimiento.Entrada,
-                cancellationToken)).Id
-            : (int?)null;
-
-        var ajusteNegativoTipoId = detallesNegativos.Count > 0
-            ? (await ObtenerTipoAjustePorCodigoAsync(
-                CodigoTipoAjusteSalida,
-                NaturalezaMovimiento.Salida,
-                cancellationToken)).Id
-            : (int?)null;
-
-        foreach (var detalle in detallesActivos)
-        {
-            await AplicarDiferenciaExistenciaAsync(
-                inventario.AlmacenId,
-                detalle.ProductoId,
-                detalle.Diferencia,
-                cancellationToken);
-        }
-
-        return await CrearMovimientosAjusteAsync(
-            inventario,
-            detallesPositivos,
-            detallesNegativos,
-            ajustePositivoTipoId,
-            ajusteNegativoTipoId,
-            cancellationToken);
-    }
-
-    private async Task<TipoMovimientoInventarioEntity> ObtenerTipoAjustePorCodigoAsync(
-        string codigo,
-        NaturalezaMovimiento naturaleza,
-        CancellationToken cancellationToken)
-    {
-        var tipo = await dbContext.TiposMovimientoInventario
-            .FirstOrDefaultAsync(
-                x => x.Codigo == codigo && x.Naturaleza == naturaleza && x.Activo,
-                cancellationToken);
-
-        if (tipo is null)
-        {
-            throw new BusinessException(
-                $"No existe un tipo de movimiento de inventario con código '{codigo}' y naturaleza {naturaleza}. " +
-                "Configúralo antes de cerrar un inventario físico.");
-        }
-
-        return tipo;
-    }
-
-    private async Task AplicarDiferenciaExistenciaAsync(
-        int almacenId,
-        int productoId,
-        decimal diferencia,
-        CancellationToken cancellationToken)
-    {
-        if (diferencia == 0)
-        {
-            return;
-        }
-
-        var existencia = await dbContext.Existencias
-            .FirstOrDefaultAsync(
-                x => x.AlmacenId == almacenId &&
-                     x.ProductoId == productoId,
-                cancellationToken);
-
-        if (existencia is null)
-        {
-            if (diferencia < 0)
-            {
-                throw new BusinessException(
-                    $"No se puede ajustar el stock del producto {productoId} porque la diferencia es negativa y no existe una existencia registrada en el almacén.");
-            }
-
-            dbContext.Existencias.Add(new ExistenciaEntity
-            {
-                AlmacenId = almacenId,
-                ProductoId = productoId,
-                Cantidad = diferencia,
-                CantidadReservada = 0
-            });
-
-            return;
-        }
-
-        var nuevaCantidad = existencia.Cantidad + diferencia;
-
-        if (nuevaCantidad < 0)
-        {
-            throw new BusinessException(
-                $"El ajuste del producto {productoId} deja el stock del almacén en un valor negativo.");
-        }
-
-        existencia.Cantidad = nuevaCantidad;
-    }
-
-    private async Task<(int? PositivoId, int? NegativoId)> CrearMovimientosAjusteAsync(
-        InventarioFisicoEntity inventario,
-        IReadOnlyCollection<InventarioFisicoDetalleEntity> detallesPositivos,
-        IReadOnlyCollection<InventarioFisicoDetalleEntity> detallesNegativos,
-        int? tipoAjusteEntradaId,
-        int? tipoAjusteSalidaId,
-        CancellationToken cancellationToken)
-    {
         int? positivoId = null;
         int? negativoId = null;
 
-        if (detallesPositivos.Count > 0)
+        // Primero las salidas: si el faltante no se puede cubrir, falla antes de crear la entrada.
+        if (faltantes.Count > 0)
         {
-            var movimiento = new MovimientoEntity
-            {
-                Numero = $"INV{inventario.Id}-PA",
-                TipoMovimientoInventarioId = tipoAjusteEntradaId!.Value,
-                AlmacenId = inventario.AlmacenId,
-                FechaMovimiento = DateTime.UtcNow,
-                Estado = EstadoMovimientoInventario.Confirmado,
-                FechaConfirmacion = DateTime.UtcNow,
-                ReferenciaTipo = ReferenciaInventarioFisico,
-                ReferenciaId = inventario.Id,
-                EsIntegrado = true,
-                Observacion = $"Ajuste positivo por inventario físico {inventario.Numero}"
-            };
-
-            foreach (var detalle in detallesPositivos)
-            {
-                movimiento.Detalles.Add(new MovimientoDetalleEntity
+            var salida = await movimientoInventarioService.CrearIntegracionAsync(
+                new MovimientoInventarioIntegracionRequest
                 {
-                    ProductoId = detalle.ProductoId,
-                    Cantidad = detalle.Diferencia
-                });
-            }
-
-            dbContext.MovimientosInventario.Add(movimiento);
-            await dbContext.SaveChangesAsync(cancellationToken);
-
-            positivoId = movimiento.Id;
+                    TipoMovimiento = CodigoTipoAjusteSalida,
+                    AlmacenId = inventario.AlmacenId,
+                    Fecha = DateTime.UtcNow,
+                    TipoReferencia = ReferenciaInventarioFisico,
+                    ReferenciaId = inventario.Id,
+                    Observacion = $"Ajuste negativo por inventario físico {inventario.Numero}",
+                    Detalles = faltantes
+                        .Select(d => new MovimientoInventarioDetalleRequest
+                        {
+                            ProductoId = d.ProductoId,
+                            Cantidad = -d.Diferencia
+                        })
+                        .ToList()
+                },
+                confirmar: true,
+                cancellationToken);
+            negativoId = salida.Id;
         }
 
-        if (detallesNegativos.Count > 0)
+        if (sobrantes.Count > 0)
         {
-            var movimiento = new MovimientoEntity
+            var detalles = new List<MovimientoInventarioDetalleRequest>();
+            foreach (var d in sobrantes)
             {
-                Numero = $"INV{inventario.Id}-NA",
-                TipoMovimientoInventarioId = tipoAjusteSalidaId!.Value,
-                AlmacenId = inventario.AlmacenId,
-                FechaMovimiento = DateTime.UtcNow,
-                Estado = EstadoMovimientoInventario.Confirmado,
-                FechaConfirmacion = DateTime.UtcNow,
-                ReferenciaTipo = ReferenciaInventarioFisico,
-                ReferenciaId = inventario.Id,
-                EsIntegrado = true,
-                Observacion = $"Ajuste negativo por inventario físico {inventario.Numero}"
-            };
-
-            foreach (var detalle in detallesNegativos)
-            {
-                movimiento.Detalles.Add(new MovimientoDetalleEntity
+                detalles.Add(new MovimientoInventarioDetalleRequest
                 {
-                    ProductoId = detalle.ProductoId,
-                    Cantidad = -detalle.Diferencia
+                    ProductoId = d.ProductoId,
+                    Cantidad = d.Diferencia,
+                    CostoUnitario = await ObtenerCostoReferenciaAsync(
+                        inventario.AlmacenId, d.ProductoId, cancellationToken)
                 });
             }
 
-            dbContext.MovimientosInventario.Add(movimiento);
-            await dbContext.SaveChangesAsync(cancellationToken);
-
-            negativoId = movimiento.Id;
+            var entrada = await movimientoInventarioService.CrearIntegracionAsync(
+                new MovimientoInventarioIntegracionRequest
+                {
+                    TipoMovimiento = CodigoTipoAjusteEntrada,
+                    AlmacenId = inventario.AlmacenId,
+                    Fecha = DateTime.UtcNow,
+                    TipoReferencia = ReferenciaInventarioFisico,
+                    ReferenciaId = inventario.Id,
+                    Observacion = $"Ajuste positivo por inventario físico {inventario.Numero}",
+                    Detalles = detalles
+                },
+                confirmar: true,
+                cancellationToken);
+            positivoId = entrada.Id;
         }
 
         return (positivoId, negativoId);
+    }
+
+    /// <summary>
+    /// Costo con el que valorar un sobrante: el promedio actual del almacén, o el de la última
+    /// partida del producto si no hay existencia, o cero. Así el sobrante no altera el costo promedio.
+    /// </summary>
+    private async Task<decimal> ObtenerCostoReferenciaAsync(
+        int almacenId, int productoId, CancellationToken cancellationToken)
+    {
+        var promedio = await dbContext.Existencias
+            .Where(x => x.AlmacenId == almacenId && x.ProductoId == productoId && x.Activo && x.Cantidad > 0)
+            .Select(x => (decimal?)x.CostoPromedio)
+            .FirstOrDefaultAsync(cancellationToken);
+        if (promedio.HasValue) return promedio.Value;
+
+        return await dbContext.PartidasInventario
+            .Where(x => x.ProductoId == productoId)
+            .OrderByDescending(x => x.Id)
+            .Select(x => x.CostoUnitario)
+            .FirstOrDefaultAsync(cancellationToken);
     }
 }

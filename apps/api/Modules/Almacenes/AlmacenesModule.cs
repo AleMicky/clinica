@@ -56,6 +56,8 @@ public static class AlmacenesModule
         services.AddScoped<MovimientoInventarioValidacion>();
         services.AddScoped<MovimientoInventarioReversion>();
         services.AddScoped<ITransferenciaAlmacenService, TransferenciaAlmacenService>();
+        services.AddScoped<TransferenciaAlmacenConsulta>();
+        services.AddScoped<TransferenciaAlmacenValidacion>();
         services.AddScoped<IInventarioFisicoService, InventarioFisicoService>();
         services.AddScoped<InventarioFisicoConsulta>();
         services.AddScoped<InventarioFisicoAjuste>();

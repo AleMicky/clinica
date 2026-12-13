@@ -251,6 +251,13 @@ public sealed class InventarioFisicoService(
         int id,
         CancellationToken cancellationToken = default)
     {
+        // El bloqueo transaccional comienza antes de leer el estado y el stock.
+        var ownsTransaction = dbContext.Database.CurrentTransaction is null;
+        await using var transaction = ownsTransaction
+            ? await dbContext.Database.BeginTransactionAsync(
+                System.Data.IsolationLevel.Serializable, cancellationToken)
+            : null;
+
         var entity = await dbContext.InventariosFisicos
             .Include(x => x.Detalles)
             .FirstOrDefaultAsync(x => x.Id == id && x.Activo, cancellationToken);
@@ -280,9 +287,6 @@ public sealed class InventarioFisicoService(
                 "Todos los detalles del inventario deben tener una cantidad contada antes de cerrar.");
         }
 
-        await using var transaction =
-            await dbContext.Database.BeginTransactionAsync(cancellationToken);
-
         var (movimientoPositivoId, movimientoNegativoId) =
             await ajuste.AplicarCierreAsync(entity, detallesActivos, cancellationToken);
 
@@ -293,7 +297,10 @@ public sealed class InventarioFisicoService(
 
         await dbContext.SaveChangesAsync(cancellationToken);
 
-        await transaction.CommitAsync(cancellationToken);
+        if (transaction is not null)
+        {
+            await transaction.CommitAsync(cancellationToken);
+        }
 
         return await ObtenerAsync(id, cancellationToken);
     }
