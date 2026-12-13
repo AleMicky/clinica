@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cerrarEmergenciaSchema, nuevaEmergenciaSchema } from "./emergencia/schemas/emergencia.schema";
+import { cerrarEmergenciaSchema, nuevaEmergenciaSchema, validarIngreso } from "./emergencia/schemas/emergencia.schema";
 import { altaSchema, camaSchema, ingresoSchema } from "./internacion/schemas/internacion.schema";
 
 describe("schemas de atención clínica", () => {
@@ -16,10 +16,18 @@ describe("schemas de atención clínica", () => {
   });
 
   it("emergencia exige paciente y motivo", () => {
-    const base = { pacienteId: "", motivoConsulta: "Trauma" };
+    const base = { pacienteId: "", fechaIngreso: "2026-12-13", horaIngreso: "10:30", motivoConsulta: "Trauma" };
     expect(nuevaEmergenciaSchema.safeParse(base).success).toBe(false);
     expect(nuevaEmergenciaSchema.safeParse({ ...base, pacienteId: "4" }).success).toBe(true);
     expect(nuevaEmergenciaSchema.safeParse({ ...base, pacienteId: "4", motivoConsulta: " " }).success).toBe(false);
+    expect(nuevaEmergenciaSchema.safeParse({ ...base, pacienteId: "4", horaIngreso: "" }).success).toBe(false);
+  });
+
+  it("el ingreso no puede ser futuro ni inválido", () => {
+    const ahora = new Date(2026, 11, 13, 12, 0);
+    expect(validarIngreso("2026-12-13", "11:00", ahora)).toBeNull();
+    expect(validarIngreso("2026-12-14", "09:00", ahora)).not.toBeNull();
+    expect(validarIngreso("", "09:00", ahora)).not.toBeNull();
   });
 
   it("cerrar como internado exige cama", () => {

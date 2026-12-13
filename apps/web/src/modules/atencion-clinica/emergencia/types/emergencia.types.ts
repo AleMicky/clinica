@@ -26,6 +26,8 @@ export interface RegistrarEmergenciaRequest {
   pacienteId: number;
   admisionId?: number | null;
   motivoConsulta: string;
+  /** ISO 8601; si se omite, el servidor usa la hora del registro. */
+  fechaHoraIngreso?: string | null;
 }
 
 export interface CerrarEmergenciaRequest {

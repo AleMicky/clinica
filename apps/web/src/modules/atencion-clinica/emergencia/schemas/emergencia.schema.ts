@@ -1,7 +1,16 @@
 import { z } from "zod";
 
+/** Convierte fecha (AAAA-MM-DD) y hora (HH:mm) locales a una fecha; inválida si falta alguna parte. */
+export function combinarFechaHora(fecha: string, hora: string): Date | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha) || !/^\d{2}:\d{2}$/.test(hora)) return null;
+  const d = new Date(`${fecha}T${hora}:00`);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
 export const nuevaEmergenciaSchema = z.object({
   pacienteId: z.string().trim().min(1, "Seleccione el paciente"),
+  fechaIngreso: z.string().min(1, "Indique la fecha de ingreso"),
+  horaIngreso: z.string().min(1, "Indique la hora de ingreso"),
   motivoConsulta: z
     .string()
     .trim()
@@ -9,6 +18,13 @@ export const nuevaEmergenciaSchema = z.object({
     .max(500, "Máximo 500 caracteres"),
 });
 export type NuevaEmergenciaFormValues = z.infer<typeof nuevaEmergenciaSchema>;
+
+/** Mensaje de error si la fecha y hora de ingreso no son válidas o son futuras; null si están bien. */
+export function validarIngreso(fecha: string, hora: string, ahora: Date = new Date()): string | null {
+  const d = combinarFechaHora(fecha, hora);
+  if (!d) return "Fecha u hora no válida";
+  return d.getTime() > ahora.getTime() + 5 * 60_000 ? "El ingreso no puede ser futuro" : null;
+}
 
 export const cerrarEmergenciaSchema = z
   .object({

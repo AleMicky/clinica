@@ -12,6 +12,9 @@ public sealed record RegistrarEmergenciaRequest
     public int? AdmisionId { get; init; }
 
     public required string MotivoConsulta { get; init; }
+
+    /// <summary>Fecha y hora de llegada del paciente; si no se indica, es el momento del registro.</summary>
+    public DateTime? FechaHoraIngreso { get; init; }
 }
 
 public sealed record CerrarEmergenciaRequest

@@ -6,6 +6,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { CheckCircle2, ClipboardPlus } from "lucide-react";
 import { toast } from "sonner";
 import { FormDialog } from "@/components/shared";
+import { DatePicker } from "@/components/ui/date-picker";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { getApiErrorMessage } from "@/lib/api/api-error";
@@ -17,7 +19,9 @@ import {
 } from "../hooks/use-emergencias";
 import {
   cerrarEmergenciaSchema,
+  combinarFechaHora,
   nuevaEmergenciaSchema,
+  validarIngreso,
   type CerrarEmergenciaFormValues,
   type NuevaEmergenciaFormValues,
 } from "../schemas/emergencia.schema";
@@ -30,10 +34,20 @@ interface BaseProps {
 
 const SELECT_CLASS = "h-9 w-full rounded-md border border-input bg-background px-2 text-sm";
 
-const VALORES_NUEVA: NuevaEmergenciaFormValues = {
-  pacienteId: "",
-  motivoConsulta: "",
-};
+function pad(n: number): string {
+  return String(n).padStart(2, "0");
+}
+
+/** Valores iniciales: sin paciente y con la fecha y hora actuales como ingreso. */
+function valoresNuevaEmergencia(): NuevaEmergenciaFormValues {
+  const ahora = new Date();
+  return {
+    pacienteId: "",
+    fechaIngreso: `${ahora.getFullYear()}-${pad(ahora.getMonth() + 1)}-${pad(ahora.getDate())}`,
+    horaIngreso: `${pad(ahora.getHours())}:${pad(ahora.getMinutes())}`,
+    motivoConsulta: "",
+  };
+}
 
 export function NuevaEmergenciaDialog({ open, onOpenChange }: BaseProps) {
   const registrar = useRegistrarEmergencia();
@@ -42,21 +56,28 @@ export function NuevaEmergenciaDialog({ open, onOpenChange }: BaseProps) {
     register,
     handleSubmit,
     reset,
+    setError,
     formState: { errors },
   } = useForm<NuevaEmergenciaFormValues>({
     resolver: zodResolver(nuevaEmergenciaSchema),
-    defaultValues: VALORES_NUEVA,
+    defaultValues: valoresNuevaEmergencia(),
   });
 
   React.useEffect(() => {
-    if (open) reset(VALORES_NUEVA);
+    if (open) reset(valoresNuevaEmergencia());
   }, [open, reset]);
 
   const onSubmit = handleSubmit(async (values) => {
+    const errorIngreso = validarIngreso(values.fechaIngreso, values.horaIngreso);
+    if (errorIngreso) {
+      setError("horaIngreso", { message: errorIngreso });
+      return;
+    }
     try {
       const r = await registrar.mutateAsync({
         pacienteId: Number(values.pacienteId),
         motivoConsulta: values.motivoConsulta,
+        fechaHoraIngreso: combinarFechaHora(values.fechaIngreso, values.horaIngreso)?.toISOString(),
       });
       toast.success(`Emergencia ${r.numero} registrada.`);
       onOpenChange(false);
@@ -78,6 +99,34 @@ export function NuevaEmergenciaDialog({ open, onOpenChange }: BaseProps) {
       submitLabel="Registrar emergencia"
     >
       <div className="space-y-3">
+        <div className="grid grid-cols-2 gap-3">
+          <div className="space-y-1.5">
+            <Label htmlFor="eme-fecha">
+              Fecha de ingreso <span className="text-destructive">*</span>
+            </Label>
+            <Controller
+              control={control}
+              name="fechaIngreso"
+              render={({ field }) => (
+                <DatePicker
+                  id="eme-fecha"
+                  value={field.value}
+                  onChange={field.onChange}
+                  maxDate={valoresNuevaEmergencia().fechaIngreso}
+                  error={Boolean(errors.fechaIngreso)}
+                />
+              )}
+            />
+            <FieldError message={errors.fechaIngreso?.message} />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="eme-hora">
+              Hora de ingreso <span className="text-destructive">*</span>
+            </Label>
+            <Input id="eme-hora" type="time" aria-invalid={Boolean(errors.horaIngreso)} {...register("horaIngreso")} />
+            <FieldError message={errors.horaIngreso?.message} />
+          </div>
+        </div>
         <div className="space-y-1.5">
           <Label>
             Paciente <span className="text-destructive">*</span>

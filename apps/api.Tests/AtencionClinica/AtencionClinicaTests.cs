@@ -131,6 +131,29 @@ public sealed class AtencionClinicaTests : IDisposable
         });
 
     [Fact]
+    public async Task Registrar_respeta_la_fecha_de_ingreso_indicada_y_rechaza_fechas_futuras()
+    {
+        var e = await EscenarioClinica.CrearAsync(_app);
+        var llegada = DateTime.UtcNow.AddHours(-2);
+
+        var emergencia = await Emergencias.RegistrarAsync(new RegistrarEmergenciaRequest
+        {
+            PacienteId = e.PacienteId,
+            MotivoConsulta = "Fiebre",
+            FechaHoraIngreso = llegada
+        });
+
+        Assert.Equal(llegada, emergencia.FechaHoraIngreso, TimeSpan.FromSeconds(1));
+        Assert.False(new Clinica.Api.Modules.AtencionClinica.Emergencias.Validators.RegistrarEmergenciaRequestValidator()
+            .Validate(new RegistrarEmergenciaRequest
+            {
+                PacienteId = e.PacienteId,
+                MotivoConsulta = "x",
+                FechaHoraIngreso = DateTime.UtcNow.AddDays(1)
+            }).IsValid);
+    }
+
+    [Fact]
     public async Task Registrar_deja_la_emergencia_en_espera()
     {
         var e = await EscenarioClinica.CrearAsync(_app);

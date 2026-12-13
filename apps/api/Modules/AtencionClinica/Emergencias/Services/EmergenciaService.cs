@@ -118,7 +118,7 @@ public sealed class EmergenciaService(
         if (enCurso)
             throw new ConflictException("El paciente ya tiene una emergencia en curso.");
 
-        var fecha = DateTime.UtcNow;
+        var fecha = request.FechaHoraIngreso?.ToUniversalTime() ?? DateTime.UtcNow;
 
         var correlativo = await correlativoService.GenerarAsync(
             new GenerarCorrelativoRequest { Codigo = "EME", Gestion = fecha.Year, Prefijo = "EME", Longitud = 6 }, ct);

@@ -12,6 +12,10 @@ public sealed class RegistrarEmergenciaRequestValidator : AbstractValidator<Regi
             .WithMessage("La admisión no es válida.");
         RuleFor(x => x.MotivoConsulta).NotEmpty().WithMessage("El motivo de consulta es obligatorio.")
             .MaximumLength(500).WithMessage("El motivo no puede superar los 500 caracteres.");
+        RuleFor(x => x.FechaHoraIngreso)
+            .Must(f => f!.Value.ToUniversalTime() <= DateTime.UtcNow.AddMinutes(5))
+            .When(x => x.FechaHoraIngreso.HasValue)
+            .WithMessage("La fecha de ingreso no puede ser futura.");
     }
 }
 
