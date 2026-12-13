@@ -1,13 +1,10 @@
-using System.Globalization;
 using Clinica.Api.Data;
 using Clinica.Api.Shared.Excel;
 using Microsoft.EntityFrameworkCore;
-using CategoriaProductoEntity = Clinica.Api.Modules.Almacenes.CategoriaProducto.Entity.CategoriaProducto;
-using MarcaEntity = Clinica.Api.Modules.Almacenes.Marca.Entity.Marca;
+using static Clinica.Api.Modules.Almacenes.Producto.Services.ProductoImportacionTexto;
+using static Clinica.Api.Modules.Almacenes.Producto.Services.CatalogosImportacion;
 using PartidaInventarioEntity = Clinica.Api.Modules.Almacenes.PartidaInventario.Entity.PartidaInventario;
 using ProductoEntity = Clinica.Api.Modules.Almacenes.Producto.Entity.Producto;
-using ProveedorEntity = Clinica.Api.Modules.Compras.Proveedor.Entity.Proveedor;
-using UnidadesMedidaEntity = Clinica.Api.Modules.Parametros.UnidadesMedida.Entity.UnidadesMedida;
 
 namespace Clinica.Api.Modules.Almacenes.Producto.Services;
 
@@ -132,23 +129,26 @@ public sealed class ProductoImportacionService(
         var partidasNuevas = new List<PartidaInventarioEntity>();
         var partidasProcesadasPorProducto = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
+        var catalogos = new CatalogosImportacion(categoriasMap, marcasMap, proveedoresMap, unidadesMap);
+        var contexto = new ContextoImportacion
+        {
+            ProductosNuevos = productosNuevosMap,
+            ProductosNuevosPorAtributos = productosNuevosPorAtributosMap,
+            PartidasNuevas = partidasNuevas,
+            ProductosExistentes = productosExistentesMap,
+            ProductosPorAtributosDb = productosPorAtributosDbMap,
+            PartidasExistentesDb = partidasExistentesDbSet,
+            PartidasExistentesDbMap = partidasExistentesDbMap,
+            PartidasProcesadasPorProducto = partidasProcesadasPorProducto
+        };
+
         foreach (var fila in filas)
         {
-            ProcesarFila(
-                fila,
-                productosNuevosMap,
-                productosNuevosPorAtributosMap,
-                partidasNuevas,
-                categoriasMap,
-                marcasMap,
-                proveedoresMap,
-                unidadesMap,
-                productosExistentesMap,
-                productosPorAtributosDbMap,
-                partidasExistentesDbSet,
-                partidasExistentesDbMap,
-                partidasProcesadasPorProducto,
-                resultado);
+            var datos = FilaProducto.Validar(fila, catalogos, resultado);
+            if (datos is null)
+                continue;
+
+            RegistrarFila(fila, datos, contexto, resultado);
         }
 
         if (productosNuevosMap.Count == 0 &&
@@ -178,380 +178,38 @@ public sealed class ProductoImportacionService(
         return resultado;
     }
 
-    private static void ProcesarFila(
+    /// <summary>Estado en memoria durante una importación: lo existente en la base y lo creado por el archivo.</summary>
+    private sealed class ContextoImportacion
+    {
+        public required Dictionary<string, ProductoEntity> ProductosNuevos { get; init; }
+        public required Dictionary<string, (int Fila, string Codigo)> ProductosNuevosPorAtributos { get; init; }
+        public required List<PartidaInventarioEntity> PartidasNuevas { get; init; }
+        public required Dictionary<string, ProductoEntity> ProductosExistentes { get; init; }
+        public required Dictionary<string, (int Id, string Codigo)> ProductosPorAtributosDb { get; init; }
+        public required HashSet<string> PartidasExistentesDb { get; init; }
+        public required Dictionary<string, int> PartidasExistentesDbMap { get; init; }
+        public required HashSet<string> PartidasProcesadasPorProducto { get; init; }
+    }
+
+    /// <summary>Registra una fila ya validada: crea el producto (o reutiliza el existente) y su partida.</summary>
+    private static void RegistrarFila(
         ExcelRow fila,
-        Dictionary<string, ProductoEntity> productosNuevosMap,
-        Dictionary<string, (int Fila, string Codigo)> productosNuevosPorAtributosMap,
-        List<PartidaInventarioEntity> partidasNuevas,
-        Dictionary<string, int> categoriasMap,
-        Dictionary<string, int> marcasMap,
-        Dictionary<string, int> proveedoresMap,
-        Dictionary<string, int> unidadesMap,
-        Dictionary<string, ProductoEntity> productosExistentesMap,
-        Dictionary<string, (int Id, string Codigo)> productosPorAtributosDbMap,
-        HashSet<string> partidasExistentesDbSet,
-        Dictionary<string, int> partidasExistentesDbMap,
-        HashSet<string> partidasProcesadasPorProducto,
+        FilaProducto datos,
+        ContextoImportacion contexto,
         ExcelImportResult resultado)
     {
-        var tieneError = false;
+        var (codigo, nombre, descripcion, categoriaId, marcaId, proveedorId, unidadMedidaId,
+            controlaVencimiento, precioVenta, porcentajeVenta, stockMinimo, stockMaximo,
+            numeroPartida, fechaVencimiento, costoUnitario, tieneDatosPartida) = datos;
 
-        // Lectura de campos de Producto
-        var codigo = NormalizarCodigo(fila.Get("CODIGO"));
-        var nombre = NormalizarTexto(fila.Get("NOMBRE"));
-        var descripcion = NormalizarTexto(fila.Get("DESCRIPCION"));
-        var categoriaTexto = NormalizarTexto(fila.Get("CATEGORIA"));
-        var marcaTexto = NormalizarTexto(fila.Get("MARCA"));
-        var proveedorTexto = NormalizarTexto(fila.Get("PROVEEDOR"));
-        var unidadTexto = NormalizarTexto(fila.Get("UNIDAD_MEDIDA"));
-        var precioVentaTexto = NormalizarTexto(fila.Get("PRECIO_VENTA") ?? fila.Get("PRECIO"));
-        var porcentajeVentaTexto = NormalizarTexto(fila.Get("PORCENTAJE_VENTA"));
-        var controlaVencimientoTexto = NormalizarTexto(fila.Get("CONTROLA_VENCIMIENTO"));
-        var stockMinimoTexto = NormalizarTexto(fila.Get("STOCK_MINIMO"));
-        var stockMaximoTexto = NormalizarTexto(fila.Get("STOCK_MAXIMO"));
+        var productosNuevosMap = contexto.ProductosNuevos;
+        var productosNuevosPorAtributosMap = contexto.ProductosNuevosPorAtributos;
+        var partidasNuevas = contexto.PartidasNuevas;
+        var productosExistentesMap = contexto.ProductosExistentes;
+        var productosPorAtributosDbMap = contexto.ProductosPorAtributosDb;
+        var partidasExistentesDbMap = contexto.PartidasExistentesDbMap;
+        var partidasProcesadasPorProducto = contexto.PartidasProcesadasPorProducto;
 
-        // Lectura de campos de Partida de Inventario
-        var numeroPartida = NormalizarNumeroPartida(fila.Get("NUMERO_PARTIDA") ?? fila.Get("NUMERO_LOTE") ?? fila.Get("PARTIDA"));
-        var fechaVencimientoTexto = NormalizarTexto(fila.Get("FECHA_VENCIMIENTO"));
-        var costoUnitarioTexto = NormalizarTexto(fila.Get("COSTO_UNITARIO") ?? fila.Get("COSTO"));
-
-        // Validación Producto: Código
-        if (string.IsNullOrWhiteSpace(codigo))
-        {
-            AgregarError(
-                resultado,
-                fila.RowNumber,
-                "CODIGO",
-                codigo,
-                "El código del producto es obligatorio.");
-            tieneError = true;
-        }
-        else if (codigo.Length > 20)
-        {
-            AgregarError(
-                resultado,
-                fila.RowNumber,
-                "CODIGO",
-                codigo,
-                "El código del producto no puede exceder los 20 caracteres.");
-            tieneError = true;
-        }
-
-        // Validación Producto: Nombre
-        if (string.IsNullOrWhiteSpace(nombre))
-        {
-            AgregarError(
-                resultado,
-                fila.RowNumber,
-                "NOMBRE",
-                nombre,
-                "El nombre del producto es obligatorio.");
-            tieneError = true;
-        }
-        else if (nombre.Length > 150)
-        {
-            AgregarError(
-                resultado,
-                fila.RowNumber,
-                "NOMBRE",
-                nombre,
-                "El nombre del producto no puede exceder los 150 caracteres.");
-            tieneError = true;
-        }
-
-        // Validación Producto: Descripción (Opcional)
-        if (descripcion?.Length > 500)
-        {
-            AgregarError(
-                resultado,
-                fila.RowNumber,
-                "DESCRIPCION",
-                descripcion,
-                "La descripción no puede exceder los 500 caracteres.");
-            tieneError = true;
-        }
-
-        // Validación Producto: Categoría
-        var categoriaId = 0;
-        if (string.IsNullOrWhiteSpace(categoriaTexto))
-        {
-            AgregarError(
-                resultado,
-                fila.RowNumber,
-                "CATEGORIA",
-                categoriaTexto,
-                "La categoría es obligatoria.");
-            tieneError = true;
-        }
-        else if (!categoriasMap.TryGetValue(categoriaTexto.ToUpperInvariant(), out categoriaId))
-        {
-            AgregarError(
-                resultado,
-                fila.RowNumber,
-                "CATEGORIA",
-                categoriaTexto,
-                $"No se encontró la categoría '{categoriaTexto}'.");
-            tieneError = true;
-        }
-
-        // Validación Producto: Marca (Opcional)
-        int? marcaId = null;
-        if (!string.IsNullOrWhiteSpace(marcaTexto))
-        {
-            if (marcasMap.TryGetValue(marcaTexto.ToUpperInvariant(), out var mId))
-            {
-                marcaId = mId;
-            }
-            else
-            {
-                AgregarError(
-                    resultado,
-                    fila.RowNumber,
-                    "MARCA",
-                    marcaTexto,
-                    $"No se encontró la marca '{marcaTexto}'.");
-                tieneError = true;
-            }
-        }
-
-        // Validación Producto: Proveedor (Opcional)
-        int? proveedorId = null;
-        if (!string.IsNullOrWhiteSpace(proveedorTexto))
-        {
-            if (proveedoresMap.TryGetValue(proveedorTexto.ToUpperInvariant(), out var pId))
-            {
-                proveedorId = pId;
-            }
-            else
-            {
-                AgregarError(
-                    resultado,
-                    fila.RowNumber,
-                    "PROVEEDOR",
-                    proveedorTexto,
-                    $"No se encontró el proveedor '{proveedorTexto}'.");
-                tieneError = true;
-            }
-        }
-
-        // Validación Producto: Unidad de Medida
-        var unidadMedidaId = 0;
-        if (string.IsNullOrWhiteSpace(unidadTexto))
-        {
-            AgregarError(
-                resultado,
-                fila.RowNumber,
-                "UNIDAD_MEDIDA",
-                unidadTexto,
-                "La unidad de medida es obligatoria.");
-            tieneError = true;
-        }
-        else if (!unidadesMap.TryGetValue(unidadTexto.ToUpperInvariant(), out unidadMedidaId))
-        {
-            AgregarError(
-                resultado,
-                fila.RowNumber,
-                "UNIDAD_MEDIDA",
-                unidadTexto,
-                $"No se encontró la unidad de medida '{unidadTexto}'.");
-            tieneError = true;
-        }
-
-        // Parsing Precio de Venta
-        decimal precioVenta = 0;
-        if (!string.IsNullOrWhiteSpace(precioVentaTexto))
-        {
-            if (!TryParseDecimal(precioVentaTexto, out precioVenta))
-            {
-                AgregarError(
-                    resultado,
-                    fila.RowNumber,
-                    "PRECIO_VENTA",
-                    precioVentaTexto,
-                    "El precio de venta debe ser un número válido.");
-                tieneError = true;
-            }
-            else if (precioVenta < 0)
-            {
-                AgregarError(
-                    resultado,
-                    fila.RowNumber,
-                    "PRECIO_VENTA",
-                    precioVentaTexto,
-                    "El precio de venta no puede ser negativo.");
-                tieneError = true;
-            }
-        }
-
-        // Parsing Booleans
-        var controlaVencimiento = ParsearBooleano(controlaVencimientoTexto);
-
-        // Parsing Stock Mínimo
-        decimal stockMinimo = 0;
-        if (!string.IsNullOrWhiteSpace(stockMinimoTexto))
-        {
-            if (!TryParseDecimal(stockMinimoTexto, out stockMinimo))
-            {
-                AgregarError(
-                    resultado,
-                    fila.RowNumber,
-                    "STOCK_MINIMO",
-                    stockMinimoTexto,
-                    "El stock mínimo debe ser un número válido.");
-                tieneError = true;
-            }
-            else if (stockMinimo < 0)
-            {
-                AgregarError(
-                    resultado,
-                    fila.RowNumber,
-                    "STOCK_MINIMO",
-                    stockMinimoTexto,
-                    "El stock mínimo no puede ser negativo.");
-                tieneError = true;
-            }
-        }
-
-        // Parsing Stock Máximo
-        decimal? stockMaximo = null;
-        if (!string.IsNullOrWhiteSpace(stockMaximoTexto))
-        {
-            if (!TryParseDecimal(stockMaximoTexto, out var parsedMax))
-            {
-                AgregarError(
-                    resultado,
-                    fila.RowNumber,
-                    "STOCK_MAXIMO",
-                    stockMaximoTexto,
-                    "El stock máximo debe ser un número válido.");
-                tieneError = true;
-            }
-            else if (parsedMax < 0)
-            {
-                AgregarError(
-                    resultado,
-                    fila.RowNumber,
-                    "STOCK_MAXIMO",
-                    stockMaximoTexto,
-                    "El stock máximo no puede ser negativo.");
-                tieneError = true;
-            }
-            else if (parsedMax < stockMinimo)
-            {
-                AgregarError(
-                    resultado,
-                    fila.RowNumber,
-                    "STOCK_MAXIMO",
-                    stockMaximoTexto,
-                    "El stock máximo no puede ser menor que el stock mínimo.");
-                tieneError = true;
-            }
-            else
-            {
-                stockMaximo = parsedMax;
-            }
-        }
-
-        // Validación Partida de Inventario: Número de Partida (Opcional, max 50)
-        if (numeroPartida?.Length > 50)
-        {
-            AgregarError(
-                resultado,
-                fila.RowNumber,
-                "NUMERO_PARTIDA",
-                numeroPartida,
-                "El número de partida no puede exceder los 50 caracteres.");
-            tieneError = true;
-        }
-
-        // Parsing Fecha de Vencimiento de Partida
-        DateOnly? fechaVencimiento = null;
-        if (!string.IsNullOrWhiteSpace(fechaVencimientoTexto))
-        {
-            if (!TryParseFecha(fechaVencimientoTexto, out fechaVencimiento))
-            {
-                AgregarError(
-                    resultado,
-                    fila.RowNumber,
-                    "FECHA_VENCIMIENTO",
-                    fechaVencimientoTexto,
-                    "La fecha de vencimiento no tiene un formato válido (ej: yyyy-MM-dd, dd/MM/yyyy).");
-                tieneError = true;
-            }
-        }
-
-        // Parsing Costo Unitario de Partida
-        decimal? costoUnitario = null;
-        if (!string.IsNullOrWhiteSpace(costoUnitarioTexto))
-        {
-            if (!TryParseDecimal(costoUnitarioTexto, out var parsedCosto))
-            {
-                AgregarError(
-                    resultado,
-                    fila.RowNumber,
-                    "COSTO_UNITARIO",
-                    costoUnitarioTexto,
-                    "El costo unitario debe ser un número válido.");
-                tieneError = true;
-            }
-            else if (parsedCosto < 0)
-            {
-                AgregarError(
-                    resultado,
-                    fila.RowNumber,
-                    "COSTO_UNITARIO",
-                    costoUnitarioTexto,
-                    "El costo unitario no puede ser negativo.");
-                tieneError = true;
-            }
-            else
-            {
-                costoUnitario = parsedCosto;
-            }
-        }
-
-        // Parsing Porcentaje de Venta (si falta, se deriva del costo cuando hay costo y precio)
-        decimal porcentajeVenta = 0;
-        if (!string.IsNullOrWhiteSpace(porcentajeVentaTexto))
-        {
-            if (!TryParseDecimal(porcentajeVentaTexto, out porcentajeVenta) ||
-                porcentajeVenta < 0 || porcentajeVenta > 10_000m)
-            {
-                AgregarError(
-                    resultado,
-                    fila.RowNumber,
-                    "PORCENTAJE_VENTA",
-                    porcentajeVentaTexto,
-                    "El porcentaje de venta debe ser un número entre 0 y 10000.");
-                tieneError = true;
-                porcentajeVenta = 0;
-            }
-        }
-        else if (costoUnitario is > 0 && precioVenta > 0)
-        {
-            porcentajeVenta = Math.Min(
-                10_000m,
-                Math.Round((precioVenta / costoUnitario.Value - 1m) * 100m, 2));
-            porcentajeVenta = Math.Max(0, porcentajeVenta);
-        }
-
-        var tieneDatosPartida = !string.IsNullOrWhiteSpace(numeroPartida) ||
-                                fechaVencimiento.HasValue ||
-                                costoUnitario.HasValue;
-
-        if (controlaVencimiento && tieneDatosPartida && fechaVencimiento is null)
-        {
-            AgregarError(
-                resultado,
-                fila.RowNumber,
-                "FECHA_VENCIMIENTO",
-                fechaVencimientoTexto,
-                "La fecha de vencimiento es obligatoria cuando el producto controla vencimiento y se registra una partida.");
-            tieneError = true;
-        }
-
-        if (tieneError || string.IsNullOrWhiteSpace(codigo))
-            return;
 
         // Gestión del Producto (Nuevo vs Existente en memoria vs Existente en BD)
         ProductoEntity productoEntity;
@@ -703,79 +361,7 @@ public sealed class ProductoImportacionService(
                 partidasNuevas.Add(partidaEntity);
             }
         }
-
-
     }
-
-    private static void RegistrarVariaciones(Dictionary<string, int> map, string? valor, int id)
-    {
-        if (string.IsNullOrWhiteSpace(valor))
-            return;
-
-        var limpio = valor.Trim().ToUpperInvariant();
-        map[limpio] = id;
-        map[limpio.Replace("_", " ")] = id;
-        map[limpio.Replace(".", "")] = id;
-        map[limpio.Replace(" ", "")] = id;
-        map[limpio.Replace(".", " ").Replace("  ", " ").Trim()] = id;
-    }
-
-    private static Dictionary<string, int> ConstruirCategoriasMap(List<CategoriaProductoEntity> categorias)
-    {
-        var map = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
-
-        foreach (var cat in categorias)
-        {
-            RegistrarVariaciones(map, cat.Codigo, cat.Id);
-            RegistrarVariaciones(map, cat.Nombre, cat.Id);
-        }
-
-        return map;
-    }
-
-    private static Dictionary<string, int> ConstruirMarcasMap(List<MarcaEntity> marcas)
-    {
-        var map = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
-
-        foreach (var m in marcas)
-        {
-            RegistrarVariaciones(map, m.Codigo, m.Id);
-            RegistrarVariaciones(map, m.Nombre, m.Id);
-        }
-
-        return map;
-    }
-
-    private static Dictionary<string, int> ConstruirProveedoresMap(List<ProveedorEntity> proveedores)
-    {
-        var map = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
-
-        foreach (var p in proveedores)
-        {
-            RegistrarVariaciones(map, p.Codigo, p.Id);
-            RegistrarVariaciones(map, p.RazonSocial, p.Id);
-            RegistrarVariaciones(map, p.NombreComercial, p.Id);
-            RegistrarVariaciones(map, p.Nit, p.Id);
-        }
-
-        return map;
-    }
-
-    private static Dictionary<string, int> ConstruirUnidadesMap(List<UnidadesMedidaEntity> unidades)
-    {
-        var map = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
-
-        foreach (var u in unidades)
-        {
-            RegistrarVariaciones(map, u.Codigo, u.Id);
-            RegistrarVariaciones(map, u.Simbolo, u.Id);
-            RegistrarVariaciones(map, u.Nombre, u.Id);
-        }
-
-        return map;
-    }
-
-
 
     private static void ValidarColumnas(List<ExcelRow> filas, ExcelImportResult resultado)
     {
@@ -810,165 +396,4 @@ public sealed class ProductoImportacionService(
         }
     }
 
-    private static string? NormalizarCodigo(string? codigo)
-    {
-        if (string.IsNullOrWhiteSpace(codigo))
-            return null;
-
-        return codigo.Trim().ToUpperInvariant();
-    }
-
-    private static string? NormalizarNumeroPartida(string? numeroPartida)
-    {
-        if (string.IsNullOrWhiteSpace(numeroPartida))
-            return null;
-
-        return numeroPartida.Trim().ToUpperInvariant();
-    }
-
-    private static string? NormalizarTexto(string? valor)
-    {
-        if (string.IsNullOrWhiteSpace(valor))
-            return null;
-
-        return valor.Trim();
-    }
-
-    private static string GenerarClaveAtributosProducto(
-        string nombre,
-        int? marcaId,
-        int unidadMedidaId,
-        int? proveedorId)
-    {
-        var nombreLimpio = NormalizarTexto(nombre) ?? string.Empty;
-        var nombreNorm = string.Join(" ", nombreLimpio.Split(' ', StringSplitOptions.RemoveEmptyEntries))
-            .ToUpperInvariant();
-        var marcaStr = marcaId.HasValue ? marcaId.Value.ToString() : "SIN_MARCA";
-        var umStr = unidadMedidaId.ToString();
-        var provStr = proveedorId.HasValue ? proveedorId.Value.ToString() : "SIN_PROVEEDOR";
-
-        return $"{nombreNorm}|{marcaStr}|{umStr}|{provStr}";
-    }
-
-    private static bool ParsearBooleano(string? valor)
-    {
-        if (string.IsNullOrWhiteSpace(valor))
-            return false;
-
-        var normalizado = valor.Trim().ToUpperInvariant();
-        return normalizado is "SI" or "S" or "TRUE" or "1" or "VERDADERO" or "YES" or "Y";
-    }
-
-    private static bool TryParseFecha(string valor, out DateOnly? fecha)
-    {
-        fecha = null;
-
-        string[] formatos =
-        [
-            "yyyy-MM-dd",
-            "dd/MM/yyyy",
-            "dd-MM-yyyy",
-            "d/M/yyyy",
-            "d-M-yyyy",
-            "yyyy/MM/dd",
-            "MM/dd/yyyy"
-        ];
-
-        foreach (var formato in formatos)
-        {
-            if (DateOnly.TryParseExact(
-                    valor,
-                    formato,
-                    CultureInfo.InvariantCulture,
-                    DateTimeStyles.None,
-                    out var fechaResultado))
-            {
-                fecha = fechaResultado;
-                return true;
-            }
-        }
-
-        if (DateOnly.TryParse(valor, out var fechaGenerica))
-        {
-            fecha = fechaGenerica;
-            return true;
-        }
-
-        return false;
-    }
-
-    private static bool TryParseDecimal(string? valor, out decimal resultado)
-    {
-        resultado = 0;
-        if (string.IsNullOrWhiteSpace(valor))
-            return false;
-
-        var clean = valor.Trim()
-            .Replace("$", "")
-            .Replace("Bs.", "")
-            .Replace("Bs", "")
-            .Replace("€", "")
-            .Replace(" ", "");
-
-        if (string.IsNullOrWhiteSpace(clean))
-            return false;
-
-        // Si contiene tanto punto como coma, determinar el separador decimal según la última posición
-        if (clean.Contains('.') && clean.Contains(','))
-        {
-            var lastDot = clean.LastIndexOf('.');
-            var lastComma = clean.LastIndexOf(',');
-
-            if (lastDot > lastComma)
-            {
-                // Formato 1,234.56 -> eliminar comas (miles)
-                clean = clean.Replace(",", "");
-            }
-            else
-            {
-                // Formato 1.234,56 -> eliminar puntos (miles) y cambiar coma por punto
-                clean = clean.Replace(".", "").Replace(',', '.');
-            }
-        }
-        else if (clean.Contains(','))
-        {
-            // Si contiene múltiples comas y ningún punto, son separadores de miles (ej: 1,000,000)
-            if (clean.Count(c => c == ',') > 1)
-            {
-                clean = clean.Replace(",", "");
-            }
-            else
-            {
-                // Una sola coma representa el separador decimal (ej: 12,50 o 0,5)
-                clean = clean.Replace(',', '.');
-            }
-        }
-        else if (clean.Contains('.'))
-        {
-            // Si contiene múltiples puntos y ninguna coma, son separadores de miles (ej: 1.000.000)
-            if (clean.Count(c => c == '.') > 1)
-            {
-                clean = clean.Replace(".", "");
-            }
-        }
-
-        return decimal.TryParse(clean, NumberStyles.Number, CultureInfo.InvariantCulture, out resultado);
-    }
-
-    private static void AgregarError(
-        ExcelImportResult resultado,
-        int fila,
-        string columna,
-        string? valor,
-        string mensaje)
-    {
-        resultado.Errors.Add(
-            new ExcelImportError
-            {
-                Row = fila,
-                Column = columna,
-                Value = valor,
-                Message = mensaje
-            });
-    }
 }
