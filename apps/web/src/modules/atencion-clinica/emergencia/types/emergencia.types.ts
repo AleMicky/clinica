@@ -45,6 +45,7 @@ export interface EmergenciaQueryParams {
   soloActivas?: boolean;
   fechaDesde?: string;
   fechaHasta?: string;
+  soloPropio?: boolean;
 }
 
 export const ESTADOS_EMERGENCIA: Record<EstadoEmergencia, string> = {

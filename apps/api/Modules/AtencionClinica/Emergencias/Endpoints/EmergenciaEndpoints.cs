@@ -24,10 +24,11 @@ public static class EmergenciaEndpoints
                 bool? soloActivas,
                 DateOnly? fechaDesde,
                 DateOnly? fechaHasta,
+                bool? soloPropio,
                 IEmergenciaService service,
                 CancellationToken ct) =>
                 Results.Ok(await service.ListarAsync(
-                    pagination, search, EnumQuery.Parse<EstadoEmergencia>(estado), soloActivas ?? false, ct, fechaDesde, fechaHasta)))
+                    pagination, search, EnumQuery.Parse<EstadoEmergencia>(estado), soloActivas ?? false, ct, fechaDesde, fechaHasta, soloPropio ?? false)))
             .WithName("ListarEmergencias");
 
         group.MapGet("/{id:int}", async (int id, IEmergenciaService service, CancellationToken ct) =>

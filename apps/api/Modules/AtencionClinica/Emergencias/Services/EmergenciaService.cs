@@ -8,6 +8,7 @@ using Clinica.Api.Modules.Parametros.Correlativo.Dtos;
 using Clinica.Api.Modules.Parametros.Correlativo.Services;
 using Clinica.Api.Modules.Recepcion.Admision.Enums;
 using Clinica.Api.Modules.Recepcion.Pacientes.Entity;
+using Clinica.Api.Shared.Abstractions;
 using Clinica.Api.Shared.Exceptions;
 using Clinica.Api.Shared.Pagination;
 using Microsoft.EntityFrameworkCore;
@@ -20,15 +21,26 @@ namespace Clinica.Api.Modules.AtencionClinica.Emergencias.Services;
 public sealed class EmergenciaService(
     AppDbContext dbContext,
     ICorrelativoService correlativoService,
-    IInternacionService internacionService) : IEmergenciaService
+    IInternacionService internacionService,
+    ICurrentUserService currentUser) : IEmergenciaService
 {
     private DbSet<Emergencia> Entities => dbContext.Set<Emergencia>();
 
     public async Task<PagedResult<EmergenciaResponse>> ListarAsync(
         PaginationRequest pagination, string? search, EstadoEmergencia? estado, bool soloActivas,
-        CancellationToken ct = default, DateOnly? fechaDesde = null, DateOnly? fechaHasta = null)
+        CancellationToken ct = default, DateOnly? fechaDesde = null, DateOnly? fechaHasta = null,
+        bool soloPropio = false)
     {
         var query = BuildQuery().AsNoTracking().Where(x => x.Activo);
+
+        // Sesión: el administrador ve todo; el resto, solo lo que registró su usuario.
+        if (!currentUser.IsAdministrador || soloPropio)
+        {
+            var usuario = currentUser.UserName;
+            query = string.IsNullOrEmpty(usuario)
+                ? query.Where(x => false)
+                : query.Where(x => x.CreadoPor == usuario);
+        }
 
         if (fechaDesde.HasValue)
         {

@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { DataTablePagination, SearchInput } from "@/components/shared";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/providers/auth-provider";
 import { toast } from "sonner";
 import { getApiErrorMessage } from "@/lib/api/api-error";
 import { formatDatetime } from "../../shared/format";
@@ -60,6 +61,11 @@ export function EmergenciaModuleView() {
   const [fechaDesde, setFechaDesde] = React.useState("");
   const [fechaHasta, setFechaHasta] = React.useState("");
 
+  // Admin ve todo por defecto; el resto el servidor lo limita a su sesión.
+  const { hasAnyRole } = useAuth();
+  const esAdmin = hasAnyRole(["ADMINISTRADOR", "ADMIN"]);
+  const [soloPropio, setSoloPropio] = React.useState(false);
+
   const [nuevaOpen, setNuevaOpen] = React.useState(false);
   const [cerrando, setCerrando] = React.useState<EmergenciaResponse | null>(null);
 
@@ -77,6 +83,7 @@ export function EmergenciaModuleView() {
     pageSize,
     search: search || undefined,
     soloActivas: esCola,
+    soloPropio: esAdmin && soloPropio ? true : undefined,
     fechaDesde: !esCola && fechaDesde ? fechaDesde : undefined,
     fechaHasta: !esCola && fechaHasta ? fechaHasta : undefined,
   });
@@ -133,6 +140,28 @@ export function EmergenciaModuleView() {
           ))}
         </div>
         <div className="flex flex-wrap items-center gap-2">
+        {esAdmin && (
+          <div className="inline-flex items-center gap-1 p-0.5 bg-muted/40 rounded-xl">
+            {([false, true] as const).map((propio) => (
+              <button
+                key={String(propio)}
+                type="button"
+                onClick={() => {
+                  setSoloPropio(propio);
+                  setPage(1);
+                }}
+                className={cn(
+                  "px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer",
+                  soloPropio === propio
+                    ? "bg-primary text-primary-foreground shadow-xs"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                {propio ? "Mis registros" : "Todos"}
+              </button>
+            ))}
+          </div>
+        )}
         <div className="w-full sm:w-72">
           <SearchInput
             value={search}
