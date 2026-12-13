@@ -183,17 +183,6 @@ public sealed class CobroEfectos(
         if (cobro.Total <= 0)
             return;
 
-        var yaExiste = await DbContext.MovimientosCaja
-            .AnyAsync(
-                x => x.Activo &&
-                     x.TurnoCajaId == cobro.TurnoCajaId &&
-                     x.NaturalezaAplicada == "ENTRADA" &&
-                     x.Referencia == cobro.Numero,
-                cancellationToken);
-
-        if (yaExiste)
-            return;
-
         var esFarmacia = await DbContext.Dispensaciones
             .AnyAsync(
                 x => x.Activo &&
@@ -201,40 +190,13 @@ public sealed class CobroEfectos(
                       (cobro.Observacion != null && cobro.Observacion.Contains(x.Numero))),
                 cancellationToken);
 
-        var (tipoIngreso, conceptoIngreso) = await DbContext.ObtenerConceptoCajaAsync("ING", esFarmacia ? "ING-FAR" : "ING-OTR", cancellationToken);
-
-        var monedaId = cobro.Detalles
-            .Where(d => d.Activo)
-            .Select(d => d.MonedaId)
-            .FirstOrDefault();
-
-        if (monedaId == 0)
-        {
-            monedaId = await DbContext.Set<Moneda>()
-                .Where(m => m.EsBase && m.Activo)
-                .Select(m => m.Id)
-                .FirstOrDefaultAsync(cancellationToken);
-        }
-
-        if (monedaId == 0)
-            return;
-
-        DbContext.MovimientosCaja.Add(new MovimientoCajaEntity
-        {
-            TurnoCajaId = cobro.TurnoCajaId,
-            TipoMovimientoCajaId = tipoIngreso.Id,
-            ConceptoMovimientoCajaId = conceptoIngreso.Id,
-            MonedaId = monedaId,
-            FechaHora = DateTime.UtcNow,
-            Monto = cobro.Total,
-            TipoCambio = 1m,
-            MontoMonedaBase = cobro.Total,
-            NaturalezaAplicada = "ENTRADA",
-            EsAutomatico = true,
-            Referencia = cobro.Numero,
-            Observacion = cobro.Observacion ?? $"Confirmación de cobro {cobro.Numero}",
-            Activo = true
-        });
+        await RegistrarMovimientosPorMonedaAsync(
+            cobro,
+            naturaleza: "ENTRADA",
+            tipoCodigo: "ING",
+            conceptoCodigo: esFarmacia ? "ING-FAR" : "ING-OTR",
+            observacion: cobro.Observacion ?? $"Confirmación de cobro {cobro.Numero}",
+            cancellationToken);
     }
 
     public async Task RegistrarReversionMovimientoCajaPorCobroAsync(
@@ -245,51 +207,91 @@ public sealed class CobroEfectos(
         if (cobro.Total <= 0)
             return;
 
+        await RegistrarMovimientosPorMonedaAsync(
+            cobro,
+            naturaleza: "SALIDA",
+            tipoCodigo: "EGR",
+            conceptoCodigo: "EGR-DEV",
+            observacion: $"Anulación de cobro {cobro.Numero}: {motivoAnulacion}",
+            cancellationToken);
+    }
+
+    /// <summary>
+    /// Un movimiento por cada moneda con que se pagó el cobro, cada uno en su moneda y al tipo de cambio
+    /// del pago (un cobro mixto en bolivianos y dólares no se registra todo como una sola moneda).
+    /// Es idempotente: si el cobro ya tiene movimientos de esa naturaleza en el turno, no repite.
+    /// </summary>
+    private async Task RegistrarMovimientosPorMonedaAsync(
+        CobroEntity cobro,
+        string naturaleza,
+        string tipoCodigo,
+        string conceptoCodigo,
+        string observacion,
+        CancellationToken cancellationToken)
+    {
         var yaExiste = await DbContext.MovimientosCaja
             .AnyAsync(
                 x => x.Activo &&
                      x.TurnoCajaId == cobro.TurnoCajaId &&
-                     x.NaturalezaAplicada == "SALIDA" &&
+                     x.NaturalezaAplicada == naturaleza &&
                      x.Referencia == cobro.Numero,
                 cancellationToken);
 
         if (yaExiste)
             return;
 
-        var (tipoEgreso, conceptoDevolucion) = await DbContext.ObtenerConceptoCajaAsync("EGR", "EGR-DEV", cancellationToken);
-
-        var monedaId = cobro.Detalles
+        var lineas = cobro.Detalles
             .Where(d => d.Activo)
-            .Select(d => d.MonedaId)
-            .FirstOrDefault();
+            .GroupBy(d => d.MonedaId)
+            .Select(g =>
+            {
+                var monto = g.Sum(d => d.Monto);
+                var montoBase = g.Sum(d => d.MontoMonedaBase);
+                var tipoCambio = g.Count() == 1
+                    ? g.First().TipoCambio
+                    : monto > 0 ? decimal.Round(montoBase / monto, 6) : 1m;
 
-        if (monedaId == 0)
+                return (MonedaId: g.Key, Monto: monto, TipoCambio: tipoCambio, MontoBase: montoBase);
+            })
+            .Where(l => l.MontoBase > 0)
+            .ToList();
+
+        if (lineas.Count == 0)
         {
-            monedaId = await DbContext.Set<Moneda>()
+            // Cobro sin detalles: se asienta el total en la moneda base.
+            var monedaBase = await DbContext.Set<Moneda>()
                 .Where(m => m.EsBase && m.Activo)
                 .Select(m => m.Id)
                 .FirstOrDefaultAsync(cancellationToken);
+
+            if (monedaBase == 0)
+                return;
+
+            lineas.Add((monedaBase, cobro.Total, 1m, cobro.Total));
         }
 
-        if (monedaId == 0)
-            return;
+        var (tipo, concepto) = await DbContext.ObtenerConceptoCajaAsync(
+            tipoCodigo, conceptoCodigo, cancellationToken);
 
-        DbContext.MovimientosCaja.Add(new MovimientoCajaEntity
+        foreach (var linea in lineas)
         {
-            TurnoCajaId = cobro.TurnoCajaId,
-            TipoMovimientoCajaId = tipoEgreso.Id,
-            ConceptoMovimientoCajaId = conceptoDevolucion.Id,
-            MonedaId = monedaId,
-            FechaHora = DateTime.UtcNow,
-            Monto = cobro.Total,
-            TipoCambio = 1m,
-            MontoMonedaBase = cobro.Total,
-            NaturalezaAplicada = "SALIDA",
-            EsAutomatico = true,
-            Referencia = cobro.Numero,
-            Observacion = $"Anulación de cobro {cobro.Numero}: {motivoAnulacion}",
-            Activo = true
-        });
+            DbContext.MovimientosCaja.Add(new MovimientoCajaEntity
+            {
+                TurnoCajaId = cobro.TurnoCajaId,
+                TipoMovimientoCajaId = tipo.Id,
+                ConceptoMovimientoCajaId = concepto.Id,
+                MonedaId = linea.MonedaId,
+                FechaHora = DateTime.UtcNow,
+                Monto = linea.Monto,
+                TipoCambio = linea.TipoCambio,
+                MontoMonedaBase = linea.MontoBase,
+                NaturalezaAplicada = naturaleza,
+                EsAutomatico = true,
+                Referencia = cobro.Numero,
+                Observacion = observacion,
+                Activo = true
+            });
+        }
     }
 
     /// <summary>Salida de caja por una devolución, en el turno donde se entrega el dinero.</summary>

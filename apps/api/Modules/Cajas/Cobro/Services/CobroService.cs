@@ -157,7 +157,7 @@ public sealed class CobroService(
         }
 
         var cobroPendiente = await Entities
-            .AsNoTracking()
+            .Include(x => x.TurnoCaja)
             .FirstOrDefaultAsync(
                 x =>
                     x.VentaPagadorId == ventaPagador.Id &&
@@ -167,7 +167,18 @@ public sealed class CobroService(
 
         if (cobroPendiente is not null)
         {
-            return await ObtenerAsync(cobroPendiente.Id, cancellationToken);
+            if (cobroPendiente.TurnoCaja.Estado == EstadoTurnoCaja.Abierto)
+            {
+                return await ObtenerAsync(cobroPendiente.Id, cancellationToken);
+            }
+
+            // Quedó pendiente en un turno que ya cerró: no se puede confirmar ahí ni mover dinero en un
+            // turno cerrado. Sin dinero ni movimientos de por medio, se anula y se genera uno en el turno vigente.
+            cobroPendiente.Estado = EstadoCobro.Anulado;
+            cobroPendiente.MotivoAnulacion =
+                $"Reemplazado: el turno {cobroPendiente.TurnoCajaId} ya está cerrado.";
+            cobroPendiente.FechaHoraAnulacion = DateTime.UtcNow;
+            await DbContext.SaveChangesAsync(cancellationToken);
         }
 
         var totalCobrado = await efectos.TotalNetoCobradoAsync(
@@ -340,6 +351,11 @@ public sealed class CobroService(
 
             entity.Estado =
                 EstadoCobro.Confirmado;
+
+            // El cobro entra a la caja al confirmarse, no al generarse: el cierre del turno compara
+            // esta hora contra la del arqueo.
+            entity.FechaHora =
+                DateTime.UtcNow;
 
             await DbContext.SaveChangesAsync(
                 cancellationToken);

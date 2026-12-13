@@ -275,7 +275,7 @@ public sealed class TurnoYArqueoTests : IDisposable
     }
 
     [Fact]
-    public async Task Un_turno_solo_admite_un_arqueo_y_requiere_detalles()
+    public async Task Un_nuevo_arqueo_reemplaza_al_vigente_y_requiere_detalles()
     {
         var e = await EscenarioClinica.CrearAsync(_app);
 
@@ -285,10 +285,16 @@ public sealed class TurnoYArqueoTests : IDisposable
             Detalles = []
         }));
 
-        await RegistrarArqueoExactoAsync(e);
+        var primero = await RegistrarArqueoExactoAsync(e);
+        var segundo = await RegistrarArqueoExactoAsync(e);
 
-        var error = await Assert.ThrowsAsync<ConflictException>(() => RegistrarArqueoExactoAsync(e));
-        Assert.Contains("ya tiene un arqueo", error.Message);
+        var vigentes = await _app.Db.ArqueosCaja
+            .Where(a => a.TurnoCajaId == e.TurnoId!.Value && a.Activo)
+            .Select(a => a.Id)
+            .ToListAsync();
+
+        Assert.Equal([segundo.Id], vigentes);
+        Assert.NotEqual(primero.Id, segundo.Id);
     }
 
     [Fact]

@@ -61,6 +61,11 @@ public sealed class ArqueoCajaService(
         RegistrarArqueoCajaRequest request,
         CancellationToken cancellationToken = default)
     {
+        await using var transaction = DbContext.Database.CurrentTransaction is null
+            ? await DbContext.Database.BeginTransactionAsync(
+                System.Data.IsolationLevel.Serializable, cancellationToken)
+            : null;
+
         var turno = await resumenService.ObtenerTurnoAsync(
             request.TurnoCajaId,
             cancellationToken);
@@ -69,19 +74,6 @@ public sealed class ArqueoCajaService(
         {
             throw new ConflictException(
                 "Solo se puede registrar un arqueo de un turno abierto.");
-        }
-
-        var existeArqueo = await Entities
-            .AnyAsync(
-                x =>
-                    x.TurnoCajaId == turno.Id &&
-                    x.Activo,
-                cancellationToken);
-
-        if (existeArqueo)
-        {
-            throw new ConflictException(
-                "El turno de caja ya tiene un arqueo registrado.");
         }
 
         if (request.Detalles.Count == 0)
@@ -167,12 +159,26 @@ public sealed class ArqueoCajaService(
 
         CalcularTotales(entity);
 
+        // Un nuevo arqueo reemplaza al vigente (queda anulado como historial): se repite cuando algo
+        // cambió después de contar.
+        var anteriores = await Entities
+            .Where(x =>
+                x.TurnoCajaId == turno.Id &&
+                x.Activo)
+            .ToListAsync(cancellationToken);
+
+        foreach (var anterior in anteriores)
+            anterior.Activo = false;
+
         await Entities.AddAsync(
             entity,
             cancellationToken);
 
         await DbContext.SaveChangesAsync(
             cancellationToken);
+
+        if (transaction is not null)
+            await transaction.CommitAsync(cancellationToken);
 
         return await ObtenerAsync(
             entity.Id,

@@ -220,38 +220,10 @@ public sealed class TurnoCajaService(
                 "Debe realizar el arqueo antes de cerrar el turno.");
         }
 
-        var existenMovimientosPosteriores = await DbContext
-            .Set<Clinica.Api.Modules.Cajas.MovimientoCaja.Entity.MovimientoCaja>()
-            .AsNoTracking()
-            .AnyAsync(
-                x =>
-                    x.TurnoCajaId == id &&
-                    x.Activo &&
-                    x.FechaHora > arqueo.FechaHora,
-                cancellationToken);
-
-        if (existenMovimientosPosteriores)
-        {
-            throw new ConflictException(
-                "Existen movimientos de caja posteriores al arqueo. " +
-                "Debe realizar un nuevo arqueo antes de cerrar el turno.");
-        }
-
-        var existenCobrosPosteriores = await DbContext.Cobros
-            .AsNoTracking()
-            .AnyAsync(
-                x =>
-                    x.TurnoCajaId == id &&
-                    x.Activo &&
-                    x.FechaHora > arqueo.FechaHora,
-                cancellationToken);
-
-        if (existenCobrosPosteriores)
-        {
-            throw new ConflictException(
-                "Existen cobros posteriores al arqueo. " +
-                "Debe realizar un nuevo arqueo antes de cerrar el turno.");
-        }
+        await validacion.ValidarArqueoVigenteParaCierreAsync(
+            id,
+            arqueo.FechaHora,
+            cancellationToken);
 
         entity.FechaHoraCierre =
             DateTime.UtcNow;

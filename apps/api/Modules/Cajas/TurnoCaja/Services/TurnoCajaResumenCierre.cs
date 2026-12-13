@@ -14,7 +14,7 @@ using static Clinica.Api.Modules.Cajas.TurnoCaja.Services.TurnoCajaConsulta;
 namespace Clinica.Api.Modules.Cajas.TurnoCaja.Services;
 
 /// <summary>Resumen de cierre de un turno: lo esperado frente a lo contado en el último arqueo.</summary>
-public sealed class TurnoCajaResumenCierre(AppDbContext dbContext)
+public sealed class TurnoCajaResumenCierre(AppDbContext dbContext, TurnoCajaValidacion validacion)
 {
     private AppDbContext DbContext { get; } = dbContext;
     private DbSet<TurnoCajaEntity> Entities => DbContext.Set<TurnoCajaEntity>();
@@ -58,38 +58,10 @@ public sealed class TurnoCajaResumenCierre(AppDbContext dbContext)
             "Debe realizar el arqueo antes de cerrar el turno.");
     }
 
-    var existenMovimientosPosteriores = await DbContext
-        .Set<Clinica.Api.Modules.Cajas.MovimientoCaja.Entity.MovimientoCaja>()
-        .AsNoTracking()
-        .AnyAsync(
-            x =>
-                x.TurnoCajaId == id &&
-                x.Activo &&
-                x.FechaHora > arqueo.FechaHora,
-            cancellationToken);
-
-    if (existenMovimientosPosteriores)
-    {
-        throw new ConflictException(
-            "Existen movimientos posteriores al arqueo. " +
-            "Debe realizar nuevamente el arqueo.");
-    }
-
-    var existenCobrosPosteriores = await DbContext.Cobros
-        .AsNoTracking()
-        .AnyAsync(
-            x =>
-                x.TurnoCajaId == id &&
-                x.Activo &&
-                x.FechaHora > arqueo.FechaHora,
-            cancellationToken);
-
-    if (existenCobrosPosteriores)
-    {
-        throw new ConflictException(
-            "Existen cobros posteriores al arqueo. " +
-            "Debe realizar nuevamente el arqueo.");
-    }
+    await validacion.ValidarArqueoVigenteParaCierreAsync(
+        id,
+        arqueo.FechaHora,
+        cancellationToken);
 
     return new ResumenCierreTurnoCajaResponse
     {
