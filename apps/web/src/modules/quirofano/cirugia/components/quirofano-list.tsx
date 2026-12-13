@@ -1,5 +1,6 @@
 "use client";
 
+import { OptionSelect } from "@/components/shared/option-select";
 import * as React from "react";
 import { Activity, Calendar, Clock, Eye, FileSpreadsheet, CheckCircle2, Play, Ban, Scissors, User, Stethoscope, DoorOpen, Search, Filter } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -124,21 +125,18 @@ export function QuirofanoList({
         <div className="flex items-center gap-2">
           <div className="flex items-center gap-1.5 text-xs">
             <Filter className="size-3 text-muted-foreground" />
-            <select
+            <OptionSelect
               value={selectedEstado || ""}
-              onChange={(e) =>
-                onEstadoChange(
-                  e.target.value ? (e.target.value as EstadoCirugia) : undefined
-                )
-              }
-              className="h-8 px-2 text-xs rounded-md border border-border/60 bg-background text-foreground shadow-2xs"
-            >
-              <option value="">Todos los estados</option>
-              <option value="Programada">Programadas</option>
-              <option value="EnCurso">En Quirófano (En Curso)</option>
-              <option value="Finalizada">Finalizadas</option>
-              <option value="Cancelada">Canceladas</option>
-            </select>
+              onChange={(val) => onEstadoChange(val ? (val as EstadoCirugia) : undefined)}
+              className="w-auto"
+              options={[
+                { value: "", label: "Todos los estados" },
+                { value: "Programada", label: "Programadas" },
+                { value: "EnCurso", label: "En Quirófano (En Curso)" },
+                { value: "Finalizada", label: "Finalizadas" },
+                { value: "Cancelada", label: "Canceladas" },
+              ]}
+            />
           </div>
         </div>
       </div>

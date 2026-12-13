@@ -1,5 +1,6 @@
 "use client";
 
+import { OptionSelect } from "@/components/shared/option-select";
 import * as React from "react";
 import { Ban, CheckCircle2, Plus } from "lucide-react";
 import { toast } from "sonner";
@@ -61,27 +62,24 @@ export function NuevaLiquidacionDialog({ open, onOpenChange }: DialogBaseProps) 
       <div className="space-y-3">
         <div className="space-y-1.5">
           <Label htmlFor="liq-turno">Turno de caja</Label>
-          <select
+          <OptionSelect
             id="liq-turno"
             value={turnoId}
-            onChange={(e) => setTurnoId(e.target.value)}
+            onChange={setTurnoId}
             disabled={isLoading}
-            className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm"
-          >
-            <option value="">
-              {isLoading
+            className="h-9 text-sm"
+            placeholder={
+              isLoading
                 ? "Cargando..."
                 : turnos.length === 0
                   ? "No hay turnos pendientes de liquidar"
-                  : "Seleccione un turno"}
-            </option>
-            {turnos.map((t) => (
-              <option key={t.turnoCajaId} value={t.turnoCajaId}>
-                {t.cajaNombre} · {t.cajeroNombre || "Sin cajero"} ·{" "}
-                {formatDatetime(t.fechaHoraCierre)} · {formatCurrency(t.montoArqueado)}
-              </option>
-            ))}
-          </select>
+                  : "Seleccione un turno"
+            }
+            options={turnos.map((t) => ({
+              value: String(t.turnoCajaId),
+              label: `${t.cajaNombre} · ${t.cajeroNombre || "Sin cajero"} · ${formatDatetime(t.fechaHoraCierre)} · ${formatCurrency(t.montoArqueado)}`,
+            }))}
+          />
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="liq-obs">Observación</Label>

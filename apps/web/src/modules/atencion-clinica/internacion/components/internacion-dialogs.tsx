@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { getApiErrorMessage } from "@/lib/api/api-error";
+import { OptionSelect } from "@/components/shared/option-select";
 import { AdmisionSelect } from "../../shared/admision-select";
 import {
   useAltaInternacion,
@@ -40,8 +41,6 @@ export function FieldError({ message }: { readonly message?: string }) {
   return <p className="text-[11px] font-medium text-destructive">{message}</p>;
 }
 
-const SELECT_CLASS = "h-9 w-full rounded-md border border-input bg-background px-2 text-sm";
-
 export function CamaSelect({
   value,
   onChange,
@@ -54,22 +53,18 @@ export function CamaSelect({
   const { data: camas = [], isLoading } = useCamas("disponible");
   const disponibles = camas.filter((c) => c.id !== excluirId);
   return (
-    <select
+    <OptionSelect
       value={value}
-      onChange={(e) => onChange(e.target.value)}
+      onChange={onChange}
       disabled={isLoading}
-      className={SELECT_CLASS}
-    >
-      <option value="">
-        {disponibles.length === 0 && !isLoading ? "No hay camas disponibles" : "Seleccione una cama"}
-      </option>
-      {disponibles.map((c) => (
-        <option key={c.id} value={c.id}>
-          {c.codigo}
-          {c.ubicacion ? ` · ${c.ubicacion}` : ""}
-        </option>
-      ))}
-    </select>
+      placeholder={
+        disponibles.length === 0 && !isLoading ? "No hay camas disponibles" : "Seleccione una cama"
+      }
+      options={disponibles.map((c) => ({
+        value: String(c.id),
+        label: `${c.codigo}${c.ubicacion ? ` · ${c.ubicacion}` : ""}`,
+      }))}
+    />
   );
 }
 
@@ -264,6 +259,7 @@ export function CamaDialog({ open, onOpenChange, cama }: CamaDialogProps) {
   const ocupada = cama?.estado === "ocupada";
   const {
     register,
+    control,
     handleSubmit,
     reset,
     formState: { errors },
@@ -324,11 +320,23 @@ export function CamaDialog({ open, onOpenChange, cama }: CamaDialogProps) {
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="cama-estado">Estado</Label>
-          <select id="cama-estado" disabled={ocupada} className={SELECT_CLASS} {...register("estado")}>
-            {ocupada && <option value="ocupada">Ocupada (por una internación)</option>}
-            <option value="disponible">Disponible</option>
-            <option value="mantenimiento">En mantenimiento</option>
-          </select>
+          <Controller
+            control={control}
+            name="estado"
+            render={({ field }) => (
+              <OptionSelect
+                id="cama-estado"
+                value={field.value}
+                onChange={field.onChange}
+                disabled={ocupada}
+                options={[
+                  ...(ocupada ? [{ value: "ocupada", label: "Ocupada (por una internación)" }] : []),
+                  { value: "disponible", label: "Disponible" },
+                  { value: "mantenimiento", label: "En mantenimiento" },
+                ]}
+              />
+            )}
+          />
           <FieldError message={errors.estado?.message} />
         </div>
       </div>

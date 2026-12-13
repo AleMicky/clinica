@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { OptionSelect } from "@/components/shared/option-select";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
@@ -1001,34 +1002,22 @@ function ProductoBulkForm({
         <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5 text-xs">
           {/* Default Categoria */}
           <div>
-            <select
-              value={defaultBulkCategoriaId}
-              onChange={(e) => setDefaultBulkCategoriaId(Number(e.target.value))}
-              className="w-full h-8 px-2 text-xs bg-background rounded-md border border-border/70 text-foreground"
-            >
-              <option value={0}>Seleccionar Categoría por defecto...</option>
-              {categorias.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.codigo} — {c.nombre}
-                </option>
-              ))}
-            </select>
+            <OptionSelect
+              value={defaultBulkCategoriaId ? String(defaultBulkCategoriaId) : ""}
+              onChange={(v) => setDefaultBulkCategoriaId(Number(v))}
+              placeholder="Seleccionar Categoría por defecto..."
+              options={categorias.map((c) => ({ value: String(c.id), label: `${c.codigo} — ${c.nombre}` }))}
+            />
           </div>
 
           {/* Default Unidad */}
           <div>
-            <select
-              value={defaultBulkUnidadId}
-              onChange={(e) => setDefaultBulkUnidadId(Number(e.target.value))}
-              className="w-full h-8 px-2 text-xs bg-background rounded-md border border-border/70 text-foreground"
-            >
-              <option value={0}>Seleccionar Unidad por defecto...</option>
-              {unidades.map((u) => (
-                <option key={u.id} value={u.id}>
-                  {u.nombre} {u.simbolo ? `(${u.simbolo})` : ""}
-                </option>
-              ))}
-            </select>
+            <OptionSelect
+              value={defaultBulkUnidadId ? String(defaultBulkUnidadId) : ""}
+              onChange={(v) => setDefaultBulkUnidadId(Number(v))}
+              placeholder="Seleccionar Unidad por defecto..."
+              options={unidades.map((u) => ({ value: String(u.id), label: `${u.nombre}${u.simbolo ? ` (${u.simbolo})` : ""}` }))}
+            />
           </div>
 
           {/* Default Vence */}
@@ -1107,44 +1096,24 @@ function ProductoBulkForm({
 
                   {/* Categoría */}
                   <td className="p-1.5">
-                    <select
-                      value={row.categoriaProductoId}
-                      onChange={(e) =>
-                        handleUpdateMultiRow(row.id, "categoriaProductoId", Number(e.target.value))
-                      }
-                      className={cn(
-                        "w-full h-8.5 px-2 text-xs bg-background rounded-md border border-border/70 text-foreground cursor-pointer truncate",
-                        row.error && !row.categoriaProductoId && "border-destructive ring-1 ring-destructive/40"
-                      )}
-                    >
-                      <option value={0}>Seleccionar Categoría...</option>
-                      {categorias.map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {c.codigo} — {c.nombre}
-                        </option>
-                      ))}
-                    </select>
+                    <OptionSelect
+                      value={row.categoriaProductoId ? String(row.categoriaProductoId) : ""}
+                      onChange={(v) => handleUpdateMultiRow(row.id, "categoriaProductoId", Number(v))}
+                      invalid={Boolean(row.error && !row.categoriaProductoId)}
+                      placeholder="Seleccionar Categoría..."
+                      options={categorias.map((c) => ({ value: String(c.id), label: `${c.codigo} — ${c.nombre}` }))}
+                    />
                   </td>
 
                   {/* Unidad */}
                   <td className="p-1.5">
-                    <select
-                      value={row.unidadMedidaId}
-                      onChange={(e) =>
-                        handleUpdateMultiRow(row.id, "unidadMedidaId", Number(e.target.value))
-                      }
-                      className={cn(
-                        "w-full h-8.5 px-2 text-xs bg-background rounded-md border border-border/70 text-foreground cursor-pointer truncate",
-                        row.error && !row.unidadMedidaId && "border-destructive ring-1 ring-destructive/40"
-                      )}
-                    >
-                      <option value={0}>Seleccionar Unidad...</option>
-                      {unidades.map((u) => (
-                        <option key={u.id} value={u.id}>
-                          {u.nombre} {u.simbolo ? `(${u.simbolo})` : ""}
-                        </option>
-                      ))}
-                    </select>
+                    <OptionSelect
+                      value={row.unidadMedidaId ? String(row.unidadMedidaId) : ""}
+                      onChange={(v) => handleUpdateMultiRow(row.id, "unidadMedidaId", Number(v))}
+                      invalid={Boolean(row.error && !row.unidadMedidaId)}
+                      placeholder="Seleccionar Unidad..."
+                      options={unidades.map((u) => ({ value: String(u.id), label: `${u.nombre}${u.simbolo ? ` (${u.simbolo})` : ""}` }))}
+                    />
                   </td>
 
                   {/* Stock Mínimo */}

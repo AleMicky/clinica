@@ -1,5 +1,6 @@
 "use client";
 
+import { OptionSelect } from "@/components/shared/option-select";
 import * as React from "react";
 import { useForm, useFieldArray, Controller, useWatch, type Control } from "react-hook-form";
 import { toast } from "sonner";
@@ -185,18 +186,22 @@ function DetalleGastoRow({
       {/* Lote / Vencimiento */}
       <td className="px-2 py-1 min-w-36">
         {lotes.length > 0 ? (
-          <select
-            {...register(`gastos.${index}.partidaInventarioId`, {
-              setValueAs: (v) => (v === "" || v === null ? undefined : Number(v)),
-            })}
-            className="w-full h-6.5 text-[11px] px-1.5 rounded-md border border-border/60 bg-background font-mono shadow-2xs"
-          >
-            {lotes.map((lt) => (
-              <option key={lt.partidaInventarioId} value={lt.partidaInventarioId}>
-                {lt.lote || "LOTE-S/N"} {lt.fechaVencimiento ? `(Vcto: ${formatDate(lt.fechaVencimiento)})` : ""} [Disp: {lt.cantidadDisponible}]
-              </option>
-            ))}
-          </select>
+          <Controller
+            control={control}
+            name={`gastos.${index}.partidaInventarioId`}
+            render={({ field }) => (
+              <OptionSelect
+                value={field.value ? String(field.value) : ""}
+                onChange={(v) => field.onChange(v === "" ? undefined : Number(v))}
+                size="sm"
+                className="h-6.5 px-1.5 font-mono text-[11px] shadow-2xs"
+                options={lotes.map((lt) => ({
+                  value: String(lt.partidaInventarioId),
+                  label: `${lt.lote || "LOTE-S/N"} ${lt.fechaVencimiento ? `(Vcto: ${formatDate(lt.fechaVencimiento)})` : ""} [Disp: ${lt.cantidadDisponible}]`,
+                }))}
+              />
+            )}
+          />
         ) : (
           <span className="text-[10px] text-muted-foreground italic">
             {currentProductoId ? "Sin lotes reg." : "—"}
@@ -570,18 +575,24 @@ export function QuirofanoFormDialog({
                   <User className="size-2.5 text-muted-foreground" />
                   Paciente <span className="text-destructive">*</span>
                 </Label>
-                <select
-                  id="pacienteId"
-                  {...register("pacienteId", { valueAsNumber: true })}
-                  className="w-full h-7 px-2 text-xs rounded-md border border-border/60 bg-background text-foreground shadow-2xs"
-                >
-                  <option value="">Seleccionar paciente...</option>
-                  {pacientes.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.persona.nombres} {p.persona.apellidoPaterno} ({p.persona.numeroDocumento}) - HC: {p.numeroHistoriaClinica}
-                    </option>
-                  ))}
-                </select>
+                <Controller
+                  control={control}
+                  name="pacienteId"
+                  render={({ field }) => (
+                    <OptionSelect
+                      id="pacienteId"
+                      value={field.value ? String(field.value) : ""}
+                      onChange={(v) => field.onChange(v === "" ? Number.NaN : Number(v))}
+                      size="sm"
+                      placeholder="Seleccionar paciente..."
+                      className="h-7 px-2 shadow-2xs"
+                      options={pacientes.map((p) => ({
+                        value: String(p.id),
+                        label: `${p.persona.nombres} ${p.persona.apellidoPaterno} (${p.persona.numeroDocumento}) - HC: ${p.numeroHistoriaClinica}`,
+                      }))}
+                    />
+                  )}
+                />
               </div>
 
               <div className="space-y-0.5">
@@ -589,20 +600,26 @@ export function QuirofanoFormDialog({
                   <FileText className="size-2.5 text-muted-foreground" />
                   Admisión Hospitalaria (Opcional)
                 </Label>
-                <select
-                  id="admisionId"
-                  {...register("admisionId", {
-                    setValueAs: (v) => (v === "" || v === null ? undefined : Number(v)),
-                  })}
-                  className="w-full h-7 px-2 text-xs rounded-md border border-border/60 bg-background text-foreground shadow-2xs"
-                >
-                  <option value="">Sin admisión / Cirugía ambulatoria</option>
-                  {admisiones.map((a) => (
-                    <option key={a.id} value={a.id}>
-                      Admisión {a.numero} - {a.paciente?.persona?.nombres} {a.paciente?.persona?.apellidoPaterno}
-                    </option>
-                  ))}
-                </select>
+                <Controller
+                  control={control}
+                  name="admisionId"
+                  render={({ field }) => (
+                    <OptionSelect
+                      id="admisionId"
+                      value={field.value ? String(field.value) : ""}
+                      onChange={(v) => field.onChange(v === "" ? undefined : Number(v))}
+                      size="sm"
+                      className="h-7 px-2 shadow-2xs"
+                      options={[
+                        { value: "", label: "Sin admisión / Cirugía ambulatoria" },
+                        ...admisiones.map((a) => ({
+                          value: String(a.id),
+                          label: `Admisión ${a.numero} - ${a.paciente?.persona?.nombres ?? ""} ${a.paciente?.persona?.apellidoPaterno ?? ""}`,
+                        })),
+                      ]}
+                    />
+                  )}
+                />
               </div>
 
               <div className="space-y-0.5">
@@ -610,18 +627,24 @@ export function QuirofanoFormDialog({
                   <Stethoscope className="size-2.5 text-muted-foreground" />
                   Cirujano Principal <span className="text-destructive">*</span>
                 </Label>
-                <select
-                  id="cirujanoPrincipalId"
-                  {...register("cirujanoPrincipalId", { valueAsNumber: true })}
-                  className="w-full h-7 px-2 text-xs rounded-md border border-border/60 bg-background text-foreground shadow-2xs font-medium"
-                >
-                  <option value="">Seleccionar cirujano...</option>
-                  {medicos.map((m) => (
-                    <option key={m.id} value={m.id}>
-                      Dr(a). {m.empleado?.persona?.nombres} {m.empleado?.persona?.apellidoPaterno}
-                    </option>
-                  ))}
-                </select>
+                <Controller
+                  control={control}
+                  name="cirujanoPrincipalId"
+                  render={({ field }) => (
+                    <OptionSelect
+                      id="cirujanoPrincipalId"
+                      value={field.value ? String(field.value) : ""}
+                      onChange={(v) => field.onChange(v === "" ? Number.NaN : Number(v))}
+                      size="sm"
+                      placeholder="Seleccionar cirujano..."
+                      className="h-7 px-2 shadow-2xs font-medium"
+                      options={medicos.map((m) => ({
+                        value: String(m.id),
+                        label: `Dr(a). ${m.empleado?.persona?.nombres ?? ""} ${m.empleado?.persona?.apellidoPaterno ?? ""}`,
+                      }))}
+                    />
+                  )}
+                />
               </div>
             </div>
 
@@ -645,17 +668,26 @@ export function QuirofanoFormDialog({
                   <DoorOpen className="size-2.5 text-muted-foreground" />
                   Sala de Operaciones <span className="text-destructive">*</span>
                 </Label>
-                <select
-                  id="salaOperaciones"
-                  {...register("salaOperaciones")}
-                  className="w-full h-7 px-2 text-xs rounded-md border border-border/60 bg-background text-foreground shadow-2xs font-medium"
-                >
-                  <option value="Quirófano 1 - Central">Quirófano 1 - Central</option>
-                  <option value="Quirófano 2 - Laparoscópico">Quirófano 2 - Laparoscópico</option>
-                  <option value="Quirófano 3 - Traumatología / Prótesis">Quirófano 3 - Traumatología / Prótesis</option>
-                  <option value="Quirófano 4 - Urgencias">Quirófano 4 - Urgencias</option>
-                  <option value="Quirófano 5 - Oftalmología">Quirófano 5 - Oftalmología</option>
-                </select>
+                <Controller
+                  control={control}
+                  name="salaOperaciones"
+                  render={({ field }) => (
+                    <OptionSelect
+                      id="salaOperaciones"
+                      value={field.value}
+                      onChange={field.onChange}
+                      size="sm"
+                      className="h-7 px-2 shadow-2xs font-medium"
+                      options={[
+                        { value: "Quirófano 1 - Central", label: "Quirófano 1 - Central" },
+                        { value: "Quirófano 2 - Laparoscópico", label: "Quirófano 2 - Laparoscópico" },
+                        { value: "Quirófano 3 - Traumatología / Prótesis", label: "Quirófano 3 - Traumatología / Prótesis" },
+                        { value: "Quirófano 4 - Urgencias", label: "Quirófano 4 - Urgencias" },
+                        { value: "Quirófano 5 - Oftalmología", label: "Quirófano 5 - Oftalmología" },
+                      ]}
+                    />
+                  )}
+                />
               </div>
             </div>
 
@@ -665,52 +697,76 @@ export function QuirofanoFormDialog({
                 <Label htmlFor="tipo" className="text-[11px] font-medium leading-none">
                   Tipo de Cirugía
                 </Label>
-                <select
-                  id="tipo"
-                  {...register("tipo")}
-                  className="w-full h-7 px-2 text-xs rounded-md border border-border/60 bg-background text-foreground shadow-2xs"
-                >
-                  <option value="Programada">Programada (Electiva)</option>
-                  <option value="Urgencia">Urgencia Inmediata</option>
-                  <option value="Ambulatoria">Cirugía Ambulatoria</option>
-                </select>
+                <Controller
+                  control={control}
+                  name="tipo"
+                  render={({ field }) => (
+                    <OptionSelect
+                      id="tipo"
+                      value={field.value}
+                      onChange={field.onChange}
+                      size="sm"
+                      className="h-7 px-2 shadow-2xs"
+                      options={[
+                        { value: "Programada", label: "Programada (Electiva)" },
+                        { value: "Urgencia", label: "Urgencia Inmediata" },
+                        { value: "Ambulatoria", label: "Cirugía Ambulatoria" },
+                      ]}
+                    />
+                  )}
+                />
               </div>
 
               <div className="space-y-0.5">
                 <Label htmlFor="tipoAnestesia" className="text-[11px] font-medium leading-none">
                   Técnica Anestésica
                 </Label>
-                <select
-                  id="tipoAnestesia"
-                  {...register("tipoAnestesia")}
-                  className="w-full h-7 px-2 text-xs rounded-md border border-border/60 bg-background text-foreground shadow-2xs"
-                >
-                  <option value="General">General Inhalatoria / Balanceada</option>
-                  <option value="RegionalRaquidea">Regional / Raquídea</option>
-                  <option value="Epidural">Epidural / Peridural</option>
-                  <option value="LocalYSedacion">Local + Sedación Monitoreada</option>
-                  <option value="Local">Local Pura</option>
-                </select>
+                <Controller
+                  control={control}
+                  name="tipoAnestesia"
+                  render={({ field }) => (
+                    <OptionSelect
+                      id="tipoAnestesia"
+                      value={field.value}
+                      onChange={field.onChange}
+                      size="sm"
+                      className="h-7 px-2 shadow-2xs"
+                      options={[
+                        { value: "General", label: "General Inhalatoria / Balanceada" },
+                        { value: "RegionalRaquidea", label: "Regional / Raquídea" },
+                        { value: "Epidural", label: "Epidural / Peridural" },
+                        { value: "LocalYSedacion", label: "Local + Sedación Monitoreada" },
+                        { value: "Local", label: "Local Pura" },
+                      ]}
+                    />
+                  )}
+                />
               </div>
 
               <div className="space-y-0.5">
                 <Label htmlFor="anestesiologoId" className="text-[11px] font-medium leading-none">
                   Médico Anestesiólogo
                 </Label>
-                <select
-                  id="anestesiologoId"
-                  {...register("anestesiologoId", {
-                    setValueAs: (v) => (v === "" || v === null ? undefined : Number(v)),
-                  })}
-                  className="w-full h-7 px-2 text-xs rounded-md border border-border/60 bg-background text-foreground shadow-2xs"
-                >
-                  <option value="">Sin anestesiólogo / Por asignar</option>
-                  {medicos.map((m) => (
-                    <option key={m.id} value={m.id}>
-                      Dr(a). {m.empleado?.persona?.nombres} {m.empleado?.persona?.apellidoPaterno}
-                    </option>
-                  ))}
-                </select>
+                <Controller
+                  control={control}
+                  name="anestesiologoId"
+                  render={({ field }) => (
+                    <OptionSelect
+                      id="anestesiologoId"
+                      value={field.value ? String(field.value) : ""}
+                      onChange={(v) => field.onChange(v === "" ? undefined : Number(v))}
+                      size="sm"
+                      className="h-7 px-2 shadow-2xs"
+                      options={[
+                        { value: "", label: "Sin anestesiólogo / Por asignar" },
+                        ...medicos.map((m) => ({
+                        value: String(m.id),
+                        label: `Dr(a). ${m.empleado?.persona?.nombres ?? ""} ${m.empleado?.persona?.apellidoPaterno ?? ""}`,
+                      })),
+                      ]}
+                    />
+                  )}
+                />
               </div>
 
               <div className="space-y-0.5">
@@ -774,24 +830,20 @@ export function QuirofanoFormDialog({
               <div className="flex items-center gap-1.5">
                 {/* Quick material selector */}
                 <div className="w-56">
-                  <select
-                    defaultValue=""
-                    onChange={(e) => {
-                      const id = Number(e.target.value);
-                      if (id) {
-                        handleAddMaterialQuick(id);
-                        e.target.value = "";
-                      }
+                  <OptionSelect
+                    value=""
+                    onChange={(v) => {
+                      const id = Number(v);
+                      if (id) handleAddMaterialQuick(id);
                     }}
-                    className="w-full h-6 text-[11px] px-2 rounded-md border border-cyan-500/40 bg-cyan-500/5 text-cyan-700 dark:text-cyan-300 font-medium cursor-pointer shadow-2xs"
-                  >
-                    <option value="">➕ Kit rápido de insumos...</option>
-                    {materialesStock.map((mat) => (
-                      <option key={mat.productoId} value={mat.productoId}>
-                        {mat.nombre} ({mat.codigo}) - Bs. {mat.precioReferencial}
-                      </option>
-                    ))}
-                  </select>
+                    size="sm"
+                    placeholder="➕ Kit rápido de insumos..."
+                    className="h-6 px-2 text-[11px] font-medium border-cyan-500/40 bg-cyan-500/5 text-cyan-700 dark:text-cyan-300 shadow-2xs"
+                    options={materialesStock.map((mat) => ({
+                      value: String(mat.productoId),
+                      label: `${mat.nombre} (${mat.codigo}) - Bs. ${mat.precioReferencial}`,
+                    }))}
+                  />
                 </div>
 
                 {fields.length > 0 && (

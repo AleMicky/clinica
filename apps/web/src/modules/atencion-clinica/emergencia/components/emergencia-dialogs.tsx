@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { getApiErrorMessage } from "@/lib/api/api-error";
+import { OptionSelect } from "@/components/shared/option-select";
 import { PacientePicker } from "../../shared/paciente-picker";
 import { CamaSelect, FieldError } from "../../internacion/components/internacion-dialogs";
 import {
@@ -31,8 +32,6 @@ interface BaseProps {
   readonly open: boolean;
   readonly onOpenChange: (open: boolean) => void;
 }
-
-const SELECT_CLASS = "h-9 w-full rounded-md border border-input bg-background px-2 text-sm";
 
 function pad(n: number): string {
   return String(n).padStart(2, "0");
@@ -204,11 +203,22 @@ export function CerrarEmergenciaDialog({ open, onOpenChange, emergencia }: Emerg
       <div className="space-y-3">
         <div className="space-y-1.5">
           <Label htmlFor="eme-estado">Destino</Label>
-          <select id="eme-estado" className={SELECT_CLASS} {...register("estado")}>
-            <option value="alta">Alta</option>
-            <option value="internado">Internado</option>
-            <option value="derivado">Derivado</option>
-          </select>
+          <Controller
+            control={control}
+            name="estado"
+            render={({ field }) => (
+              <OptionSelect
+                id="eme-estado"
+                value={field.value}
+                onChange={field.onChange}
+                options={[
+                  { value: "alta", label: "Alta" },
+                  { value: "internado", label: "Internado" },
+                  { value: "derivado", label: "Derivado" },
+                ]}
+              />
+            )}
+          />
         </div>
         {internar && (
           <div className="space-y-1.5">

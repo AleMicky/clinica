@@ -1,5 +1,6 @@
 "use client";
 
+import { OptionSelect } from "@/components/shared/option-select";
 import * as React from "react";
 import { Layers, Search, Plus, MoreVertical, Edit, Trash2, Inbox, Clock, RefreshCw, Warehouse, Calendar, CalendarX, AlertTriangle, CalendarCheck } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -122,21 +123,15 @@ export function ExistenciaPartidaList({
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 flex-1">
           {/* Almacen Filter */}
           {almacenes.length > 0 && onAlmacenChange && (
-            <select
-              value={selectedAlmacenId ?? ""}
-              onChange={(e) => {
-                const val = e.target.value;
-                onAlmacenChange(val ? Number(val) : null);
-              }}
-              className="h-8 rounded-lg border border-border/60 bg-background px-2.5 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary shrink-0"
-            >
-              <option value="">Todos los almacenes</option>
-              {almacenes.map((alm) => (
-                <option key={alm.id} value={alm.id}>
-                  {alm.nombre}
-                </option>
-              ))}
-            </select>
+            <OptionSelect
+              value={selectedAlmacenId ? String(selectedAlmacenId) : ""}
+              onChange={(val) => onAlmacenChange(val ? Number(val) : null)}
+              className="w-auto shrink-0"
+              options={[
+                { value: "", label: "Todos los almacenes" },
+                ...almacenes.map((alm) => ({ value: String(alm.id), label: alm.nombre })),
+              ]}
+            />
           )}
 
           {/* Search bar */}

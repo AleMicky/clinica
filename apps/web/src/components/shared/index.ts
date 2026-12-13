@@ -13,3 +13,5 @@ export * from "./form-dialog";
 export * from "./currency-converter-card";
 export * from "./audit-dialog";
 export * from "./page-container";
+export * from "./option-select";
+export * from "./option-select";

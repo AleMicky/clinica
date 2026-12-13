@@ -1,5 +1,6 @@
 "use client";
 
+import { OptionSelect } from "@/components/shared/option-select";
 import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -373,21 +374,16 @@ function MultiServicePickerModalContent({
                   <label className="text-[9.5px] font-bold text-primary flex items-center gap-1">
                     🩺 Médico Responsable:
                   </label>
-                  <select
-                    value={selectedData?.medicoId ?? ""}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      handleSelectMedico(s.id, val ? Number(val) : undefined);
-                    }}
-                    className="w-full h-6 text-[10.5px] font-medium rounded-md bg-background border border-primary/40 px-1.5 text-foreground focus:outline-none focus:ring-1 focus:ring-primary shadow-2xs cursor-pointer"
-                  >
-                    <option value="">-- Sin Médico / Guardia --</option>
-                    {medicos.map((m) => (
-                      <option key={m.medicoId} value={m.medicoId}>
-                        {m.nombreMedico}
-                      </option>
-                    ))}
-                  </select>
+                  <OptionSelect
+                    value={selectedData?.medicoId ? String(selectedData.medicoId) : ""}
+                    onChange={(val) => handleSelectMedico(s.id, val ? Number(val) : undefined)}
+                    size="sm"
+                    className="h-6 text-[10.5px] font-medium border-primary/40 px-1.5"
+                    options={[
+                      { value: "", label: "-- Sin Médico / Guardia --" },
+                      ...medicos.map((m) => ({ value: String(m.medicoId), label: m.nombreMedico })),
+                    ]}
+                  />
                 </div>
               );
             } else {

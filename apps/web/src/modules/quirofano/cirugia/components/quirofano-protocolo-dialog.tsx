@@ -1,5 +1,6 @@
 "use client";
 
+import { OptionSelect } from "@/components/shared/option-select";
 import * as React from "react";
 import { useForm, useFieldArray, Controller } from "react-hook-form";
 import { toast } from "sonner";
@@ -359,15 +360,24 @@ export function QuirofanoProtocoloDialog({
                           </td>
 
                           <td className="px-2 py-1">
-                            <select
-                              {...register(`gastos.${idx}.momentoQuirurgico`)}
-                              className="w-full h-6.5 text-[11px] px-1 rounded-md border border-border/60 bg-background shadow-2xs"
-                            >
-                              <option value="Pre-anestesia">Pre-anestesia</option>
-                              <option value="Tiempo Principal">Tiempo Principal</option>
-                              <option value="Sutura y Cierre">Sutura y Cierre</option>
-                              <option value="Recuperación">Recuperación</option>
-                            </select>
+                            <Controller
+                              control={control}
+                              name={`gastos.${idx}.momentoQuirurgico`}
+                              render={({ field }) => (
+                                <OptionSelect
+                                  value={field.value ?? ""}
+                                  onChange={field.onChange}
+                                  size="sm"
+                                  className="h-6.5 px-1 text-[11px] shadow-2xs"
+                                  options={[
+                                    { value: "Pre-anestesia", label: "Pre-anestesia" },
+                                    { value: "Tiempo Principal", label: "Tiempo Principal" },
+                                    { value: "Sutura y Cierre", label: "Sutura y Cierre" },
+                                    { value: "Recuperación", label: "Recuperación" },
+                                  ]}
+                                />
+                              )}
+                            />
                           </td>
 
                           <td className="px-2 py-1">

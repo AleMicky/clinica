@@ -1,7 +1,8 @@
 "use client";
 
+import { OptionSelect } from "@/components/shared/option-select";
 import * as React from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { CreditCard, Loader2, Coins, PackageCheck, ShieldCheck } from "lucide-react";
 import {
@@ -209,27 +210,29 @@ export function DispensacionCobrarDialog({
                 </span>
               )}
             </div>
-            <select
-              {...register("metodoPago")}
-              disabled={isLoadingMetodos}
-              className="mt-1 w-full h-8 px-2 text-xs rounded-md border border-border/60 bg-background text-foreground disabled:opacity-60"
-            >
-              {metodosPago.length > 0 ? (
-                metodosPago.map((metodo) => (
-                  <option key={metodo.id} value={metodo.nombre}>
-                    {metodo.nombre}
-                  </option>
-                ))
-              ) : (
-                <>
-                  <option value="Efectivo">Efectivo</option>
-                  <option value="QR">Pago QR</option>
-                  <option value="Tarjeta de Débito">Tarjeta de Débito</option>
-                  <option value="Tarjeta de Crédito">Tarjeta de Crédito</option>
-                  <option value="Transferencia">Transferencia Bancaria</option>
-                </>
+            <Controller
+              control={control}
+              name="metodoPago"
+              render={({ field }) => (
+                <OptionSelect
+                  value={field.value}
+                  onChange={field.onChange}
+                  disabled={isLoadingMetodos}
+                  className="mt-1 h-8"
+                  options={
+                    metodosPago.length > 0
+                      ? metodosPago.map((m) => ({ value: m.nombre, label: m.nombre }))
+                      : [
+                          { value: "Efectivo", label: "Efectivo" },
+                          { value: "QR", label: "Pago QR" },
+                          { value: "Tarjeta de Débito", label: "Tarjeta de Débito" },
+                          { value: "Tarjeta de Crédito", label: "Tarjeta de Crédito" },
+                          { value: "Transferencia", label: "Transferencia Bancaria" },
+                        ]
+                  }
+                />
               )}
-            </select>
+            />
           </div>
 
           {requiereReferencia && (

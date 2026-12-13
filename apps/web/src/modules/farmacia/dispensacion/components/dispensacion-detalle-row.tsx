@@ -1,5 +1,6 @@
 "use client";
 
+import { OptionSelect } from "@/components/shared/option-select";
 import * as React from "react";
 import {
   useForm,
@@ -142,7 +143,7 @@ export function useDetalleItemState({
 
 export interface LoteCellProps {
   readonly index: number;
-  readonly register: ReturnType<typeof useForm<FormValues>>["register"];
+  readonly control: Control<FormValues>;
   readonly lotes: LoteMedicamentoStockResponse[];
   readonly currentProductoId?: number;
   readonly loteError?: string;
@@ -151,7 +152,7 @@ export interface LoteCellProps {
 
 export function LoteCell({
   index,
-  register,
+  control,
   lotes,
   currentProductoId,
   loteError,
@@ -170,22 +171,27 @@ export function LoteCell({
   return (
     <td className="px-1 py-0.5 w-24">
       <div className="flex items-center gap-0.5">
-        <select
-          {...register(`detalles.${index}.partidaInventarioId`, {
-            setValueAs: (v) => (v === "" || v === null ? undefined : Number(v)),
-          })}
-          title="Lote y fecha de vencimiento"
-          className={cn(
-            "h-6.5 text-[10px] px-1 rounded border border-input bg-background font-mono truncate w-full cursor-pointer focus:ring-1 focus:ring-teal-500",
-            loteError && "border-destructive text-destructive font-medium"
+        <Controller
+          control={control}
+          name={`detalles.${index}.partidaInventarioId`}
+          render={({ field }) => (
+            <OptionSelect
+              value={field.value ? String(field.value) : ""}
+              onChange={(v) => field.onChange(v === "" ? undefined : Number(v))}
+              title="Lote y fecha de vencimiento"
+              size="sm"
+              invalid={Boolean(loteError)}
+              className={cn(
+                "h-6.5 px-1 text-[10px] font-mono",
+                loteError && "text-destructive font-medium"
+              )}
+              options={lotes.map((lt) => ({
+                value: String(lt.partidaInventarioId),
+                label: `${lt.lote || "S/N"} (${lt.cantidadDisponible})`,
+              }))}
+            />
           )}
-        >
-          {lotes.map((lt) => (
-            <option key={lt.partidaInventarioId} value={lt.partidaInventarioId}>
-              {lt.lote || "S/N"} ({lt.cantidadDisponible})
-            </option>
-          ))}
-        </select>
+        />
         {lotes.length > 1 && (
           <button
             type="button"
@@ -414,7 +420,7 @@ export function DetalleRow({
       {/* Lote */}
       <LoteCell
         index={index}
-        register={register}
+        control={control}
         lotes={lotes}
         currentProductoId={currentProductoId}
         loteError={loteError}

@@ -1,5 +1,6 @@
 "use client";
 
+import { OptionSelect } from "@/components/shared/option-select";
 import * as React from "react";
 import { Search, Plus, MoreVertical, Edit, Trash2, Inbox, Clock, RefreshCw, Warehouse, Package, Layers, Receipt } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -83,21 +84,15 @@ export function ExistenciaList({
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 flex-1">
           {/* Almacen Filter */}
-          <select
-            value={selectedAlmacenId ?? ""}
-            onChange={(e) => {
-              const val = e.target.value;
-              onAlmacenChange?.(val ? Number(val) : null);
-            }}
-            className="h-8 px-2.5 text-xs rounded-md border border-border/60 bg-background text-foreground focus:outline-none focus:ring-1 focus:ring-primary w-full sm:w-56 cursor-pointer"
-          >
-            <option value="">Todos los almacenes</option>
-            {almacenes.map((alm) => (
-              <option key={alm.id} value={alm.id}>
-                {alm.nombre} ({alm.codigo})
-              </option>
-            ))}
-          </select>
+          <OptionSelect
+            value={selectedAlmacenId ? String(selectedAlmacenId) : ""}
+            onChange={(val) => onAlmacenChange?.(val ? Number(val) : null)}
+            className="w-full sm:w-56"
+            options={[
+              { value: "", label: "Todos los almacenes" },
+              ...almacenes.map((alm) => ({ value: String(alm.id), label: `${alm.nombre} (${alm.codigo})` })),
+            ]}
+          />
 
           {/* Search */}
           <div className="relative flex-1">

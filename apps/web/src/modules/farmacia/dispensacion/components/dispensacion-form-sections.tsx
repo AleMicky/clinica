@@ -1,5 +1,6 @@
 "use client";
 
+import { OptionSelect } from "@/components/shared/option-select";
 import { useForm, Controller, type Control } from "react-hook-form";
 import {
   Plus,
@@ -371,19 +372,22 @@ export function DispensacionDatosGeneralesSection({
             <FileText className="size-3 text-muted-foreground" />
             Tipo de Dispensación <span className="text-destructive">*</span>
           </Label>
-          <select
-            id="tipo"
-            {...register("tipo")}
-            className="w-full h-8 px-2.5 text-xs rounded-md border border-input bg-background text-foreground"
-          >
-            <option value="VentaAmbulatoria">
-              Venta Mostrador (Ticket a Caja)
-            </option>
-            <option value="Hospitalaria">
-              Hospitalización (Cargo Internación)
-            </option>
-            <option value="Urgencia">Urgencias (Atención Inmediata)</option>
-          </select>
+          <Controller
+            control={control}
+            name="tipo"
+            render={({ field }) => (
+              <OptionSelect
+                id="tipo"
+                value={field.value}
+                onChange={field.onChange}
+                options={[
+                  { value: "VentaAmbulatoria", label: "Venta Mostrador (Ticket a Caja)" },
+                  { value: "Hospitalaria", label: "Hospitalización (Cargo Internación)" },
+                  { value: "Urgencia", label: "Urgencias (Atención Inmediata)" },
+                ]}
+              />
+            )}
+          />
         </div>
 
         <div className="space-y-1 sm:col-span-2 lg:col-span-1">
