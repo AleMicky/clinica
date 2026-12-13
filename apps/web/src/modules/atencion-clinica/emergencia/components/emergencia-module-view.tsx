@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { CalendarDays, CheckCircle2, ClipboardPlus, HeartPulse, Pill, Play, Siren } from "lucide-react";
+import { CalendarDays, CheckCircle2, ClipboardPlus, HeartPulse, Pill, Play, ReceiptText, Siren, Stethoscope } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,7 +21,10 @@ import {
   CerrarEmergenciaDialog,
   NuevaEmergenciaDialog,
 } from "./emergencia-dialogs";
+import { cuentaRefDeEmergencia } from "./emergencia-insumos.logic";
+import { EmergenciaCuentaDialog } from "./emergencia-cuenta-dialog";
 import { EmergenciaInsumosDialog } from "./emergencia-insumos-dialog";
+import { EmergenciaServiciosDialog } from "./emergencia-servicios-dialog";
 
 type Vista = "cola" | "historial";
 
@@ -70,6 +73,8 @@ export function EmergenciaModuleView() {
   const [nuevaOpen, setNuevaOpen] = React.useState(false);
   const [cerrando, setCerrando] = React.useState<EmergenciaResponse | null>(null);
   const [insumosDe, setInsumosDe] = React.useState<EmergenciaResponse | null>(null);
+  const [serviciosDe, setServiciosDe] = React.useState<EmergenciaResponse | null>(null);
+  const [cuentaDe, setCuentaDe] = React.useState<EmergenciaResponse | null>(null);
 
   const aplicarRango = (desde: string, hasta: string) => {
     setFechaDesde(desde);
@@ -270,9 +275,17 @@ export function EmergenciaModuleView() {
                 </div>
 
                 <div className="flex flex-wrap gap-1.5 shrink-0">
+                  <Button size="sm" variant="outline" className="h-7 px-2 text-xs gap-1" onClick={() => setServiciosDe(e)}>
+                    <Stethoscope className="size-3.5" />
+                    Servicios
+                  </Button>
                   <Button size="sm" variant="outline" className="h-7 px-2 text-xs gap-1" onClick={() => setInsumosDe(e)}>
                     <Pill className="size-3.5" />
                     Insumos
+                  </Button>
+                  <Button size="sm" variant="outline" className="h-7 px-2 text-xs gap-1" onClick={() => setCuentaDe(e)}>
+                    <ReceiptText className="size-3.5" />
+                    Cuenta
                   </Button>
                   {activa && (
                     <>
@@ -310,11 +323,23 @@ export function EmergenciaModuleView() {
       />
 
       {nuevaOpen && <NuevaEmergenciaDialog open onOpenChange={setNuevaOpen} />}
+      {serviciosDe && (
+        <EmergenciaServiciosDialog open onOpenChange={(o) => !o && setServiciosDe(null)} emergencia={cuentaRefDeEmergencia(serviciosDe)} />
+      )}
+      {cuentaDe && (
+        <EmergenciaCuentaDialog open onOpenChange={(o) => !o && setCuentaDe(null)} emergencia={cuentaDe} />
+      )}
       {insumosDe && (
-        <EmergenciaInsumosDialog open onOpenChange={(o) => !o && setInsumosDe(null)} emergencia={insumosDe} />
+        <EmergenciaInsumosDialog open onOpenChange={(o) => !o && setInsumosDe(null)} emergencia={cuentaRefDeEmergencia(insumosDe)} />
       )}
       {cerrando && (
-        <CerrarEmergenciaDialog open onOpenChange={(o) => !o && setCerrando(null)} emergencia={cerrando} />
+        <CerrarEmergenciaDialog
+          open
+          onOpenChange={(o) => !o && setCerrando(null)}
+          emergencia={cerrando}
+          // Con el alta o la derivación se muestra el detalle de la cuenta, listo para cobrar.
+          onCerrada={(estado) => estado !== "internado" && setCuentaDe(cerrando)}
+        />
       )}
     </div>
   );

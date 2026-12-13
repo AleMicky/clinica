@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ArrowLeftRight, BedDouble, Eye, LogOut, Plus } from "lucide-react";
+import { ArrowLeftRight, BedDouble, Eye, LogOut, Pill, Plus, ReceiptText, Stethoscope } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -17,6 +17,12 @@ import { cn } from "@/lib/utils";
 import { formatDatetime } from "../../shared/format";
 import { useInternaciones } from "../hooks/use-internaciones";
 import type { InternacionResponse } from "../types/internacion.types";
+import {
+  EmergenciaCuentaDialog,
+  EmergenciaInsumosDialog,
+  EmergenciaServiciosDialog,
+  type CuentaEmergenciaRef,
+} from "../../emergencia";
 import { InternacionDetalleDialog } from "./internacion-detalle-dialog";
 import {
   AltaDialog,
@@ -39,6 +45,15 @@ export function InternacionModuleView() {
 
   const [ingresoOpen, setIngresoOpen] = React.useState(false);
   const [detalleId, setDetalleId] = React.useState<number | null>(null);
+  // Cuenta de la emergencia de origen: sigue abierta mientras dure la internación.
+  const [cuenta, setCuenta] = React.useState<{ tipo: "servicios" | "insumos" | "cuenta"; ref: CuentaEmergenciaRef } | null>(null);
+  const abrirCuenta = (tipo: "servicios" | "insumos" | "cuenta", i: InternacionResponse) => {
+    if (i.emergenciaId == null) return;
+    setCuenta({
+      tipo,
+      ref: { id: i.emergenciaId, numero: i.numero, pacienteNombre: i.pacienteNombre, admiteCargos: i.estado === "activa" },
+    });
+  };
   const [trasladando, setTrasladando] = React.useState<InternacionResponse | null>(null);
   const [dandoAlta, setDandoAlta] = React.useState<InternacionResponse | null>(null);
 
@@ -155,6 +170,26 @@ export function InternacionModuleView() {
                             <Eye className="size-3.5" />
                             {i.estado === "activa" ? "Notas" : "Detalle"}
                           </Button>
+                          {i.emergenciaId != null && (
+                            <>
+                              {i.estado === "activa" && (
+                                <>
+                                  <Button size="sm" variant="outline" className="h-7 px-2 text-xs gap-1" onClick={() => abrirCuenta("servicios", i)}>
+                                    <Stethoscope className="size-3.5" />
+                                    Servicios
+                                  </Button>
+                                  <Button size="sm" variant="outline" className="h-7 px-2 text-xs gap-1" onClick={() => abrirCuenta("insumos", i)}>
+                                    <Pill className="size-3.5" />
+                                    Insumos
+                                  </Button>
+                                </>
+                              )}
+                              <Button size="sm" variant="outline" className="h-7 px-2 text-xs gap-1" onClick={() => abrirCuenta("cuenta", i)}>
+                                <ReceiptText className="size-3.5" />
+                                Cuenta
+                              </Button>
+                            </>
+                          )}
                           {i.estado === "activa" && (
                             <>
                               <Button size="sm" variant="outline" className="h-7 px-2 text-xs gap-1" onClick={() => setTrasladando(i)}>
@@ -190,6 +225,15 @@ export function InternacionModuleView() {
       </>
 
       {ingresoOpen && <IngresoDialog open onOpenChange={setIngresoOpen} />}
+      {cuenta?.tipo === "servicios" && (
+        <EmergenciaServiciosDialog open onOpenChange={(o) => !o && setCuenta(null)} emergencia={cuenta.ref} />
+      )}
+      {cuenta?.tipo === "insumos" && (
+        <EmergenciaInsumosDialog open onOpenChange={(o) => !o && setCuenta(null)} emergencia={cuenta.ref} />
+      )}
+      {cuenta?.tipo === "cuenta" && (
+        <EmergenciaCuentaDialog open onOpenChange={(o) => !o && setCuenta(null)} emergencia={cuenta.ref} />
+      )}
       {detalleId != null && <InternacionDetalleDialog internacionId={detalleId} onClose={() => setDetalleId(null)} />}
       {trasladando && (
         <TrasladoDialog open onOpenChange={(o) => !o && setTrasladando(null)} internacion={trasladando} />

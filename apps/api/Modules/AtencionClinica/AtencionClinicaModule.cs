@@ -12,6 +12,9 @@ public static class AtencionClinicaModule
         services.AddScoped<IInternacionService, InternacionService>();
         services.AddScoped<IEmergenciaService, EmergenciaService>();
         services.AddScoped<IEmergenciaInsumoService, EmergenciaInsumoService>();
+        services.AddScoped<IEmergenciaServicioService, EmergenciaServicioService>();
+        services.AddScoped<IEmergenciaCuentaService, EmergenciaCuentaService>();
+        services.AddScoped<EmergenciaAdmision>();
         return services;
     }
 

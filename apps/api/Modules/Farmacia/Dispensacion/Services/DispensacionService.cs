@@ -484,6 +484,12 @@ public sealed class DispensacionService(
             // Revertir / Anular cobro y registrar egreso por devolución en Caja si ya se había cobrado
             await cobroMostradorService.RevertirAsync(ComoOrigenDeCobro(entity), motivo, cancellationToken);
 
+            // Hospitalaria/Urgencia con admisión se cargan a la admisión al crearse: al anular, se retira el cargo.
+            if (entity.Tipo is TipoDispensacion.Hospitalaria or TipoDispensacion.Urgencia && entity.AdmisionId.HasValue)
+            {
+                await cobroMostradorService.QuitarCargoEnAdmisionAsync(ComoOrigenDeCobro(entity), cancellationToken);
+            }
+
             entity.Estado = EstadoDispensacion.Anulado;
             entity.MotivoAnulacion = motivo;
 

@@ -4,6 +4,7 @@ using Clinica.Api.Modules.AtencionClinica.Internaciones.Entity;
 using Clinica.Api.Modules.Parametros.Correlativo.Dtos;
 using Clinica.Api.Modules.Parametros.Correlativo.Services;
 using Clinica.Api.Modules.Recepcion.Admision.Enums;
+using Clinica.Api.Modules.Recepcion.Admision.Services;
 using Clinica.Api.Shared.Exceptions;
 using Clinica.Api.Shared.Pagination;
 using Microsoft.EntityFrameworkCore;
@@ -16,7 +17,8 @@ namespace Clinica.Api.Modules.AtencionClinica.Internaciones.Services;
 /// </summary>
 public sealed class InternacionService(
     AppDbContext dbContext,
-    ICorrelativoService correlativoService) : IInternacionService
+    ICorrelativoService correlativoService,
+    IAdmisionService admisionService) : IInternacionService
 {
     // ============================================================ CAMAS
 
@@ -230,6 +232,11 @@ public sealed class InternacionService(
         entity.MotivoAlta = request.MotivoAlta.Trim();
 
         await dbContext.SaveChangesAsync(ct);
+
+        // Si la internación continúa la cuenta de una emergencia, al darle el alta esa cuenta pasa a caja.
+        if (entity is { EmergenciaId: not null, AdmisionId: int admisionId })
+            await admisionService.EnviarAVentaAsync(admisionId, $"Alta de internación {entity.Numero}", ct);
+
         await tx.CommitAsync(ct);
 
         return await ObtenerAsync(id, ct);

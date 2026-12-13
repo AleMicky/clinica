@@ -58,6 +58,14 @@ public interface ICobroMostradorService
     Task AgregarCargoEnAdmisionAsync(
         OrigenCobroMostrador origen,
         CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Retira de la admisión el cargo que <see cref="AgregarCargoEnAdmisionAsync"/> agregó para el documento de origen.
+    /// No hace nada si la admisión ya se envió a venta (el cargo ya está facturado) o si no se halla el cargo.
+    /// </summary>
+    Task QuitarCargoEnAdmisionAsync(
+        OrigenCobroMostrador origen,
+        CancellationToken cancellationToken = default);
 }
 
 /// <summary>
@@ -410,6 +418,31 @@ public sealed class CobroMostradorService(
             Total = origen.Total,
             Activo = true
         });
+    }
+
+    public async Task QuitarCargoEnAdmisionAsync(
+        OrigenCobroMostrador origen,
+        CancellationToken cancellationToken)
+    {
+        if (!origen.AdmisionId.HasValue || origen.Total <= 0) return;
+
+        var admision = await dbContext.Admisiones
+            .Include(a => a.Detalles)
+            .FirstOrDefaultAsync(a => a.Id == origen.AdmisionId.Value && a.Activo, cancellationToken);
+
+        if (admision is null || admision.Estado is EstadoAdmision.EnviadaVenta or EstadoAdmision.Cancelada) return;
+
+        var servicioFarmacia = await ObtenerServicioFarmaciaAsync(cancellationToken);
+
+        // El cargo no guarda un vínculo con su origen: se identifica por servicio e importes.
+        var cargo = admision.Detalles.FirstOrDefault(d =>
+            d.Activo &&
+            d.ServicioId == servicioFarmacia.Id &&
+            d.PrecioUnitario == origen.Subtotal &&
+            d.Descuento == origen.Descuento &&
+            d.Total == origen.Total);
+
+        if (cargo is not null) cargo.Activo = false;
     }
 
     private async Task<Moneda> ObtenerMonedaBaseAsync(CancellationToken cancellationToken)

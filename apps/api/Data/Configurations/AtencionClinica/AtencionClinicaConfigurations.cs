@@ -101,3 +101,24 @@ public sealed class EmergenciaInsumoConfiguration : AuditableEntityConfiguration
         builder.HasOne(x => x.Dispensacion).WithMany().HasForeignKey(x => x.DispensacionId).OnDelete(DeleteBehavior.Restrict);
     }
 }
+
+public sealed class EmergenciaServicioConfiguration : AuditableEntityConfiguration<EmergenciaServicio>
+{
+    protected override void ConfigureEntity(EntityTypeBuilder<EmergenciaServicio> builder)
+    {
+        builder.ToTable("EmergenciasServicios");
+        builder.Property(x => x.Cantidad).HasPrecision(18, 4);
+        builder.Property(x => x.PrecioUnitario).HasPrecision(18, 2);
+        builder.Property(x => x.Descuento).HasPrecision(18, 2);
+        builder.Property(x => x.Total).HasPrecision(18, 2);
+        builder.Property(x => x.Observacion).HasMaxLength(300);
+        builder.Property(x => x.Estado).IsRequired();
+
+        builder.HasIndex(x => x.EmergenciaId);
+
+        builder.HasOne(x => x.Emergencia).WithMany().HasForeignKey(x => x.EmergenciaId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne(x => x.Servicio).WithMany().HasForeignKey(x => x.ServicioId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne(x => x.Medico).WithMany().HasForeignKey(x => x.MedicoId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne(x => x.AdmisionDetalle).WithMany().HasForeignKey(x => x.AdmisionDetalleId).OnDelete(DeleteBehavior.Restrict);
+    }
+}

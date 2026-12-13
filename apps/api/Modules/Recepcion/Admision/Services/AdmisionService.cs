@@ -445,7 +445,11 @@ public sealed class AdmisionService(
     public async Task<AdmisionResponse> CambiarEstadoAsync(int id, CambiarEstadoRequest request,
         CancellationToken cancellationToken = default)
     {
-        await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
+        // Puede invocarse dentro de otra transacción (p. ej. al dar de alta una emergencia).
+        var ownsTransaction = dbContext.Database.CurrentTransaction is null;
+        await using var transaction = ownsTransaction
+            ? await dbContext.Database.BeginTransactionAsync(cancellationToken)
+            : null;
         try
         {
             var entity = await Admisiones
@@ -475,15 +479,34 @@ public sealed class AdmisionService(
             AgregarMotivo(entity, request.Motivo);
 
             await dbContext.SaveChangesAsync(cancellationToken);
-            await transaction.CommitAsync(cancellationToken);
+            if (transaction is not null) await transaction.CommitAsync(cancellationToken);
 
             return await ObtenerAsync(entity.Id, cancellationToken);
         }
         catch
         {
-            await transaction.RollbackAsync(cancellationToken);
+            if (transaction is not null) await transaction.RollbackAsync(cancellationToken);
             throw;
         }
+    }
+
+    public async Task<bool> EnviarAVentaAsync(int admisionId, string motivo, CancellationToken cancellationToken = default)
+    {
+        var admision = await Admisiones.Include(x => x.Detalles)
+            .FirstOrDefaultAsync(x => x.Id == admisionId && x.Activo, cancellationToken);
+
+        if (admision is null || admision.Estado is EstadoAdmision.EnviadaVenta or EstadoAdmision.Cancelada) return false;
+        if (!admision.Detalles.Any(d => d.Activo)) return false;
+
+        if (admision.Estado == EstadoAdmision.Registrada)
+        {
+            await CambiarEstadoAsync(admisionId,
+                new CambiarEstadoRequest { EstadoDestino = EstadoAdmision.Confirmada, Motivo = motivo }, cancellationToken);
+        }
+
+        await CambiarEstadoAsync(admisionId,
+            new CambiarEstadoRequest { EstadoDestino = EstadoAdmision.EnviadaVenta, Motivo = motivo }, cancellationToken);
+        return true;
     }
 
     private async Task ValidarAsync(AdmisionRequest request, CancellationToken cancellationToken = default)

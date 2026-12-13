@@ -22,6 +22,8 @@ public sealed class EmergenciaService(
     AppDbContext dbContext,
     ICorrelativoService correlativoService,
     IInternacionService internacionService,
+    IEmergenciaCuentaService cuentaService,
+    EmergenciaAdmision admisiones,
     ICurrentUserService currentUser) : IEmergenciaService
 {
     private DbSet<Emergencia> Entities => dbContext.Set<Emergencia>();
@@ -191,13 +193,16 @@ public sealed class EmergenciaService(
         if (request.Estado == EstadoEmergencia.Internado && request.CamaId is not > 0)
             throw new ConflictException("Seleccione la cama para internar al paciente.");
 
-        // Al internar, la internación y el cierre de la emergencia se confirman juntos.
-        await using var tx = request.Estado == EstadoEmergencia.Internado
-            ? await dbContext.Database.BeginTransactionAsync(ct)
-            : null;
+        // La internación (si la hay), el cierre y la facturación de la cuenta se confirman juntos.
+        var ownsTransaction = dbContext.Database.CurrentTransaction is null;
+        await using var tx = ownsTransaction ? await dbContext.Database.BeginTransactionAsync(ct) : null;
 
-        if (tx is not null)
+        if (request.Estado == EstadoEmergencia.Internado)
         {
+            // La internación continúa con la cuenta de la emergencia: si aún no tiene admisión, se abre ahora.
+            if (entity.AdmisionId is null)
+                await admisiones.AsegurarAsync(entity, ct);
+
             var motivo = $"Emergencia {entity.Numero}: {entity.MotivoConsulta}";
             await internacionService.IngresarDesdeEmergenciaAsync(
                 entity.Id,
@@ -213,6 +218,12 @@ public sealed class EmergenciaService(
         entity.FechaHoraEgreso = DateTime.UtcNow;
 
         await dbContext.SaveChangesAsync(ct);
+
+        // Con el alta o la derivación la cuenta se cierra y pasa a caja. Al internar, los cargos siguen en la
+        // admisión mientras dure la internación.
+        if (request.Estado is EstadoEmergencia.Alta or EstadoEmergencia.Derivado)
+            await cuentaService.FacturarAsync(entity, ct);
+
         if (tx is not null)
             await tx.CommitAsync(ct);
 

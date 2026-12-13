@@ -166,7 +166,7 @@ public sealed class AtencionClinicaTests : IDisposable
     }
 
     [Fact]
-    public async Task Cerrar_como_internado_sin_admision_crea_la_internacion()
+    public async Task Cerrar_como_internado_sin_admision_abre_la_cuenta_y_crea_la_internacion()
     {
         var e = await EscenarioClinica.CrearAsync(_app);
         var cama = await NuevaCamaAsync("C-9");
@@ -177,7 +177,8 @@ public sealed class AtencionClinicaTests : IDisposable
             new CerrarEmergenciaRequest { Estado = EstadoEmergencia.Internado, Conducta = "UCI", CamaId = cama.Id });
 
         var internacion = await Internaciones.ObtenerAsync(cerrada.InternacionId!.Value);
-        Assert.Null(internacion.AdmisionId);
+        // La internación continúa la cuenta de la emergencia: se abre una admisión si no la tenía.
+        Assert.NotNull(internacion.AdmisionId);
         Assert.Equal(emergencia.PacienteId, internacion.PacienteId);
     }
 

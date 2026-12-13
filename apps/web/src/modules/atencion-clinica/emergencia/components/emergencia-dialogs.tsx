@@ -149,9 +149,11 @@ export function NuevaEmergenciaDialog({ open, onOpenChange }: BaseProps) {
 
 interface EmergenciaDialogProps extends BaseProps {
   readonly emergencia: EmergenciaResponse;
+  /** Se invoca tras cerrar con éxito (p. ej. para mostrar la cuenta). */
+  readonly onCerrada?: (estado: CerrarEmergenciaFormValues["estado"]) => void;
 }
 
-export function CerrarEmergenciaDialog({ open, onOpenChange, emergencia }: EmergenciaDialogProps) {
+export function CerrarEmergenciaDialog({ open, onOpenChange, emergencia, onCerrada }: EmergenciaDialogProps) {
   const cerrar = useCerrarEmergencia();
   const {
     control,
@@ -181,8 +183,13 @@ export function CerrarEmergenciaDialog({ open, onOpenChange, emergencia }: Emerg
           camaId: internando ? Number(values.camaId) : null,
         },
       });
-      toast.success(internando ? "Emergencia cerrada y paciente internado." : "Emergencia cerrada.");
+      toast.success(
+        internando
+          ? "Emergencia cerrada y paciente internado."
+          : "Emergencia cerrada: la cuenta se envió a caja para su cobro.",
+      );
       onOpenChange(false);
+      onCerrada?.(values.estado);
     } catch (error) {
       toast.error(getApiErrorMessage(error));
     }

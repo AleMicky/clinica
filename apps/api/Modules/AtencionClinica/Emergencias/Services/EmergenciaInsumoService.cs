@@ -11,12 +11,13 @@ namespace Clinica.Api.Modules.AtencionClinica.Emergencias.Services;
 
 /// <summary>
 /// Insumos y medicamentos usados en una emergencia. Cada uno genera una dispensación de tipo Urgencia:
-/// con admisión se carga a la admisión y se entrega al instante (descuenta el stock); sin admisión queda
-/// pendiente de pago en caja con el stock reservado, y Farmacia lo entrega al cobrarse.
+/// se carga a la admisión de la emergencia (se crea si falta) y se entrega al instante, descontando el stock.
+/// El cobro se hace al dar el alta, junto con los servicios, desde la venta de esa admisión.
 /// </summary>
 public sealed class EmergenciaInsumoService(
     AppDbContext dbContext,
-    IDispensacionService dispensacionService) : IEmergenciaInsumoService
+    IDispensacionService dispensacionService,
+    EmergenciaAdmision admisiones) : IEmergenciaInsumoService
 {
     private DbSet<EmergenciaInsumo> Entities => dbContext.Set<EmergenciaInsumo>();
 
@@ -40,8 +41,7 @@ public sealed class EmergenciaInsumoService(
         await using var tx = ownsTransaction ? await dbContext.Database.BeginTransactionAsync(ct) : null;
 
         var emergencia = await ObtenerEmergenciaAsync(emergenciaId, ct);
-        if (emergencia.Estado is not (EstadoEmergencia.EnEspera or EstadoEmergencia.EnAtencion))
-            throw new ConflictException("La emergencia ya está cerrada: no se pueden registrar más insumos.");
+        await admisiones.ValidarAdmiteCargosAsync(emergencia, "insumos", ct);
 
         if (request.Cantidad <= 0)
             throw new BusinessException("La cantidad debe ser mayor que cero.");
@@ -53,10 +53,8 @@ public sealed class EmergenciaInsumoService(
             .FirstOrDefaultAsync(x => x.Id == request.ProductoId && x.Activo, ct)
             ?? throw new NotFoundException("Producto", request.ProductoId);
 
-        // Sin admisión no hay a quién cargar el costo: debe cobrarse en caja y para eso necesita precio.
-        if (emergencia.AdmisionId is null && producto.PrecioVenta <= 0)
-            throw new BusinessException(
-                $"'{producto.Nombre}' no tiene precio de venta: asígnelo o vincule la emergencia a una admisión.");
+        // La admisión es la cuenta de la emergencia: se crea si no existe y debe seguir abierta.
+        var admision = await admisiones.AsegurarAsync(emergencia, ct);
 
         // Reserva el stock (falla si no alcanza) y genera el cobro o el cargo en la admisión.
         var dispensacion = await dispensacionService.CrearAsync(new CreateDispensacionRequest
@@ -64,7 +62,7 @@ public sealed class EmergenciaInsumoService(
             Tipo = TipoDispensacion.Urgencia,
             AlmacenId = request.AlmacenId,
             PacienteId = emergencia.PacienteId,
-            AdmisionId = emergencia.AdmisionId,
+            AdmisionId = admision.Id,
             Observaciones = $"Emergencia {emergencia.Numero}",
             Detalles =
             [
@@ -77,7 +75,7 @@ public sealed class EmergenciaInsumoService(
             ]
         }, ct);
 
-        // Con admisión la dispensación nace autorizada: se entrega al instante y sale del almacén.
+        // Al cargarse a la admisión la dispensación nace autorizada: se entrega al instante y sale del almacén.
         if (dispensacion.Estado == EstadoDispensacion.Pagado)
             await dispensacionService.EntregarMedicamentosAsync(dispensacion.Id, ct);
 
@@ -130,6 +128,11 @@ public sealed class EmergenciaInsumoService(
         var entity = await Entities
             .FirstOrDefaultAsync(x => x.Id == insumoId && x.EmergenciaId == emergenciaId && x.Activo, ct)
             ?? throw new NotFoundException("EmergenciaInsumo", insumoId);
+
+        // Enviada la cuenta a caja, el cargo ya está facturado y no se puede retirar desde aquí.
+        var emergencia = await ObtenerEmergenciaAsync(emergenciaId, ct);
+        if (emergencia.AdmisionId is int admisionId)
+            EmergenciaAdmision.ValidarAbierta(await dbContext.Admisiones.FirstAsync(x => x.Id == admisionId, ct));
 
         if (entity.Estado == EstadoEmergenciaInsumo.Anulado)
             throw new ConflictException("El insumo ya está anulado.");

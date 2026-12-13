@@ -74,22 +74,30 @@ public sealed class EmergenciaInsumoTests : IDisposable
     }
 
     [Fact]
-    public async Task Sin_admision_el_insumo_queda_pendiente_de_pago_con_el_stock_reservado()
+    public async Task Sin_admision_se_crea_la_cuenta_y_el_insumo_se_entrega_al_instante()
     {
         var (emergenciaId, data) = await EscenarioAsync(conAdmision: false);
 
         var insumo = await Insumos.RegistrarAsync(emergenciaId, Pedido(data, 3));
 
-        Assert.Equal(EstadoDispensacion.PendientePago, insumo.DispensacionEstado);
-        Assert.Equal((10m, 3m), await StockAsync());
+        Assert.Equal(EstadoDispensacion.Entregado, insumo.DispensacionEstado);
+        Assert.Equal((7m, 0m), await StockAsync());
+        var emergencia = await _app.Get<IEmergenciaService>().ObtenerAsync(emergenciaId);
+        Assert.NotNull(emergencia.AdmisionId);
+        var cargos = await _app.Db.AdmisionesDetalles.Where(x => x.AdmisionId == emergencia.AdmisionId && x.Activo).ToListAsync();
+        Assert.Equal(30m, cargos.Sum(x => x.Total));
     }
 
     [Fact]
-    public async Task Sin_admision_y_sin_precio_no_se_puede_cobrar_y_se_rechaza()
+    public async Task Anular_el_insumo_retira_su_cargo_de_la_cuenta()
     {
-        var (emergenciaId, data) = await EscenarioAsync(conAdmision: false, precioVenta: 0m);
+        var (emergenciaId, data) = await EscenarioAsync(conAdmision: false);
+        var insumo = await Insumos.RegistrarAsync(emergenciaId, Pedido(data, 3));
 
-        await Assert.ThrowsAsync<BusinessException>(() => Insumos.RegistrarAsync(emergenciaId, Pedido(data, 1)));
+        await Insumos.AnularAsync(emergenciaId, insumo.Id, new AnularEmergenciaInsumoRequest { MotivoAnulacion = "Error" });
+
+        _app.Db.ChangeTracker.Clear();
+        Assert.DoesNotContain(await _app.Db.AdmisionesDetalles.ToListAsync(), x => x.Activo);
         Assert.Equal((10m, 0m), await StockAsync());
     }
 
@@ -149,18 +157,6 @@ public sealed class EmergenciaInsumoTests : IDisposable
         Assert.Equal((10m, 0m), await StockAsync());
         await Assert.ThrowsAsync<ConflictException>(() => Insumos.AnularAsync(emergenciaId, insumo.Id,
             new AnularEmergenciaInsumoRequest { MotivoAnulacion = "Otra vez" }));
-    }
-
-    [Fact]
-    public async Task Anular_un_insumo_pendiente_libera_la_reserva()
-    {
-        var (emergenciaId, data) = await EscenarioAsync(conAdmision: false);
-        var insumo = await Insumos.RegistrarAsync(emergenciaId, Pedido(data, 3));
-
-        await Insumos.AnularAsync(emergenciaId, insumo.Id,
-            new AnularEmergenciaInsumoRequest { MotivoAnulacion = "No se usó" });
-
-        Assert.Equal((10m, 0m), await StockAsync());
     }
 
     [Fact]

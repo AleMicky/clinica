@@ -44,4 +44,10 @@ public interface IAdmisionService
 
     Task<AdmisionResponse> CambiarEstadoAsync(int id, CambiarEstadoRequest request,
         CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Envía la admisión a venta (confirmándola antes si hace falta) para cobrar sus cargos en Caja.
+    /// No hace nada si ya se envió, está cancelada o no tiene cargos activos. Devuelve true si generó la venta.
+    /// </summary>
+    Task<bool> EnviarAVentaAsync(int admisionId, string motivo, CancellationToken cancellationToken = default);
 }

@@ -78,6 +78,26 @@ public static class EmergenciaEndpoints
             .WithName("AnularInsumoEmergencia")
             .Validate<AnularEmergenciaInsumoRequest>();
 
+        group.MapGet("/{id:int}/servicios", async (int id, IEmergenciaServicioService service, CancellationToken ct) =>
+            Results.Ok(await service.ListarAsync(id, ct)))
+            .WithName("ListarServiciosEmergencia");
+
+        group.MapPost("/{id:int}/servicios/lote", async (
+                int id, RegistrarEmergenciaServiciosLoteRequest request, IEmergenciaServicioService service, CancellationToken ct) =>
+                Results.Ok(await service.RegistrarLoteAsync(id, request, ct)))
+            .WithName("RegistrarServiciosLoteEmergencia")
+            .Validate<RegistrarEmergenciaServiciosLoteRequest>();
+
+        group.MapPost("/{id:int}/servicios/{servicioId:int}/anular", async (
+                int id, int servicioId, AnularEmergenciaServicioRequest request, IEmergenciaServicioService service, CancellationToken ct) =>
+                Results.Ok(await service.AnularAsync(id, servicioId, request, ct)))
+            .WithName("AnularServicioEmergencia")
+            .Validate<AnularEmergenciaServicioRequest>();
+
+        group.MapGet("/{id:int}/cuenta", async (int id, IEmergenciaCuentaService service, CancellationToken ct) =>
+            Results.Ok(await service.ObtenerAsync(id, ct)))
+            .WithName("ObtenerCuentaEmergencia");
+
         return app;
     }
 }

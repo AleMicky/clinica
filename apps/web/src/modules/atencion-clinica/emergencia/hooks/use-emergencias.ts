@@ -3,6 +3,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   anularEmergenciaInsumo,
+  anularEmergenciaServicio,
+  getEmergenciaCuenta,
+  getEmergenciaServicios,
+  registrarEmergenciaServicios,
   cerrarEmergencia,
   emergenciaKeys,
   getEmergenciaInsumos,
@@ -13,6 +17,8 @@ import {
 } from "../api/emergencia.api";
 import type {
   AnularEmergenciaInsumoRequest,
+  AnularEmergenciaServicioRequest,
+  RegistrarEmergenciaServiciosLoteRequest,
   CerrarEmergenciaRequest,
   EmergenciaQueryParams,
   RegistrarEmergenciaInsumosLoteRequest,
@@ -59,6 +65,9 @@ export function useCerrarEmergencia() {
         qc.invalidateQueries({ queryKey: emergenciaKeys.all }),
         qc.invalidateQueries({ queryKey: ["internaciones"] }),
         qc.invalidateQueries({ queryKey: ["camas"] }),
+        // Al dar el alta la admisión pasa a venta.
+        qc.invalidateQueries({ queryKey: ["admisiones"] }),
+        qc.invalidateQueries({ queryKey: ["ventas"] }),
       ]),
   });
 }
@@ -77,6 +86,7 @@ function useInvalidarInsumos(emergenciaId: number) {
   return () =>
     Promise.all([
       qc.invalidateQueries({ queryKey: emergenciaKeys.insumos(emergenciaId) }),
+      qc.invalidateQueries({ queryKey: emergenciaKeys.cuenta(emergenciaId) }),
       qc.invalidateQueries({ queryKey: ["existencias"] }),
       qc.invalidateQueries({ queryKey: ["kardex"] }),
       qc.invalidateQueries({ queryKey: ["movimientos-inventario"] }),
@@ -97,6 +107,51 @@ export function useAnularEmergenciaInsumo(emergenciaId: number) {
   return useMutation({
     mutationFn: (v: { insumoId: number; data: AnularEmergenciaInsumoRequest }) =>
       anularEmergenciaInsumo(emergenciaId, v.insumoId, v.data),
+    onSuccess: invalidar,
+  });
+}
+
+export function useEmergenciaServicios(emergenciaId: number, enabled = true) {
+  return useQuery({
+    queryKey: emergenciaKeys.servicios(emergenciaId),
+    queryFn: () => getEmergenciaServicios(emergenciaId),
+    enabled: enabled && emergenciaId > 0,
+  });
+}
+
+export function useEmergenciaCuenta(emergenciaId: number, enabled = true) {
+  return useQuery({
+    queryKey: emergenciaKeys.cuenta(emergenciaId),
+    queryFn: () => getEmergenciaCuenta(emergenciaId),
+    enabled: enabled && emergenciaId > 0,
+  });
+}
+
+/** Un servicio nuevo o anulado cambia la cuenta y la admisión que la respalda. */
+function useInvalidarServicios(emergenciaId: number) {
+  const qc = useQueryClient();
+  return () =>
+    Promise.all([
+      qc.invalidateQueries({ queryKey: emergenciaKeys.servicios(emergenciaId) }),
+      qc.invalidateQueries({ queryKey: emergenciaKeys.cuenta(emergenciaId) }),
+      qc.invalidateQueries({ queryKey: emergenciaKeys.all }),
+      qc.invalidateQueries({ queryKey: ["admisiones"] }),
+    ]);
+}
+
+export function useRegistrarEmergenciaServicios(emergenciaId: number) {
+  const invalidar = useInvalidarServicios(emergenciaId);
+  return useMutation({
+    mutationFn: (d: RegistrarEmergenciaServiciosLoteRequest) => registrarEmergenciaServicios(emergenciaId, d),
+    onSuccess: invalidar,
+  });
+}
+
+export function useAnularEmergenciaServicio(emergenciaId: number) {
+  const invalidar = useInvalidarServicios(emergenciaId);
+  return useMutation({
+    mutationFn: (v: { servicioId: number; data: AnularEmergenciaServicioRequest }) =>
+      anularEmergenciaServicio(emergenciaId, v.servicioId, v.data),
     onSuccess: invalidar,
   });
 }
