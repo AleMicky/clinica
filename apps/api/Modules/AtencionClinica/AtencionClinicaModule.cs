@@ -1,3 +1,5 @@
+using Clinica.Api.Modules.AtencionClinica.CargosInsumo.Endpoints;
+using Clinica.Api.Modules.AtencionClinica.CargosInsumo.Services;
 using Clinica.Api.Modules.AtencionClinica.Emergencias.Endpoints;
 using Clinica.Api.Modules.AtencionClinica.Emergencias.Services;
 using Clinica.Api.Modules.AtencionClinica.Internaciones.Endpoints;
@@ -11,6 +13,7 @@ public static class AtencionClinicaModule
     {
         services.AddScoped<IInternacionService, InternacionService>();
         services.AddScoped<IEmergenciaService, EmergenciaService>();
+        services.AddScoped<ICargoInsumoService, CargoInsumoService>();
         return services;
     }
 
@@ -18,6 +21,7 @@ public static class AtencionClinicaModule
     {
         app.MapInternacionEndpoints();
         app.MapEmergenciaEndpoints();
+        app.MapCargoInsumoEndpoints();
         return app;
     }
 }

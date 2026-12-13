@@ -15,6 +15,12 @@ public sealed record OrigenCobroMostrador
     public required string ConceptoIngresoCodigo { get; init; }
     public required string ConceptoIngresoNombre { get; init; }
 
+    /// <summary>Código del servicio con el que se factura. Por defecto, el de farmacia.</summary>
+    public string? ServicioCodigo { get; init; }
+
+    /// <summary>Nombre con el que se crea el servicio si todavía no existe.</summary>
+    public string? ServicioNombre { get; init; }
+
     public string? ClienteNombre { get; init; }
     public int? PacienteId { get; init; }
     public int? AdmisionId { get; init; }

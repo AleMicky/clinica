@@ -1,3 +1,4 @@
+using Clinica.Api.Modules.AtencionClinica.CargosInsumo.Entity;
 using Clinica.Api.Modules.AtencionClinica.Emergencias.Entity;
 using Clinica.Api.Modules.AtencionClinica.Internaciones.Entity;
 using Clinica.Api.Shared.Persistence;
@@ -80,5 +81,39 @@ public sealed class EmergenciaConfiguration : AuditableEntityConfiguration<Emerg
 
         builder.HasOne(x => x.Admision).WithMany().HasForeignKey(x => x.AdmisionId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne(x => x.Paciente).WithMany().HasForeignKey(x => x.PacienteId).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+public sealed class CargoInsumoConfiguration : AuditableEntityConfiguration<CargoInsumo>
+{
+    protected override void ConfigureEntity(EntityTypeBuilder<CargoInsumo> builder)
+    {
+        builder.ToTable("CargosInsumo");
+        builder.Property(x => x.Numero).HasMaxLength(30).IsRequired();
+        builder.Property(x => x.Total).HasPrecision(18, 2);
+        builder.Property(x => x.Estado).IsRequired();
+        builder.Property(x => x.ComprobanteCobro).HasMaxLength(30);
+        builder.Property(x => x.MotivoAnulacion).HasMaxLength(500);
+
+        builder.HasIndex(x => x.Numero).IsUnique();
+        builder.HasIndex(x => x.EmergenciaId);
+        builder.HasIndex(x => x.InternacionId);
+
+        builder.HasOne(x => x.Paciente).WithMany().HasForeignKey(x => x.PacienteId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne(x => x.Almacen).WithMany().HasForeignKey(x => x.AlmacenId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasMany(x => x.Detalles).WithOne(d => d.CargoInsumo).HasForeignKey(d => d.CargoInsumoId)
+            .OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
+public sealed class CargoInsumoDetalleConfiguration : AuditableEntityConfiguration<CargoInsumoDetalle>
+{
+    protected override void ConfigureEntity(EntityTypeBuilder<CargoInsumoDetalle> builder)
+    {
+        builder.ToTable("CargosInsumoDetalle");
+        builder.Property(x => x.Cantidad).HasPrecision(18, 4);
+        builder.Property(x => x.PrecioUnitario).HasPrecision(18, 2);
+        builder.Property(x => x.Total).HasPrecision(18, 2);
+        builder.HasOne(x => x.Producto).WithMany().HasForeignKey(x => x.ProductoId).OnDelete(DeleteBehavior.Restrict);
     }
 }

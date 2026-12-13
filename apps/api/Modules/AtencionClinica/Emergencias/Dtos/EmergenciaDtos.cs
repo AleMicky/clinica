@@ -40,6 +40,9 @@ public sealed record EmergenciaResponse : AuditableResponse
     public DateTime? FechaHoraEgreso { get; init; }
     public string? Conducta { get; init; }
 
+    /// <summary>Importe de insumos usados que todavía no se pagó en Caja.</summary>
+    public decimal InsumosPendientesCobro { get; init; }
+
     /// <summary>Internación generada al cerrar como Internado.</summary>
     public int? InternacionId { get; init; }
     public string? InternacionNumero { get; init; }

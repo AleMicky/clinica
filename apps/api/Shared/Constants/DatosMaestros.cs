@@ -11,6 +11,9 @@ public static class DatosMaestros
     public const string CategoriaServicioFarmaciaCodigo = "FAR";
     public const string ServicioFarmaciaCodigo = "FAR-DISP";
 
+    /// <summary>Servicio con el que se cobran los insumos usados en emergencias e internaciones (se crea al primer uso).</summary>
+    public const string ServicioInsumosAtencionCodigo = "INS-ATE";
+
     /// <summary>Servicio anterior de farmacia, aceptado para no romper datos ya existentes.</summary>
     public const string ServicioFarmaciaLegadoCodigo = "HOS-159";
 

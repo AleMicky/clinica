@@ -128,7 +128,7 @@ public sealed class CobroMostradorService(
         }
 
         var monedaBase = await ObtenerMonedaBaseAsync(cancellationToken);
-        var servicioFarmacia = await ObtenerServicioFarmaciaAsync(cancellationToken);
+        var servicioFarmacia = await ObtenerServicioAsync(origen, cancellationToken);
         var pacienteId = await ResolverPacienteParaVentaAsync(origen, cancellationToken);
         var admisionId = await ResolverAdmisionParaVentaAsync(origen, pacienteId, turnoCaja.EmpleadoId, servicioFarmacia.Id, cancellationToken);
 
@@ -373,7 +373,7 @@ public sealed class CobroMostradorService(
 
         if (admision is null || admision.Estado == EstadoAdmision.Cancelada) return;
 
-        var servicioFarmacia = await ObtenerServicioFarmaciaAsync(cancellationToken);
+        var servicioFarmacia = await ObtenerServicioAsync(origen, cancellationToken);
 
         admision.Detalles.Add(new AdmisionDetalle
         {
@@ -428,6 +428,36 @@ public sealed class CobroMostradorService(
                        cancellationToken)
                ?? await dbContext.MetodosPago.FirstOrDefaultAsync(m => m.Activo, cancellationToken)
                ?? throw CajaMaestrosExtensions.FaltaDatoMaestro("un método de pago activo");
+    }
+
+    /// <summary>Servicio con el que se factura el documento: el que indique el origen o el de farmacia.</summary>
+    private async Task<Servicio> ObtenerServicioAsync(OrigenCobroMostrador origen, CancellationToken cancellationToken)
+    {
+        if (origen.ServicioCodigo is null || origen.ServicioCodigo == DatosMaestros.ServicioFarmaciaCodigo)
+            return await ObtenerServicioFarmaciaAsync(cancellationToken);
+
+        var existente = await dbContext.Servicio
+            .FirstOrDefaultAsync(s => s.Activo && s.Codigo == origen.ServicioCodigo, cancellationToken);
+        if (existente is not null)
+            return existente;
+
+        // Se crea al primer uso (bajo la categoría de farmacia) para no exigir un seed adicional.
+        var categoria = await dbContext.CategoriaServicio
+            .FirstOrDefaultAsync(c => c.Activo && c.Codigo == DatosMaestros.CategoriaServicioFarmaciaCodigo, cancellationToken)
+            ?? throw CajaMaestrosExtensions.FaltaDatoMaestro(
+                $"la categoría de servicios '{DatosMaestros.CategoriaServicioFarmaciaCodigo}'");
+
+        var nuevo = new Servicio
+        {
+            CategoriaServicioId = categoria.Id,
+            Codigo = origen.ServicioCodigo,
+            Nombre = origen.ServicioNombre ?? origen.Descripcion,
+            Descripcion = $"Cargo generado desde {origen.Etiqueta}",
+            Activo = true
+        };
+        dbContext.Servicio.Add(nuevo);
+        await dbContext.SaveChangesAsync(cancellationToken);
+        return nuevo;
     }
 
     private async Task<Servicio> ObtenerServicioFarmaciaAsync(CancellationToken cancellationToken)
