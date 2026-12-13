@@ -82,7 +82,7 @@ public static class MenuCodes
 
     // Conjuntos que comparten lectura entre módulos (p. ej. un formulario consulta datos de otro módulo)
 
-    /// <summary>Quién puede consultar existencias, lotes, kardex y reservas de stock.</summary>
+    /// <summary>Quién puede consultar existencias, lotes y kardex.</summary>
     public static readonly string[] LecturaStock =
     [
         Existencias, ExistenciasPartidas, ReporteProductos, MovimientosInventario, TransferenciasAlmacen,

@@ -21,6 +21,9 @@ public sealed class ExistenciaPartidaConfiguration
             .HasPrecision(18, 2)
             .IsRequired();
 
+        builder.Property(x => x.RowVersion)
+            .IsRowVersion();
+
         builder.HasIndex(x => new { x.ExistenciaId, x.PartidaInventarioId })
             .IsUnique();
 

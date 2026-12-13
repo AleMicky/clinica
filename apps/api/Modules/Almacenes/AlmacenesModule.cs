@@ -22,8 +22,6 @@ using Clinica.Api.Modules.Almacenes.PartidaInventario.Endpoints;
 using Clinica.Api.Modules.Almacenes.PartidaInventario.Services;
 using Clinica.Api.Modules.Almacenes.Producto.Endpoints;
 using Clinica.Api.Modules.Almacenes.Producto.Services;
-using Clinica.Api.Modules.Almacenes.ReservaStock.Endpoints;
-using Clinica.Api.Modules.Almacenes.ReservaStock.Services;
 using Clinica.Api.Modules.Almacenes.TipoMovimientoInventario.Endpoints;
 using Clinica.Api.Modules.Almacenes.TipoMovimientoInventario.Services;
 using Clinica.Api.Modules.Almacenes.AlertasStock.Endpoints;
@@ -54,7 +52,6 @@ public static class AlmacenesModule
         services.AddScoped<ITransferenciaAlmacenService, TransferenciaAlmacenService>();
         services.AddScoped<IInventarioFisicoService, InventarioFisicoService>();
         services.AddScoped<IAjusteInventarioService, AjusteInventarioService>();
-        services.AddScoped<IReservaStockService, ReservaStockService>();
         services.AddScoped<IConsumoInternoService, ConsumoInternoService>();
         services.AddScoped<IBajaInventarioService, BajaInventarioService>();
         services.AddScoped<IKardexService, KardexService>();
@@ -78,7 +75,6 @@ public static class AlmacenesModule
         app.MapTransferenciaAlmacenEndpoints();
         app.MapInventarioFisicoEndpoints();
         app.MapAjusteInventarioEndpoints();
-        app.MapReservaStockEndpoints();
         app.MapConsumoInternoEndpoints();
         app.MapBajaInventarioEndpoints();
         app.MapKardexEndpoints();

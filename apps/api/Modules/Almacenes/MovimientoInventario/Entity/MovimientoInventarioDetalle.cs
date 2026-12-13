@@ -17,6 +17,10 @@ public sealed class MovimientoInventarioDetalle : AuditableEntity
     public decimal? CostoUnitario { get; set; }
     public decimal CostoTotal => Cantidad * (CostoUnitario ?? 0);
 
+    // Solo para entradas: lote y vencimiento con los que se crea (o reutiliza) la partida.
+    public string? NumeroLote { get; set; }
+    public DateOnly? FechaVencimiento { get; set; }
+
     [NotMapped]
     public int? PartidaInventarioId { get; set; }
 }

@@ -273,4 +273,193 @@ public sealed class MovimientoInventarioTests : IDisposable
         Assert.Equal(10m, await StockAsync(data));
         Assert.Equal([0m, 10m], await SaldosPorPartidaAsync());
     }
+
+    private static CreateMovimientoInventarioRequest EntradaConLote(
+        InventarioData data, decimal cantidad, decimal costo, string? lote, DateOnly? vencimiento) =>
+        Request(data, data.TipoEntradaId, cantidad, costo) with
+        {
+            Detalles =
+            [
+                new MovimientoInventarioDetalleRequest
+                {
+                    ProductoId = data.ProductoId,
+                    Cantidad = cantidad,
+                    CostoUnitario = costo,
+                    NumeroLote = lote,
+                    FechaVencimiento = vencimiento
+                }
+            ]
+        };
+
+    private static DateOnly EnDias(int dias) => DateOnly.FromDateTime(DateTime.UtcNow).AddDays(dias);
+
+    [Fact]
+    public async Task Una_entrada_con_lote_crea_la_partida_con_su_numero_y_vencimiento()
+    {
+        var data = await InventarioData.CrearAsync(_app.Db);
+        var service = _app.Get<IMovimientoInventarioService>();
+
+        var creado = await service.CrearAsync(EntradaConLote(data, 10, 5m, "L-001", EnDias(90)));
+        var confirmado = await service.ConfirmarAsync(creado.Id);
+
+        var partida = await _app.Db.PartidasInventario.SingleAsync();
+        Assert.Equal("L-001", partida.NumeroPartida);
+        Assert.Equal(EnDias(90), partida.FechaVencimiento);
+        Assert.Equal("L-001", confirmado.Detalles.Single().NumeroLote);
+    }
+
+    [Fact]
+    public async Task El_mismo_lote_en_dos_entradas_suma_al_mismo_saldo_y_se_anula_por_separado()
+    {
+        var data = await InventarioData.CrearAsync(_app.Db);
+        var service = _app.Get<IMovimientoInventarioService>();
+
+        var a = await service.CrearAsync(EntradaConLote(data, 10, 5m, "L-001", EnDias(90)));
+        await service.ConfirmarAsync(a.Id);
+        var b = await service.CrearAsync(EntradaConLote(data, 4, 5m, "L-001", EnDias(90)));
+        await service.ConfirmarAsync(b.Id);
+
+        Assert.Single(await _app.Db.PartidasInventario.ToListAsync());
+        Assert.Equal([14m], await SaldosPorPartidaAsync());
+
+        await service.AnularAsync(b.Id, new AnularMovimientoInventarioRequest { MotivoAnulacion = "Error" });
+
+        Assert.Equal([10m], await SaldosPorPartidaAsync());
+        Assert.Equal(10m, await StockAsync(data));
+    }
+
+    [Fact]
+    public async Task El_mismo_lote_con_otro_vencimiento_es_rechazado()
+    {
+        var data = await InventarioData.CrearAsync(_app.Db);
+        var service = _app.Get<IMovimientoInventarioService>();
+
+        var a = await service.CrearAsync(EntradaConLote(data, 10, 5m, "L-001", EnDias(90)));
+        await service.ConfirmarAsync(a.Id);
+        var b = await service.CrearAsync(EntradaConLote(data, 4, 5m, "L-001", EnDias(120)));
+
+        await Assert.ThrowsAsync<BusinessException>(() => service.ConfirmarAsync(b.Id));
+        Assert.Equal(10m, await StockAsync(data));
+    }
+
+    [Fact]
+    public async Task FEFO_consume_primero_el_lote_que_vence_antes()
+    {
+        var data = await InventarioData.CrearAsync(_app.Db);
+        var service = _app.Get<IMovimientoInventarioService>();
+
+        var tarde = await service.CrearAsync(EntradaConLote(data, 10, 5m, "TARDE", EnDias(200)));
+        await service.ConfirmarAsync(tarde.Id);
+        var pronto = await service.CrearAsync(EntradaConLote(data, 10, 5m, "PRONTO", EnDias(20)));
+        await service.ConfirmarAsync(pronto.Id);
+
+        var salida = await service.CrearAsync(Request(data, data.TipoSalidaId, 12));
+        await service.ConfirmarAsync(salida.Id);
+
+        var saldos = await _app.Db.ExistenciasPartidas
+            .Include(x => x.PartidaInventario)
+            .ToDictionaryAsync(x => x.PartidaInventario.NumeroPartida!, x => x.Cantidad);
+        Assert.Equal(0m, saldos["PRONTO"]);
+        Assert.Equal(8m, saldos["TARDE"]);
+    }
+
+    [Fact]
+    public async Task Un_producto_que_controla_vencimiento_exige_la_fecha_en_la_entrada()
+    {
+        var data = await InventarioData.CrearAsync(_app.Db);
+        var producto = await _app.Db.Productos.SingleAsync();
+        producto.ControlaVencimiento = true;
+        await _app.Db.SaveChangesAsync();
+        var service = _app.Get<IMovimientoInventarioService>();
+
+        await Assert.ThrowsAsync<BusinessException>(() =>
+            service.CrearAsync(EntradaConLote(data, 10, 5m, "L-001", null)));
+
+        var ok = await service.CrearAsync(EntradaConLote(data, 10, 5m, "L-001", EnDias(30)));
+        Assert.Equal(EstadoMovimientoInventario.Borrador, ok.Estado);
+    }
+
+    [Fact]
+    public async Task No_se_acepta_una_entrada_ya_vencida()
+    {
+        var data = await InventarioData.CrearAsync(_app.Db);
+        var service = _app.Get<IMovimientoInventarioService>();
+
+        await Assert.ThrowsAsync<BusinessException>(() =>
+            service.CrearAsync(EntradaConLote(data, 10, 5m, "L-001", EnDias(-1))));
+    }
+
+    [Fact]
+    public async Task El_lote_y_vencimiento_no_aplican_a_una_salida()
+    {
+        var data = await InventarioData.CrearAsync(_app.Db);
+        var service = _app.Get<IMovimientoInventarioService>();
+
+        var request = Request(data, data.TipoSalidaId, 1) with
+        {
+            Detalles =
+            [
+                new MovimientoInventarioDetalleRequest
+                {
+                    ProductoId = data.ProductoId, Cantidad = 1, NumeroLote = "L-001"
+                }
+            ]
+        };
+
+        await Assert.ThrowsAsync<BusinessException>(() => service.CrearAsync(request));
+    }
+
+    [Fact]
+    public async Task Una_salida_con_dos_detalles_del_mismo_producto_descuenta_ambos_y_se_anula_completa()
+    {
+        var data = await InventarioData.CrearAsync(_app.Db);
+        var service = _app.Get<IMovimientoInventarioService>();
+
+        var a = await service.CrearAsync(EntradaConLote(data, 5, 5m, "L-A", EnDias(30)));
+        await service.ConfirmarAsync(a.Id);
+        var b = await service.CrearAsync(EntradaConLote(data, 5, 5m, "L-B", EnDias(60)));
+        await service.ConfirmarAsync(b.Id);
+
+        var request = Request(data, data.TipoSalidaId, 4) with
+        {
+            Detalles =
+            [
+                new MovimientoInventarioDetalleRequest { ProductoId = data.ProductoId, Cantidad = 4 },
+                new MovimientoInventarioDetalleRequest { ProductoId = data.ProductoId, Cantidad = 4 }
+            ]
+        };
+        var salida = await service.CrearAsync(request);
+        await service.ConfirmarAsync(salida.Id);
+
+        Assert.Equal(2m, await StockAsync(data));
+        // 8 unidades salen por FEFO: L-A (5) se agota y L-B aporta 3.
+        Assert.Equal([0m, 2m], await SaldosPorPartidaAsync());
+
+        await service.AnularAsync(salida.Id, new AnularMovimientoInventarioRequest { MotivoAnulacion = "Error" });
+
+        Assert.Equal(10m, await StockAsync(data));
+        Assert.Equal([5m, 5m], await SaldosPorPartidaAsync());
+    }
+
+    [Fact]
+    public async Task Una_salida_con_dos_detalles_que_exceden_el_stock_es_rechazada_completa()
+    {
+        var data = await InventarioData.CrearAsync(_app.Db);
+        var service = _app.Get<IMovimientoInventarioService>();
+
+        var entrada = await service.CrearAsync(EntradaConLote(data, 6, 5m, "L-A", EnDias(30)));
+        await service.ConfirmarAsync(entrada.Id);
+
+        var request = Request(data, data.TipoSalidaId, 4) with
+        {
+            Detalles =
+            [
+                new MovimientoInventarioDetalleRequest { ProductoId = data.ProductoId, Cantidad = 4 },
+                new MovimientoInventarioDetalleRequest { ProductoId = data.ProductoId, Cantidad = 4 }
+            ]
+        };
+        var salida = await service.CrearAsync(request);
+
+        await Assert.ThrowsAsync<BusinessException>(() => service.ConfirmarAsync(salida.Id));
+    }
 }

@@ -16,7 +16,6 @@ using Clinica.Api.Modules.Almacenes.Marca.Entity;
 using Clinica.Api.Modules.Almacenes.MovimientoInventario.Entity;
 using Clinica.Api.Modules.Almacenes.PartidaInventario.Entity;
 using Clinica.Api.Modules.Almacenes.Producto.Entity;
-using Clinica.Api.Modules.Almacenes.ReservaStock.Entity;
 using Clinica.Api.Modules.Almacenes.TipoMovimientoInventario.Entity;
 using Clinica.Api.Modules.Almacenes.TransferenciaAlmacen.Entity;
 using Clinica.Api.Modules.Farmacia.Dispensacion.Entity;
@@ -78,8 +77,6 @@ public class AppDbContext(
     public DbSet<TransferenciaAlmacenDetalle> TransferenciasAlmacenDetalles => Set<TransferenciaAlmacenDetalle>();
     public DbSet<InventarioFisico> InventariosFisicos => Set<InventarioFisico>();
     public DbSet<InventarioFisicoDetalle> InventariosFisicosDetalles => Set<InventarioFisicoDetalle>();
-    public DbSet<ReservaStock> ReservasStock => Set<ReservaStock>();
-    public DbSet<ReservaStockDetalle> ReservasStockDetalles => Set<ReservaStockDetalle>();
     public DbSet<ConsumoInterno> ConsumosInterno => Set<ConsumoInterno>();
     public DbSet<ConsumoInternoDetalle> ConsumosInternoDetalles => Set<ConsumoInternoDetalle>();
     public DbSet<BajaInventario> BajasInventario => Set<BajaInventario>();

@@ -26,6 +26,9 @@ public sealed class ExistenciaConfiguration
             .HasDefaultValue(0)
             .IsRequired();
 
+        builder.Property(x => x.RowVersion)
+            .IsRowVersion();
+
         builder.Ignore(x => x.CantidadDisponible);
         builder.Ignore(x => x.ValorInventario);
 

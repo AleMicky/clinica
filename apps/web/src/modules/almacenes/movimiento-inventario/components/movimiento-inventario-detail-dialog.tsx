@@ -274,6 +274,8 @@ export function MovimientoInventarioDetailDialog({
                       <th className="px-2.5 py-1.5 w-8 text-center">#</th>
                       <th className="px-2.5 py-1.5">Producto</th>
                       <th className="px-2.5 py-1.5 w-20 text-right">Cantidad</th>
+                      <th className="px-2.5 py-1.5 w-28">Lote</th>
+                      <th className="px-2.5 py-1.5 w-28">Vence</th>
                       <th className="px-2.5 py-1.5 w-24 text-right">Costo Unit.</th>
                       <th className="px-2.5 py-1.5 w-24 text-right">Costo Total</th>
                     </tr>
@@ -289,6 +291,12 @@ export function MovimientoInventarioDetailDialog({
                         </td>
                         <td className="px-2.5 py-1.5 text-right font-mono font-semibold text-foreground">
                           {Number(item.cantidad).toLocaleString("es-ES")}
+                        </td>
+                        <td className="px-2.5 py-1.5 font-mono text-[11px] text-muted-foreground">
+                          {item.numeroLote || "-"}
+                        </td>
+                        <td className="px-2.5 py-1.5 text-[11px] text-muted-foreground">
+                          {item.fechaVencimiento || "-"}
                         </td>
                         <td className="px-2.5 py-1.5 text-right font-mono text-muted-foreground text-[11px]">
                           {item.costoUnitario !== null && item.costoUnitario !== undefined

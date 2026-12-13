@@ -31,5 +31,9 @@ public sealed class MovimientoInventario : AuditableEntity
 
     public string? MotivoAnulacion { get; set; }
 
+    // Token de concurrencia: si dos usuarios modifican el mismo saldo a la vez, el segundo
+    // guardado falla (409) en lugar de pisar el cambio del primero.
+    public byte[] RowVersion { get; set; } = [];
+
     public ICollection<MovimientoInventarioDetalle> Detalles { get; set; } = [];
 }

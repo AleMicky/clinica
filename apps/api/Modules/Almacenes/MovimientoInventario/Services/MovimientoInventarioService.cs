@@ -306,12 +306,13 @@ public sealed class MovimientoInventarioService(
 
         var correlativo = await CorrelativoAsync("MOV", "MOV", cancellationToken);
 
-        await ValidarEncabezadoAsync(
+        var naturaleza = await ValidarEncabezadoAsync(
             request.TipoMovimientoInventarioId,
             request.AlmacenId,
             idExcluido: null,
             cancellationToken
         );
+        await ValidarLoteVencimientoAsync(naturaleza, request.Detalles, cancellationToken);
 
         await ValidarDetallesAsync(request.Detalles, cancellationToken);
 
@@ -420,11 +421,12 @@ public sealed class MovimientoInventarioService(
             throw new ConflictException("No se puede editar un movimiento integrado desde otro sistema o módulo.");
         }
 
-        await ValidarEncabezadoAsync(
+        var naturaleza = await ValidarEncabezadoAsync(
             request.TipoMovimientoInventarioId,
             request.AlmacenId,
             idExcluido: id,
             cancellationToken);
+        await ValidarLoteVencimientoAsync(naturaleza, request.Detalles, cancellationToken);
 
         await ValidarDetallesAsync(request.Detalles, cancellationToken);
 
@@ -494,6 +496,9 @@ public sealed class MovimientoInventarioService(
         if (detalles.Count == 0)
             throw new BusinessException("El movimiento no tiene detalles activos.");
 
+        await existenciaMovimientoService.PrecargarAsync(
+            entity.AlmacenId, detalles.Select(x => x.ProductoId).Distinct().ToList(), cancellationToken);
+
         foreach (var detalle in detalles)
         {
             if (detalle.Cantidad <= 0)
@@ -559,11 +564,13 @@ public sealed class MovimientoInventarioService(
 
         var esEntrada = entity.TipoMovimientoInventario.Naturaleza == NaturalezaMovimiento.Entrada;
 
+        await existenciaMovimientoService.PrecargarAsync(
+            entity.AlmacenId, detalles.Select(x => x.ProductoId).Distinct().ToList(), cancellationToken);
+
         foreach (var detalle in detalles)
         {
-            var existencia = await dbContext.Existencias.FirstOrDefaultAsync(
-                x => x.AlmacenId == entity.AlmacenId && x.ProductoId == detalle.ProductoId && x.Activo,
-                cancellationToken);
+            var existencia = dbContext.Existencias.Local.FirstOrDefault(
+                x => x.AlmacenId == entity.AlmacenId && x.ProductoId == detalle.ProductoId && x.Activo);
 
             if (existencia is null)
             {
@@ -697,18 +704,18 @@ public sealed class MovimientoInventarioService(
     }
 
 
-    private async Task ValidarEncabezadoAsync(
+    private async Task<NaturalezaMovimiento> ValidarEncabezadoAsync(
         int tipoMovimientoInventarioId,
         int almacenId,
         int? idExcluido,
         CancellationToken cancellationToken)
     {
-        var existeTipo = await dbContext.TiposMovimientoInventario
-            .AnyAsync(
-                x => x.Id == tipoMovimientoInventarioId && x.Activo,
-                cancellationToken);
+        var naturaleza = await dbContext.TiposMovimientoInventario
+            .Where(x => x.Id == tipoMovimientoInventarioId && x.Activo)
+            .Select(x => (NaturalezaMovimiento?)x.Naturaleza)
+            .FirstOrDefaultAsync(cancellationToken);
 
-        if (!existeTipo)
+        if (naturaleza is null)
         {
             throw new NotFoundException(nameof(TipoMovimientoEntity), tipoMovimientoInventarioId);
         }
@@ -721,6 +728,42 @@ public sealed class MovimientoInventarioService(
         if (!existeAlmacen)
         {
             throw new NotFoundException(nameof(AlmacenEntity), almacenId);
+        }
+
+        return naturaleza.Value;
+    }
+
+    /// <summary>
+    /// Lote y vencimiento solo existen en entradas. En un producto que controla vencimiento
+    /// la entrada manual debe traer la fecha: sin ella FEFO y las alertas no pueden funcionar.
+    /// </summary>
+    private async Task ValidarLoteVencimientoAsync(
+        NaturalezaMovimiento naturaleza,
+        IReadOnlyCollection<MovimientoInventarioDetalleRequest> detalles,
+        CancellationToken cancellationToken)
+    {
+        if (naturaleza != NaturalezaMovimiento.Entrada)
+        {
+            if (detalles.Any(d => !string.IsNullOrWhiteSpace(d.NumeroLote) || d.FechaVencimiento.HasValue))
+                throw new BusinessException("El lote y el vencimiento solo aplican a movimientos de entrada.");
+            return;
+        }
+
+        var hoy = DateOnly.FromDateTime(DateTime.UtcNow);
+        var productoIds = detalles.Select(d => d.ProductoId).Distinct().ToList();
+        var controlan = await dbContext.Productos
+            .Where(p => productoIds.Contains(p.Id) && p.ControlaVencimiento)
+            .Select(p => p.Id)
+            .ToListAsync(cancellationToken);
+
+        foreach (var detalle in detalles)
+        {
+            if (detalle.FechaVencimiento is { } vencimiento && vencimiento < hoy)
+                throw new BusinessException("No se puede ingresar mercadería ya vencida.");
+
+            if (controlan.Contains(detalle.ProductoId) && !detalle.FechaVencimiento.HasValue)
+                throw new BusinessException(
+                    "El producto controla vencimiento: indica la fecha de vencimiento de la entrada.");
         }
     }
 
@@ -760,7 +803,9 @@ public sealed class MovimientoInventarioService(
             ProductoId = request.ProductoId,
             Cantidad = request.Cantidad,
             CostoUnitario = request.CostoUnitario,
-            PartidaInventarioId = request.PartidaInventarioId
+            PartidaInventarioId = request.PartidaInventarioId,
+            NumeroLote = Limpiar(request.NumeroLote),
+            FechaVencimiento = request.FechaVencimiento
         };
     }
 

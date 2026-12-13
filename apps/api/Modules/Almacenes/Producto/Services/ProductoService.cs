@@ -468,7 +468,6 @@ public sealed class ProductoService(
             .Union(dbContext.OrdenesCompraDetalles.Where(d => productosIds.Contains(d.ProductoId)).Select(d => d.ProductoId))
             .Union(dbContext.SolicitudesCompraDetalles.Where(d => productosIds.Contains(d.ProductoId)).Select(d => d.ProductoId))
             .Union(dbContext.CotizacionesCompraDetalles.Where(d => productosIds.Contains(d.ProductoId)).Select(d => d.ProductoId))
-            .Union(dbContext.ReservasStockDetalles.Where(d => productosIds.Contains(d.ProductoId)).Select(d => d.ProductoId))
             .Distinct()
             .ToListAsync(cancellationToken);
 

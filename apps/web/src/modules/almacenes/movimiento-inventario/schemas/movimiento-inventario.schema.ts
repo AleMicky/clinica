@@ -14,6 +14,13 @@ export const movimientoInventarioDetalleSchema = z.object({
     .min(0, "El costo unitario no puede ser negativo")
     .nullable()
     .optional(),
+  numeroLote: z
+    .string()
+    .trim()
+    .max(50, "El lote no puede superar los 50 caracteres")
+    .nullable()
+    .optional(),
+  fechaVencimiento: z.string().nullable().optional(),
 });
 
 export const movimientoInventarioSchema = z.object({

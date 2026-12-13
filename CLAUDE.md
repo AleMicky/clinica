@@ -46,7 +46,7 @@ Cada módulo (`Modules/<Dominio>/<Entidad>/`) sigue la misma estructura (cuando 
 Flujos de negocio que cruzan módulos (leer varios servicios para entenderlos):
 - **Ventas → Cajas**: `EstadoVenta` (Pendiente → PendienteCobro → ParcialmentePagada → Pagada | Anulada) con múltiples pagadores (paciente/convenio); los cobros (`Cobro`, `DevolucionCobro`, `MovimientoCaja`) requieren un `TurnoCaja` abierto.
 - **Farmacia**: `Dispensacion` (PendientePago → Pagado → Entregado | Anulado) reserva stock al crear, lo descuenta al entregar y lo libera/restituye al anular, todo con transacciones explícitas (`ownsTransaction`).
-- **Almacenes**: existencias por almacén y partida/lote, kardex, `ReservaStock`; ajustes, bajas, consumos, transferencias e inventario físico generan `MovimientoInventario`.
+- **Almacenes**: existencias por almacén y partida/lote, kardex; ajustes, bajas, consumos, transferencias e inventario físico generan `MovimientoInventario`.
 - **Compras**: solicitud → cotización → orden → recepción → devolución a proveedor; la recepción alimenta inventario.
 - Los numeradores salen de `Parametros/Correlativo`.
 - Notificaciones en tiempo real por SignalR (`/hubs/notificaciones`, autenticado con la misma cookie).

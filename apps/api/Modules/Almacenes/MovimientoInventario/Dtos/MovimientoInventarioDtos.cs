@@ -9,6 +9,8 @@ public sealed record MovimientoInventarioDetalleRequest
     public required decimal Cantidad { get; init; }
     public decimal? CostoUnitario { get; init; }
     public int? PartidaInventarioId { get; init; }
+    public string? NumeroLote { get; init; }
+    public DateOnly? FechaVencimiento { get; init; }
 }
 
 public abstract record MovimientoInventarioRequest
@@ -39,6 +41,8 @@ public sealed record MovimientoInventarioDetalleResponse
     public decimal Cantidad { get; init; }
     public decimal? CostoUnitario { get; init; }
     public decimal CostoTotal { get; init; }
+    public string? NumeroLote { get; init; }
+    public DateOnly? FechaVencimiento { get; init; }
 }
 
 public sealed record MovimientoInventarioIntegracionRequest

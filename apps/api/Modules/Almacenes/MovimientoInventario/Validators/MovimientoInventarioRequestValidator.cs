@@ -57,6 +57,11 @@ public sealed class MovimientoInventarioDetalleRequestValidator
             .GreaterThanOrEqualTo(0)
             .WithMessage("El costo unitario del detalle no puede ser negativo.")
             .When(x => x.CostoUnitario.HasValue);
+
+        RuleFor(x => x.NumeroLote)
+            .MaximumLength(50)
+            .WithMessage("El número de lote no puede superar los 50 caracteres.")
+            .When(x => !string.IsNullOrWhiteSpace(x.NumeroLote));
     }
 }
 

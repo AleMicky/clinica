@@ -83,6 +83,7 @@ const REFERENCIA_SUGGESTIONS = [
 interface ProductMeta {
   codigo?: string;
   unidad?: string;
+  controlaVencimiento?: boolean;
 }
 
 function toLocalDateTimeInputValue(value?: string | Date | null): string {
@@ -166,6 +167,7 @@ interface DetalleRowProps {
   readonly canRemove: boolean;
   readonly isDuplicate: boolean;
   readonly meta?: ProductMeta;
+  readonly isEntrada: boolean;
   readonly onProductSelect: (prod: ProductoResponse | null) => void;
 }
 
@@ -178,6 +180,7 @@ function DetalleRow({
   canRemove,
   isDuplicate,
   meta,
+  isEntrada,
   onProductSelect,
 }: DetalleRowProps) {
   const detalle = useWatch({
@@ -257,6 +260,38 @@ function DetalleRow({
           className="h-6.5 text-xs font-mono text-center font-semibold px-1 shadow-2xs"
         />
       </td>
+
+      {/* Lote y vencimiento: solo en entradas */}
+      {isEntrada && (
+        <>
+          <td className="px-2 py-1 w-32">
+            <Input
+              {...register(`detalles.${index}.numeroLote`)}
+              placeholder="Lote"
+              maxLength={50}
+              className="h-6.5 text-xs font-mono px-1.5 shadow-2xs"
+            />
+          </td>
+          <td className="px-2 py-1 w-36">
+            <Input
+              type="date"
+              {...register(`detalles.${index}.fechaVencimiento`)}
+              aria-label="Fecha de vencimiento"
+              className={cn(
+                "h-6.5 text-xs px-1.5 shadow-2xs",
+                meta?.controlaVencimiento &&
+                  !detalle?.fechaVencimiento &&
+                  "border-amber-500/60"
+              )}
+            />
+            {meta?.controlaVencimiento && (
+              <span className="text-[9px] text-amber-600 dark:text-amber-400 font-semibold">
+                Requerido
+              </span>
+            )}
+          </td>
+        </>
+      )}
 
       {/* Costo Unitario */}
       <td className="px-2 py-1 w-28">
@@ -458,6 +493,8 @@ export function MovimientoInventarioFormDialog({
             d.costoUnitario !== null && d.costoUnitario !== undefined
               ? Number(d.costoUnitario)
               : 0,
+          numeroLote: d.numeroLote || "",
+          fechaVencimiento: d.fechaVencimiento || "",
         })),
       });
     } else {
@@ -477,6 +514,8 @@ export function MovimientoInventarioFormDialog({
             productoNombre: "",
             cantidad: 1,
             costoUnitario: 0,
+            numeroLote: "",
+            fechaVencimiento: "",
           },
         ],
       });
@@ -489,6 +528,8 @@ export function MovimientoInventarioFormDialog({
       productoNombre: "",
       cantidad: 1,
       costoUnitario: 0,
+      numeroLote: "",
+      fechaVencimiento: "",
     });
   };
 
@@ -500,6 +541,8 @@ export function MovimientoInventarioFormDialog({
         productoNombre: item.productoNombre,
         cantidad: item.cantidad,
         costoUnitario: item.costoUnitario,
+        numeroLote: item.numeroLote,
+        fechaVencimiento: item.fechaVencimiento,
       });
     }
   };
@@ -513,6 +556,8 @@ export function MovimientoInventarioFormDialog({
           productoNombre: "",
           cantidad: 1,
           costoUnitario: 0,
+          numeroLote: "",
+          fechaVencimiento: "",
         },
       ],
     }));
@@ -548,6 +593,7 @@ export function MovimientoInventarioFormDialog({
         [prod.id]: {
           codigo: prod.codigo,
           unidad: prod.unidadMedidaSimbolo || undefined,
+          controlaVencimiento: prod.controlaVencimiento,
         },
       }));
     } else {
@@ -607,6 +653,9 @@ export function MovimientoInventarioFormDialog({
           d.costoUnitario !== null && d.costoUnitario !== undefined
             ? Number(d.costoUnitario)
             : null,
+        // Lote y vencimiento solo existen en entradas; en una salida se descartan.
+        numeroLote: isEntrada ? d.numeroLote?.trim() || null : null,
+        fechaVencimiento: isEntrada ? d.fechaVencimiento || null : null,
       })),
     };
 
@@ -985,6 +1034,12 @@ export function MovimientoInventarioFormDialog({
                       <th className="px-2 py-1 w-8 text-center">#</th>
                       <th className="px-2 py-1 min-w-56">Producto *</th>
                       <th className="px-2 py-1 w-24 text-center">Cantidad *</th>
+                      {isEntrada && (
+                        <>
+                          <th className="px-2 py-1 w-32">Lote</th>
+                          <th className="px-2 py-1 w-36">Vencimiento</th>
+                        </>
+                      )}
                       <th className="px-2 py-1 w-28 text-right">Costo Unit. (Bs.)</th>
                       <th className="px-2 py-1 w-28 text-right">Subtotal (Bs.)</th>
                       <th className="px-1.5 py-1 w-14 text-center">
@@ -996,7 +1051,7 @@ export function MovimientoInventarioFormDialog({
                     {isEditing && isLoadingFull && !fullMovimiento ? (
                       <tr>
                         <td
-                          colSpan={6}
+                          colSpan={isEntrada ? 8 : 6}
                           className="px-3 py-6 text-center text-muted-foreground text-xs"
                         >
                           <div className="flex flex-col items-center justify-center gap-1.5">
@@ -1010,7 +1065,7 @@ export function MovimientoInventarioFormDialog({
                     ) : fields.length === 0 ? (
                       <tr>
                         <td
-                          colSpan={6}
+                          colSpan={isEntrada ? 8 : 6}
                           className="px-3 py-4 text-center text-muted-foreground text-xs"
                         >
                           <div className="flex flex-col items-center justify-center gap-1">
@@ -1050,6 +1105,7 @@ export function MovimientoInventarioFormDialog({
                             canRemove={fields.length > 1}
                             isDuplicate={isDup}
                             meta={meta}
+                            isEntrada={isEntrada}
                             onProductSelect={(prod) => handleProductSelect(idx, prod)}
                           />
                         );

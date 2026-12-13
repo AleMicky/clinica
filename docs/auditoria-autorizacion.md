@@ -2,8 +2,8 @@
 
 Generada leyendo `Modules/**/*Endpoints.cs` en `apps/api`. **Estado: implementado por opción de menú (`MenuCodes`, `RequireMenuAccess`). La tabla es el mapeo base; las listas exactas de lectura compartida entre módulos están en `Shared/Authorization/MenuCodes.cs` y en cada `*Endpoints.cs`.**
 
-- Endpoints totales: **457** en 64 grupos de rutas.
-- Protegidos solo con autenticación (cualquier usuario con sesión): **429**.
+- Endpoints totales: **448** en 63 grupos de rutas.
+- Protegidos solo con autenticación (cualquier usuario con sesión): **420**.
 - Con política `Administrador`: 23.
 
 ## Hallazgos clave
@@ -30,7 +30,6 @@ Generada leyendo `Modules/**/*Endpoints.cs` en `apps/api`. **Estado: implementad
 | Almacenes | `/movimientos-inventario` | 7 | 2 | 5 | Solo autenticado | MOVIMIENTOS_INVENTARIO |
 | Almacenes | `/partidas-inventario` | 5 | 2 | 3 | Solo autenticado | EXISTENCIAS_PARTIDAS |
 | Almacenes | `/productos` | 10 | 5 | 5 | Solo autenticado | PRODUCTOS, REPORTE_PRODUCTOS |
-| Almacenes | `/reservas-stock` | 9 | 2 | 7 | Solo autenticado | EXISTENCIAS, FARMACIA_DISPENSACIONES |
 | Almacenes | `/tipos-movimiento-inventario` | 5 | 2 | 3 | Solo autenticado | TIPOS_MOVIMIENTO |
 | Almacenes | `/transferencias-almacen` | 10 | 2 | 8 | Solo autenticado | TRANSFERENCIAS_ALMACEN |
 | Atención clínica | `/camas` | 3 | 1 | 2 | CAMAS | CAMAS (lectura también INTERNACION, EMERGENCIAS) |

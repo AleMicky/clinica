@@ -14,6 +14,9 @@ public sealed class MovimientoInventarioConfiguration
     {
         builder.ToTable("MovimientosInventario");
 
+        builder.Property(x => x.RowVersion)
+            .IsRowVersion();
+
         builder.Property(x => x.Numero)
             .HasMaxLength(20)
             .IsRequired();

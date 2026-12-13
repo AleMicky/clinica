@@ -18,6 +18,10 @@ public sealed class Existencia : AuditableEntity
 
     public decimal CostoPromedio { get; set; } = 0;
 
+    // Token de concurrencia: si dos usuarios modifican el mismo saldo a la vez, el segundo
+    // guardado falla (409) en lugar de pisar el cambio del primero.
+    public byte[] RowVersion { get; set; } = [];
+
     public decimal CantidadDisponible => Cantidad - CantidadReservada;
 
     public decimal ValorInventario => Cantidad * CostoPromedio;

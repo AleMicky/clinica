@@ -62,6 +62,8 @@ export interface MovimientoInventarioDetalleRequest {
   productoId: number;
   cantidad: number;
   costoUnitario?: number | null;
+  numeroLote?: string | null;
+  fechaVencimiento?: string | null;
 }
 
 export interface MovimientoInventarioRequest {
@@ -91,6 +93,8 @@ export interface MovimientoInventarioDetalleResponse {
   cantidad: number;
   costoUnitario?: number | null;
   costoTotal: number;
+  numeroLote?: string | null;
+  fechaVencimiento?: string | null;
 }
 
 export interface MovimientoInventarioResponse {

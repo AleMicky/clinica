@@ -23,135 +23,133 @@ public sealed class AlertasStockService(AppDbContext dbContext) : IAlertasStockS
         CancellationToken cancellationToken = default)
     {
         var hoy = DateOnly.FromDateTime(DateTime.UtcNow);
-        var fechaLimite = hoy.AddDays(diasVencimiento);
         var alertas = new List<AlertaStockResponse>();
 
-        // 1. Alertas de Sin Stock y Stock Bajo
-        if (!tipo.HasValue || tipo == TipoAlertaStock.SinStock || tipo == TipoAlertaStock.StockBajo)
+        if (!tipo.HasValue || tipo is TipoAlertaStock.SinStock or TipoAlertaStock.StockBajo)
+            alertas.AddRange(await ObtenerAlertasStockAsync(almacenId, tipo, cancellationToken));
+
+        if (!tipo.HasValue || tipo is TipoAlertaStock.ProximoVencer or TipoAlertaStock.Vencido)
+            alertas.AddRange(await ObtenerAlertasVencimientoAsync(
+                almacenId, tipo, hoy, hoy.AddDays(diasVencimiento), cancellationToken));
+
+        return alertas
+            .OrderBy(a => a.Tipo)
+            .ThenBy(a => a.DiasParaVencer ?? int.MaxValue)
+            .ThenBy(a => a.Producto)
+            .ToList();
+    }
+
+    // Solo se traen las existencias que cumplen la condición de alerta y solo las columnas
+    // que la respuesta necesita; el filtro corre en la base de datos, no en memoria.
+    private async Task<List<AlertaStockResponse>> ObtenerAlertasStockAsync(
+        int? almacenId, TipoAlertaStock? tipo, CancellationToken cancellationToken)
+    {
+        var query = dbContext.Existencias
+            .AsNoTracking()
+            .Where(e => e.Activo && e.Producto.Activo);
+
+        if (almacenId.HasValue)
+            query = query.Where(e => e.AlmacenId == almacenId.Value);
+
+        query = tipo switch
         {
-            var existenciasQuery = dbContext.Existencias
-                .AsNoTracking()
-                .Include(e => e.Almacen)
-                .Include(e => e.Producto)
-                .Where(e => e.Activo && e.Producto.Activo);
+            TipoAlertaStock.SinStock => query.Where(e => e.Cantidad - e.CantidadReservada <= 0),
+            TipoAlertaStock.StockBajo => query.Where(e =>
+                e.Cantidad - e.CantidadReservada > 0 &&
+                e.Producto.StockMinimo > 0 &&
+                e.Cantidad - e.CantidadReservada <= e.Producto.StockMinimo),
+            _ => query.Where(e =>
+                e.Cantidad - e.CantidadReservada <= 0 ||
+                (e.Producto.StockMinimo > 0 &&
+                 e.Cantidad - e.CantidadReservada <= e.Producto.StockMinimo))
+        };
 
-            if (almacenId.HasValue)
+        var filas = await query
+            .Select(e => new
             {
-                existenciasQuery = existenciasQuery.Where(e => e.AlmacenId == almacenId.Value);
-            }
+                e.AlmacenId,
+                e.ProductoId,
+                Producto = e.Producto.Nombre,
+                ProductoCodigo = e.Producto.Codigo,
+                AlmacenNombre = e.Almacen.Nombre,
+                e.Cantidad,
+                e.CantidadReservada,
+                e.Producto.StockMinimo
+            })
+            .ToListAsync(cancellationToken);
 
-            var existencias = await existenciasQuery.ToListAsync(cancellationToken);
-
-            foreach (var e in existencias)
+        return filas
+            .Select(f =>
             {
-                decimal disponible = e.Cantidad - e.CantidadReservada;
+                var disponible = f.Cantidad - f.CantidadReservada;
+                return new AlertaStockResponse(
+                    Tipo: disponible <= 0 ? TipoAlertaStock.SinStock : TipoAlertaStock.StockBajo,
+                    AlmacenId: f.AlmacenId,
+                    ProductoId: f.ProductoId,
+                    Producto: f.Producto,
+                    Cantidad: f.Cantidad,
+                    CantidadReservada: f.CantidadReservada,
+                    CantidadDisponible: disponible,
+                    StockMinimo: f.StockMinimo,
+                    FechaVencimiento: null,
+                    DiasParaVencer: null,
+                    AlmacenNombre: f.AlmacenNombre,
+                    ProductoCodigo: f.ProductoCodigo);
+            })
+            .ToList();
+    }
 
-                if ((!tipo.HasValue || tipo == TipoAlertaStock.SinStock) && disponible <= 0)
-                {
-                    alertas.Add(new AlertaStockResponse(
-                        Tipo: TipoAlertaStock.SinStock,
-                        AlmacenId: e.AlmacenId,
-                        ProductoId: e.ProductoId,
-                        Producto: e.Producto.Nombre,
-                        Cantidad: e.Cantidad,
-                        CantidadReservada: e.CantidadReservada,
-                        CantidadDisponible: disponible,
-                        StockMinimo: e.Producto.StockMinimo,
-                        FechaVencimiento: null,
-                        DiasParaVencer: null,
-                        AlmacenNombre: e.Almacen?.Nombre,
-                        ProductoCodigo: e.Producto.Codigo
-                    ));
-                }
-                else if ((!tipo.HasValue || tipo == TipoAlertaStock.StockBajo) &&
-                         disponible > 0 &&
-                         e.Producto.StockMinimo > 0 &&
-                         disponible <= e.Producto.StockMinimo)
-                {
-                    alertas.Add(new AlertaStockResponse(
-                        Tipo: TipoAlertaStock.StockBajo,
-                        AlmacenId: e.AlmacenId,
-                        ProductoId: e.ProductoId,
-                        Producto: e.Producto.Nombre,
-                        Cantidad: e.Cantidad,
-                        CantidadReservada: e.CantidadReservada,
-                        CantidadDisponible: disponible,
-                        StockMinimo: e.Producto.StockMinimo,
-                        FechaVencimiento: null,
-                        DiasParaVencer: null,
-                        AlmacenNombre: e.Almacen?.Nombre,
-                        ProductoCodigo: e.Producto.Codigo
-                    ));
-                }
-            }
-        }
+    private async Task<List<AlertaStockResponse>> ObtenerAlertasVencimientoAsync(
+        int? almacenId, TipoAlertaStock? tipo, DateOnly hoy, DateOnly fechaLimite,
+        CancellationToken cancellationToken)
+    {
+        var query = dbContext.ExistenciasPartidas
+            .AsNoTracking()
+            .Where(ep => ep.Activo &&
+                         ep.Cantidad > ep.CantidadReservada &&
+                         ep.PartidaInventario.FechaVencimiento != null);
 
-        // 2. Alertas de Vencimiento (Próximo a Vencer y Vencido)
-        if (!tipo.HasValue || tipo == TipoAlertaStock.ProximoVencer || tipo == TipoAlertaStock.Vencido)
+        if (almacenId.HasValue)
+            query = query.Where(ep => ep.Existencia.AlmacenId == almacenId.Value);
+
+        query = tipo switch
         {
-            var partidasQuery = dbContext.ExistenciasPartidas
-                .AsNoTracking()
-                .Include(ep => ep.PartidaInventario)
-                .Include(ep => ep.Existencia)
-                    .ThenInclude(e => e.Almacen)
-                .Include(ep => ep.Existencia)
-                    .ThenInclude(e => e.Producto)
-                .Where(ep => ep.Activo &&
-                             ep.Cantidad > ep.CantidadReservada &&
-                             ep.PartidaInventario.FechaVencimiento != null);
+            TipoAlertaStock.Vencido => query.Where(ep => ep.PartidaInventario.FechaVencimiento < hoy),
+            TipoAlertaStock.ProximoVencer => query.Where(ep =>
+                ep.PartidaInventario.FechaVencimiento >= hoy &&
+                ep.PartidaInventario.FechaVencimiento <= fechaLimite),
+            _ => query.Where(ep => ep.PartidaInventario.FechaVencimiento <= fechaLimite)
+        };
 
-            if (almacenId.HasValue)
+        var filas = await query
+            .Select(ep => new
             {
-                partidasQuery = partidasQuery.Where(ep => ep.Existencia.AlmacenId == almacenId.Value);
-            }
+                ep.Existencia.AlmacenId,
+                ep.Existencia.ProductoId,
+                Producto = ep.Existencia.Producto.Nombre,
+                ProductoCodigo = ep.Existencia.Producto.Codigo,
+                AlmacenNombre = ep.Existencia.Almacen.Nombre,
+                ep.Existencia.Producto.StockMinimo,
+                ep.Cantidad,
+                ep.CantidadReservada,
+                Vencimiento = ep.PartidaInventario.FechaVencimiento!.Value
+            })
+            .ToListAsync(cancellationToken);
 
-            var partidas = await partidasQuery.ToListAsync(cancellationToken);
-
-            foreach (var p in partidas)
-            {
-                var fVenc = p.PartidaInventario.FechaVencimiento!.Value;
-                int dias = fVenc.DayNumber - hoy.DayNumber;
-                decimal disponible = p.Cantidad - p.CantidadReservada;
-
-                if ((!tipo.HasValue || tipo == TipoAlertaStock.Vencido) && fVenc < hoy)
-                {
-                    alertas.Add(new AlertaStockResponse(
-                        Tipo: TipoAlertaStock.Vencido,
-                        AlmacenId: p.Existencia.AlmacenId,
-                        ProductoId: p.Existencia.ProductoId,
-                        Producto: p.Existencia.Producto?.Nombre ?? "N/A",
-                        Cantidad: p.Cantidad,
-                        CantidadReservada: p.CantidadReservada,
-                        CantidadDisponible: disponible,
-                        StockMinimo: p.Existencia.Producto?.StockMinimo,
-                        FechaVencimiento: fVenc,
-                        DiasParaVencer: dias,
-                        AlmacenNombre: p.Existencia.Almacen?.Nombre,
-                        ProductoCodigo: p.Existencia.Producto?.Codigo
-                    ));
-                }
-                else if ((!tipo.HasValue || tipo == TipoAlertaStock.ProximoVencer) &&
-                         fVenc >= hoy &&
-                         fVenc <= fechaLimite)
-                {
-                    alertas.Add(new AlertaStockResponse(
-                        Tipo: TipoAlertaStock.ProximoVencer,
-                        AlmacenId: p.Existencia.AlmacenId,
-                        ProductoId: p.Existencia.ProductoId,
-                        Producto: p.Existencia.Producto?.Nombre ?? "N/A",
-                        Cantidad: p.Cantidad,
-                        CantidadReservada: p.CantidadReservada,
-                        CantidadDisponible: disponible,
-                        StockMinimo: p.Existencia.Producto?.StockMinimo,
-                        FechaVencimiento: fVenc,
-                        DiasParaVencer: dias,
-                        AlmacenNombre: p.Existencia.Almacen?.Nombre,
-                        ProductoCodigo: p.Existencia.Producto?.Codigo
-                    ));
-                }
-            }
-        }
-
-        return alertas.OrderBy(a => a.Tipo).ThenBy(a => a.DiasParaVencer ?? int.MaxValue).ToList();
+        return filas
+            .Select(f => new AlertaStockResponse(
+                Tipo: f.Vencimiento < hoy ? TipoAlertaStock.Vencido : TipoAlertaStock.ProximoVencer,
+                AlmacenId: f.AlmacenId,
+                ProductoId: f.ProductoId,
+                Producto: f.Producto,
+                Cantidad: f.Cantidad,
+                CantidadReservada: f.CantidadReservada,
+                CantidadDisponible: f.Cantidad - f.CantidadReservada,
+                StockMinimo: f.StockMinimo,
+                FechaVencimiento: f.Vencimiento,
+                DiasParaVencer: f.Vencimiento.DayNumber - hoy.DayNumber,
+                AlmacenNombre: f.AlmacenNombre,
+                ProductoCodigo: f.ProductoCodigo))
+            .ToList();
     }
 }

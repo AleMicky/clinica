@@ -1,6 +1,7 @@
 using Clinica.Api.Shared.Exceptions;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using System.Text.Json;
 
 namespace Clinica.Api.Shared.Middleware;
@@ -20,7 +21,8 @@ public sealed class GlobalExceptionHandler(
             or ValidationException
             or BadHttpRequestException
             or JsonException
-            or UnauthorizedAccessException;
+            or UnauthorizedAccessException
+            or DbUpdateConcurrencyException;
 
         if (isClientError)
         {
@@ -75,6 +77,13 @@ public sealed class GlobalExceptionHandler(
                 Status = StatusCodes.Status400BadRequest,
                 Title = "Error de formato JSON",
                 Detail = jsonException.Message
+            },
+
+            DbUpdateConcurrencyException => new ProblemDetails
+            {
+                Status = StatusCodes.Status409Conflict,
+                Title = "Conflicto de concurrencia",
+                Detail = "Otro usuario modificó este registro mientras lo procesabas. Recarga e inténtalo de nuevo."
             },
 
             UnauthorizedAccessException unauthorized => new ProblemDetails
