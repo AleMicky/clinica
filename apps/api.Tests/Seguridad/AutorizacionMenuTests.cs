@@ -245,4 +245,38 @@ public sealed class AutorizacionMenuTests : IDisposable
 
         Assert.Empty(sinProteger);
     }
+
+    /// <summary>Devolver dinero mueve la caja: un rol solo de reportes puede ver las devoluciones, no crearlas ni anularlas.</summary>
+    [Fact]
+    public void Las_devoluciones_de_cobro_solo_se_escriben_con_la_opcion_de_cobros()
+    {
+        var builder = WebApplication.CreateBuilder();
+        builder.Services.AddRouting();
+        builder.Services.AddAuthorization();
+        builder.Services.AddShared();
+        builder.Services.AddModules();
+        var app = builder.Build();
+        app.MapModules();
+
+        var endpoints = ((IEndpointRouteBuilder)app).DataSources
+            .SelectMany(d => d.Endpoints)
+            .OfType<RouteEndpoint>()
+            .Where(e => (e.RoutePattern.RawText ?? "").StartsWith("/api/v1/devoluciones-cobro"))
+            .ToList();
+
+        string? PoliticaDe(RouteEndpoint e) =>
+            e.Metadata.GetOrderedMetadata<IAuthorizeData>().Select(a => a.Policy).LastOrDefault();
+
+        var escrituraEsperada = MenuAccessPolicies.NameFor([MenuCodes.Cobros]);
+        var lecturaEsperada = MenuAccessPolicies.NameFor([MenuCodes.Cobros, MenuCodes.ReportesCobros]);
+
+        var escrituras = endpoints.Where(e =>
+            !(e.Metadata.GetMetadata<IHttpMethodMetadata>()?.HttpMethods ?? []).All(m => HttpMethods.IsGet(m)));
+        var lecturas = endpoints.Except(escrituras);
+
+        Assert.NotEmpty(escrituras);
+        Assert.NotEmpty(lecturas);
+        Assert.All(escrituras, e => Assert.Equal(escrituraEsperada, PoliticaDe(e)));
+        Assert.All(lecturas, e => Assert.Equal(lecturaEsperada, PoliticaDe(e)));
+    }
 }

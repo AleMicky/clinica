@@ -38,7 +38,7 @@ Generada leyendo `Modules/**/*Endpoints.cs` en `apps/api`. **Estado: implementad
 | Cajas | `/arqueos-caja` | 4 | 3 | 1 | Solo autenticado | ARQUEOS_CIERRES (lectura también REPORTES_COBROS, LIQUIDACIONES) |
 | Cajas | `/cajas` | 6 | 2 | 4 | Solo autenticado | PUNTOS_CAJA |
 | Cajas | `/cobros` | 7 | 4 | 3 | Solo autenticado | COBROS, REPORTES_COBROS (lectura también LIQUIDACIONES) |
-| Cajas | `/devoluciones-cobro` | 4 | 2 | 2 | Solo autenticado | COBROS |
+| Cajas | `/devoluciones-cobro` | 4 | 2 | 2 | Solo autenticado | COBROS (lectura también REPORTES_COBROS) |
 | Cajas | `/liquidaciones` | 6 | 3 | 3 | LIQUIDACIONES | LIQUIDACIONES |
 | Cajas | `/movimientos-caja` | 6 | 4 | 2 | Solo autenticado | MOVIMIENTOS_CAJA, REPORTES_MOVIMIENTOS (lectura también LIQUIDACIONES) |
 | Cajas | `/movimientos-caja/conceptos` | 5 | 2 | 3 | Solo autenticado | TIPOS_MOVIMIENTO_CAJA |

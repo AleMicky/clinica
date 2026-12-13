@@ -1,4 +1,5 @@
 using Clinica.Api.Data;
+using Clinica.Api.Modules.Cajas.ArqueoCaja.Services;
 using Clinica.Api.Modules.Cajas.Cobro.Enums;
 using Clinica.Api.Modules.Cajas.Cobro.Services;
 using Clinica.Api.Modules.Cajas.DevolucionCobro.Dtos;
@@ -27,7 +28,8 @@ public sealed class DevolucionCobroService(
     AppDbContext dbContext,
     ICorrelativoService correlativoService,
     CobroEfectos efectos,
-    MovimientoCajaConsulta movimientoConsulta
+    MovimientoCajaConsulta movimientoConsulta,
+    ArqueoCajaResumen arqueoResumen
 ) : IDevolucionCobroService
 {
     private AppDbContext DbContext { get; } = dbContext;
@@ -106,11 +108,11 @@ public sealed class DevolucionCobroService(
 
         var turno = await ObtenerTurnoAbiertoDelUsuarioAsync(cancellationToken);
 
-        var existeMetodo = await DbContext
+        var metodoPago = await DbContext
             .Set<Clinica.Api.Modules.Parametros.MetodoPago.Entity.MetodoPago>()
-            .AnyAsync(x => x.Id == request.MetodoPagoId && x.Activo, cancellationToken);
-        if (!existeMetodo)
-            throw new NotFoundException("MetodoPago", request.MetodoPagoId);
+            .AsNoTracking()
+            .FirstOrDefaultAsync(x => x.Id == request.MetodoPagoId && x.Activo, cancellationToken)
+            ?? throw new NotFoundException("MetodoPago", request.MetodoPagoId);
 
         var existeMoneda = await DbContext
             .Set<Clinica.Api.Modules.Parametros.Moneda.Entity.Moneda>()
@@ -150,6 +152,22 @@ public sealed class DevolucionCobroService(
         {
             throw new ConflictException(
                 $"La devolución ({monto:N2}) supera lo que queda por devolver de este cobro con ese método de pago ({restanteMonto:N2}).");
+        }
+
+        // El efectivo que se entrega sale de la caja de este turno: si no lo hay, la caja quedaría en
+        // negativo y el arqueo no cuadraría. Las demás formas de pago no pasan por el cajón.
+        if (metodoPago.Codigo == "EFECTIVO")
+        {
+            var resumen = await arqueoResumen.ObtenerResumenAsync(turno.Id, cancellationToken);
+            var disponible = resumen.Detalles
+                .Where(d => d.MetodoPagoId == metodoPago.Id && d.MonedaId == request.MonedaId)
+                .Sum(d => d.MontoEsperado);
+
+            if (monto > disponible)
+            {
+                throw new ConflictException(
+                    $"La devolución en efectivo ({monto:N2}) supera el efectivo disponible en su caja ({disponible:N2}).");
+            }
         }
 
         // Se devuelve al tipo de cambio del pago original; devolver todo lo restante cierra sin residuo.

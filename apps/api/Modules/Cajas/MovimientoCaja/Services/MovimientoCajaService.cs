@@ -106,6 +106,8 @@ public sealed class MovimientoCajaService(
         RegistrarMovimientoCajaRequest request,
         CancellationToken cancellationToken = default)
     {
+        await using var transaction = await IniciarTransaccionAsync(cancellationToken);
+
         var turno = await ObtenerTurnoAsync(
             request.TurnoCajaId,
             cancellationToken);
@@ -199,6 +201,9 @@ public sealed class MovimientoCajaService(
         await DbContext.SaveChangesAsync(
             cancellationToken);
 
+        if (transaction is not null)
+            await transaction.CommitAsync(cancellationToken);
+
         return await ObtenerAsync(
             entity.Id,
             cancellationToken);
@@ -212,6 +217,8 @@ public sealed class MovimientoCajaService(
         int id,
         CancellationToken cancellationToken = default)
     {
+        await using var transaction = await IniciarTransaccionAsync(cancellationToken);
+
         var entity = await Entities
             .Include(x => x.TurnoCaja)
             .FirstOrDefaultAsync(
@@ -259,6 +266,22 @@ public sealed class MovimientoCajaService(
 
         entity.Activo = false;
         await DbContext.SaveChangesAsync(cancellationToken);
+
+        if (transaction is not null)
+            await transaction.CommitAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// Serializable: el chequeo de efectivo disponible y el guardado deben ser atómicos, o dos egresos
+    /// simultáneos pasarían los dos la validación y dejarían la caja en negativo.
+    /// </summary>
+    private async Task<Microsoft.EntityFrameworkCore.Storage.IDbContextTransaction?> IniciarTransaccionAsync(
+        CancellationToken cancellationToken)
+    {
+        return DbContext.Database.CurrentTransaction is null
+            ? await DbContext.Database.BeginTransactionAsync(
+                System.Data.IsolationLevel.Serializable, cancellationToken)
+            : null;
     }
 
     /// <summary>Efectivo esperado en la caja (por moneda) frente al importe que se va a sacar.</summary>

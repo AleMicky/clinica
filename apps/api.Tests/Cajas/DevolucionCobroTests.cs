@@ -8,6 +8,7 @@ using Clinica.Api.Modules.Cajas.DevolucionCobro.Services;
 using Clinica.Api.Modules.Cajas.MovimientoCaja.Dtos;
 using Clinica.Api.Modules.Cajas.MovimientoCaja.Services;
 using Clinica.Api.Modules.Cajas.TurnoCaja.Dtos;
+using Clinica.Api.Modules.Cajas.TurnoCaja.Entity;
 using Clinica.Api.Modules.Cajas.TurnoCaja.Services;
 using Clinica.Api.Modules.Ventas.Venta.Dtos;
 using Clinica.Api.Modules.Ventas.Venta.Entity;
@@ -175,6 +176,63 @@ public sealed class DevolucionCobroTests : IDisposable
 
         await Assert.ThrowsAsync<ConflictException>(() =>
             _app.Get<ICobroService>().AnularAsync(c.CobroId, new AnularCobroRequest { MotivoAnulacion = "error" }));
+    }
+
+    /// <summary>Cierra el turno por fuera del flujo normal y abre otro de la misma cajera con ese fondo.</summary>
+    private async Task AbrirTurnoNuevoAsync(EscenarioClinica e, decimal montoInicial)
+    {
+        var viejo = await _app.Db.TurnosCaja.SingleAsync(t => t.Id == e.TurnoId!.Value);
+        viejo.Estado = EstadoTurnoCaja.Cerrado;
+        viejo.FechaHoraCierre = DateTime.UtcNow;
+        _app.Db.TurnosCaja.Add(new TurnoCaja
+        {
+            CajaId = e.CajaId,
+            EmpleadoId = e.EmpleadoId,
+            FechaHoraApertura = DateTime.UtcNow,
+            MontoInicial = montoInicial,
+            Estado = EstadoTurnoCaja.Abierto
+        });
+        await _app.Db.SaveChangesAsync();
+    }
+
+    [Fact]
+    public async Task Una_devolucion_en_efectivo_no_puede_superar_el_efectivo_del_turno_que_devuelve()
+    {
+        var e = await EscenarioClinica.CrearAsync(_app);
+        var c = await CobrarAsync(e, 500m);
+        await AbrirTurnoNuevoAsync(e, montoInicial: 0m);
+
+        var error = await Assert.ThrowsAsync<ConflictException>(() => DevolverAsync(e, c.CobroId, 500m));
+        Assert.Contains("efectivo disponible", error.Message);
+    }
+
+    [Fact]
+    public async Task Con_fondo_suficiente_en_el_turno_nuevo_se_devuelve_un_cobro_de_un_turno_cerrado()
+    {
+        var e = await EscenarioClinica.CrearAsync(_app);
+        var c = await CobrarAsync(e, 500m);
+        await AbrirTurnoNuevoAsync(e, montoInicial: 600m);
+
+        var dev = await DevolverAsync(e, c.CobroId, 500m);
+
+        Assert.Equal(500m, dev.Monto);
+        Assert.NotEqual(e.TurnoId, dev.TurnoCaja!.Id);
+    }
+
+    [Fact]
+    public async Task Una_devolucion_por_un_metodo_que_no_es_efectivo_no_depende_del_efectivo_de_la_caja()
+    {
+        var e = await EscenarioClinica.CrearAsync(_app);
+        var creado = await GenerarCobroAsync(e, 200m);
+        await _app.Get<ICobroService>().ConfirmarAsync(creado.CobroId, new ConfirmarCobroRequest
+        {
+            Detalles = [new CobroDetalleRequest { MetodoPagoId = e.TarjetaId, MonedaId = e.MonedaId, Monto = 200m }]
+        });
+        await AbrirTurnoNuevoAsync(e, montoInicial: 0m);
+
+        var dev = await DevolverAsync(e, creado.CobroId, 200m, e.TarjetaId);
+
+        Assert.Equal(200m, dev.Monto);
     }
 
     // =====================================================

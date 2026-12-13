@@ -16,7 +16,7 @@ public static class DevolucionCobroEndpoints
             .MapGroup("/devoluciones-cobro")
             .WithTags("Devoluciones de Cobro")
             .RequireAuthorization()
-            .RequireMenuAccess([MenuCodes.Cobros, MenuCodes.ReportesCobros]);
+            .RequireMenuAccess([MenuCodes.Cobros], [MenuCodes.Cobros, MenuCodes.ReportesCobros]);
 
         group.MapGet("/", ListarAsync).WithName("ListarDevolucionesCobro");
         group.MapGet("/{id:int}", ObtenerAsync).WithName("ObtenerDevolucionCobro");
