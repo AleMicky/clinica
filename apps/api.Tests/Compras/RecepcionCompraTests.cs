@@ -201,4 +201,93 @@ public sealed class RecepcionCompraTests : IDisposable
             creada.Id,
             new AnularRecepcionCompraRequest { MotivoAnulacion = "Prueba" }));
     }
+
+    private static CreateRecepcionCompraRequest RecepcionConLote(
+        Escenario e, decimal cantidad, string? lote, DateOnly? vencimiento) =>
+        Recepcion(e, cantidad) with
+        {
+            Detalles =
+            [
+                new RecepcionCompraDetalleRequest
+                {
+                    OrdenCompraDetalleId = e.OrdenDetalleId,
+                    CantidadRecibida = cantidad,
+                    PrecioUnitario = 5m,
+                    NumeroLote = lote,
+                    FechaVencimiento = vencimiento
+                }
+            ]
+        };
+
+    private static DateOnly EnDias(int dias) => DateOnly.FromDateTime(DateTime.UtcNow).AddDays(dias);
+
+    [Fact]
+    public async Task Confirmar_con_lote_y_vencimiento_crea_la_partida_con_esos_datos()
+    {
+        var e = await CrearEscenarioAsync();
+        var service = _app.Get<IRecepcionCompraService>();
+
+        var creada = await service.CrearAsync(RecepcionConLote(e, 10, "L-2026-01", EnDias(180)));
+        var confirmada = await service.ConfirmarAsync(creada.Id);
+
+        var partida = await _app.Db.PartidasInventario.SingleAsync();
+        Assert.Equal("L-2026-01", partida.NumeroPartida);
+        Assert.Equal(EnDias(180), partida.FechaVencimiento);
+        Assert.Equal("L-2026-01", confirmada.Detalles.Single().NumeroLote);
+        Assert.Equal(EnDias(180), confirmada.Detalles.Single().FechaVencimiento);
+    }
+
+    [Fact]
+    public async Task Un_producto_que_controla_vencimiento_exige_la_fecha_al_recibir()
+    {
+        var e = await CrearEscenarioAsync();
+        var producto = await _app.Db.Productos.SingleAsync();
+        producto.ControlaVencimiento = true;
+        await _app.Db.SaveChangesAsync();
+        var service = _app.Get<IRecepcionCompraService>();
+
+        await Assert.ThrowsAsync<BusinessException>(() =>
+            service.CrearAsync(RecepcionConLote(e, 10, "L-1", null)));
+
+        var ok = await service.CrearAsync(RecepcionConLote(e, 10, "L-1", EnDias(30)));
+        Assert.Equal(EstadoRecepcionCompra.Borrador, ok.Estado);
+    }
+
+    [Fact]
+    public async Task Un_borrador_sin_fecha_de_producto_que_controla_vencimiento_no_se_confirma()
+    {
+        var e = await CrearEscenarioAsync();
+        var service = _app.Get<IRecepcionCompraService>();
+        // Borrador creado antes de que el producto controlara vencimiento.
+        var creada = await service.CrearAsync(Recepcion(e, 10));
+        var producto = await _app.Db.Productos.SingleAsync();
+        producto.ControlaVencimiento = true;
+        await _app.Db.SaveChangesAsync();
+
+        await Assert.ThrowsAsync<BusinessException>(() => service.ConfirmarAsync(creada.Id));
+        Assert.Equal(0m, await StockAsync(e));
+    }
+
+    [Fact]
+    public async Task No_se_recibe_mercaderia_ya_vencida()
+    {
+        var e = await CrearEscenarioAsync();
+
+        await Assert.ThrowsAsync<BusinessException>(() =>
+            _app.Get<IRecepcionCompraService>().CrearAsync(RecepcionConLote(e, 10, "L-1", EnDias(-1))));
+    }
+
+    [Fact]
+    public async Task Anular_la_recepcion_con_lote_quita_su_stock_de_la_partida()
+    {
+        var e = await CrearEscenarioAsync();
+        var service = _app.Get<IRecepcionCompraService>();
+        var creada = await service.CrearAsync(RecepcionConLote(e, 10, "L-2026-01", EnDias(180)));
+        await service.ConfirmarAsync(creada.Id);
+
+        await service.AnularAsync(creada.Id, new AnularRecepcionCompraRequest { MotivoAnulacion = "Devuelto" });
+
+        Assert.Equal(0m, await StockAsync(e));
+        Assert.Equal(0m, await _app.Db.ExistenciasPartidas.Select(x => x.Cantidad).SingleAsync());
+    }
 }

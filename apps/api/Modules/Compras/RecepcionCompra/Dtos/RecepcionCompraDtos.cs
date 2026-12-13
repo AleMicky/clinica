@@ -8,6 +8,8 @@ public sealed record RecepcionCompraDetalleRequest
     public required int OrdenCompraDetalleId { get; init; }
     public required decimal CantidadRecibida { get; init; }
     public required decimal PrecioUnitario { get; init; }
+    public string? NumeroLote { get; init; }
+    public DateOnly? FechaVencimiento { get; init; }
     public string? Observacion { get; init; }
 }
 
@@ -41,6 +43,8 @@ public sealed record RecepcionCompraDetalleResponse
     public string? ProductoCodigo { get; init; }
     public decimal CantidadRecibida { get; init; }
     public decimal PrecioUnitario { get; init; }
+    public string? NumeroLote { get; init; }
+    public DateOnly? FechaVencimiento { get; init; }
     public string? Observacion { get; init; }
 }
 

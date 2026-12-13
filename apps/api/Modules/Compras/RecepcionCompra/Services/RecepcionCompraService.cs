@@ -325,12 +325,19 @@ public sealed class RecepcionCompraService(
             throw new BusinessException("La recepción debe tener al menos un detalle con cantidad.");
         }
 
+        // Un borrador anterior a lote/vencimiento debe completarse antes de confirmarse.
+        await ValidarVencimientosAsync(
+            detallesActivos.Select(x => (x.ProductoId, x.FechaVencimiento)),
+            cancellationToken);
+
         var detallesMovimiento = detallesActivos
             .Select(x => new MovimientoInventarioDetalleRequest
             {
                 ProductoId = x.ProductoId,
                 Cantidad = x.CantidadRecibida,
-                CostoUnitario = x.PrecioUnitario
+                CostoUnitario = x.PrecioUnitario,
+                NumeroLote = x.NumeroLote,
+                FechaVencimiento = x.FechaVencimiento
             })
             .ToList();
 
@@ -533,6 +540,39 @@ public sealed class RecepcionCompraService(
                     $"La cantidad a recibir ({detalle.CantidadRecibida}) supera la cantidad pendiente ({pendiente}) del ítem en la orden de compra.");
             }
         }
+
+        await ValidarVencimientosAsync(
+            detalles.Select(d => (
+                ordenDetalles.First(o => o.Id == d.OrdenCompraDetalleId).ProductoId,
+                d.FechaVencimiento)),
+            cancellationToken);
+    }
+
+    /// <summary>
+    /// Un producto que controla vencimiento no puede ingresar sin fecha: sin ella FEFO y las
+    /// alertas de vencimiento no funcionan. Tampoco se recibe mercadería ya vencida.
+    /// </summary>
+    private async Task ValidarVencimientosAsync(
+        IEnumerable<(int ProductoId, DateOnly? FechaVencimiento)> items,
+        CancellationToken cancellationToken)
+    {
+        var lista = items.ToList();
+        var hoy = DateOnly.FromDateTime(DateTime.UtcNow);
+        var productoIds = lista.Select(x => x.ProductoId).Distinct().ToList();
+        var controlan = await dbContext.Productos
+            .Where(p => productoIds.Contains(p.Id) && p.ControlaVencimiento)
+            .Select(p => p.Id)
+            .ToListAsync(cancellationToken);
+
+        foreach (var (productoId, vencimiento) in lista)
+        {
+            if (vencimiento.HasValue && vencimiento.Value < hoy)
+                throw new BusinessException("No se puede recibir mercadería ya vencida.");
+
+            if (controlan.Contains(productoId) && !vencimiento.HasValue)
+                throw new BusinessException(
+                    "El producto controla vencimiento: indica la fecha de vencimiento del ítem recibido.");
+        }
     }
 
     private static RecepcionCompraDetalleEntity CrearDetalle(
@@ -545,6 +585,8 @@ public sealed class RecepcionCompraService(
             ProductoId = ordenDetalle.ProductoId,
             CantidadRecibida = request.CantidadRecibida,
             PrecioUnitario = request.PrecioUnitario,
+            NumeroLote = Limpiar(request.NumeroLote),
+            FechaVencimiento = request.FechaVencimiento,
             Observacion = Limpiar(request.Observacion)
         };
     }

@@ -62,6 +62,11 @@ public sealed class RecepcionCompraDetalleRequestValidator
             .GreaterThanOrEqualTo(0)
             .WithMessage("El precio unitario no puede ser negativo.");
 
+        RuleFor(x => x.NumeroLote)
+            .MaximumLength(50)
+            .WithMessage("El número de lote no puede superar los 50 caracteres.")
+            .When(x => !string.IsNullOrWhiteSpace(x.NumeroLote));
+
         RuleFor(x => x.Observacion)
             .MaximumLength(250)
             .WithMessage("La observación del detalle no puede superar los 250 caracteres.")

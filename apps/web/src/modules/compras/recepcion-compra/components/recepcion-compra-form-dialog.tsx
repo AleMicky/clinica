@@ -116,6 +116,8 @@ export function RecepcionCompraFormDialog({
             productoCodigo: d.productoCodigo || "",
             cantidadRecibida: Number(d.cantidadRecibida),
             precioUnitario: Number(d.precioUnitario),
+            numeroLote: d.numeroLote || "",
+            fechaVencimiento: d.fechaVencimiento || "",
             observacion: d.observacion || "",
           })),
         });
@@ -177,6 +179,8 @@ export function RecepcionCompraFormDialog({
           productoId: Number(d.productoId),
           cantidadRecibida: Number(d.cantidadRecibida),
           precioUnitario: Number(d.precioUnitario),
+          numeroLote: d.numeroLote?.trim() || null,
+          fechaVencimiento: d.fechaVencimiento || null,
           observacion: d.observacion ? d.observacion.trim() : null,
         })),
       };
@@ -477,6 +481,8 @@ export function RecepcionCompraFormDialog({
                     <th className="px-2.5 py-1.5 min-w-[200px]">Producto *</th>
                     <th className="px-2.5 py-1.5 w-24 text-center">Cant. Recibida *</th>
                     <th className="px-2.5 py-1.5 w-24 text-center">Precio Unit.</th>
+                    <th className="px-2.5 py-1.5 w-32">Lote</th>
+                    <th className="px-2.5 py-1.5 w-36">Vencimiento</th>
                     <th className="px-2.5 py-1.5 min-w-[140px]">Nota</th>
                     <th className="px-2 py-1.5 w-8 text-center"></th>
                   </tr>
@@ -485,7 +491,7 @@ export function RecepcionCompraFormDialog({
                   {fields.length === 0 ? (
                     <tr>
                       <td
-                        colSpan={6}
+                        colSpan={8}
                         className="px-3 py-6 text-center text-muted-foreground text-xs"
                       >
                         <div className="flex flex-col items-center justify-center gap-1.5 py-2">
@@ -583,6 +589,23 @@ export function RecepcionCompraFormDialog({
                           <td className="px-2.5 py-1">
                             <Input
                               type="text"
+                              placeholder="Lote"
+                              maxLength={50}
+                              {...register(`detalles.${idx}.numeroLote`)}
+                              className="h-7 text-xs font-mono"
+                            />
+                          </td>
+                          <td className="px-2.5 py-1">
+                            <Input
+                              type="date"
+                              aria-label="Fecha de vencimiento"
+                              {...register(`detalles.${idx}.fechaVencimiento`)}
+                              className="h-7 text-xs"
+                            />
+                          </td>
+                          <td className="px-2.5 py-1">
+                            <Input
+                              type="text"
                               placeholder="Nota..."
                               {...register(`detalles.${idx}.observacion`)}
                               className="h-7 text-xs"
@@ -621,7 +644,7 @@ export function RecepcionCompraFormDialog({
                           maximumFractionDigits: 2,
                         })}
                       </td>
-                      <td colSpan={3}></td>
+                      <td colSpan={5}></td>
                     </tr>
                   </tfoot>
                 )}

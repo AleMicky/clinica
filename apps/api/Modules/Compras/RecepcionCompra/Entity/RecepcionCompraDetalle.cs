@@ -19,5 +19,9 @@ public sealed class RecepcionCompraDetalle : AuditableEntity
 
     public decimal PrecioUnitario { get; set; }
 
+    // Lote y vencimiento con los que ingresa la mercadería: crean la partida de inventario.
+    public string? NumeroLote { get; set; }
+    public DateOnly? FechaVencimiento { get; set; }
+
     public string? Observacion { get; set; }
 }

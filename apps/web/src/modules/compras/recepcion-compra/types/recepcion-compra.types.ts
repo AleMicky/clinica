@@ -47,6 +47,8 @@ export interface RecepcionCompraDetalleRequest {
   ordenCompraDetalleId: number;
   cantidadRecibida: number;
   precioUnitario: number;
+  numeroLote?: string | null;
+  fechaVencimiento?: string | null;
   observacion?: string | null;
 }
 
@@ -76,6 +78,8 @@ export interface RecepcionCompraDetalleResponse {
   productoCodigo?: string | null;
   cantidadRecibida: number;
   precioUnitario: number;
+  numeroLote?: string | null;
+  fechaVencimiento?: string | null;
   observacion?: string | null;
 }
 

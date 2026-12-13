@@ -7,6 +7,8 @@ export const recepcionCompraDetalleSchema = z.object({
   productoCodigo: z.string().optional(),
   cantidadRecibida: z.number().positive("La cantidad debe ser mayor a 0"),
   precioUnitario: z.number().min(0, "El precio no puede ser negativo"),
+  numeroLote: z.string().trim().max(50, "Máximo 50 caracteres").nullable().optional(),
+  fechaVencimiento: z.string().nullable().optional(),
   observacion: z.string().trim().max(250, "Máximo 250 caracteres").nullable().optional(),
 });
 

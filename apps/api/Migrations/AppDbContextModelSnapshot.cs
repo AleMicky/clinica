@@ -2958,9 +2958,16 @@ namespace Clinica.Api.Migrations
                     b.Property<DateTime?>("FechaModificacion")
                         .HasColumnType("datetime2");
 
+                    b.Property<DateOnly?>("FechaVencimiento")
+                        .HasColumnType("date");
+
                     b.Property<string>("ModificadoPor")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("NumeroLote")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("Observacion")
                         .HasMaxLength(250)

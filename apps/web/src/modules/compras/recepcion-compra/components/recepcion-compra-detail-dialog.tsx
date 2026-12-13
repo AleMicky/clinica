@@ -253,6 +253,8 @@ export function RecepcionCompraDetailDialog({
                       <th className="px-3 py-1.5 font-medium text-right">
                         Precio Unit.
                       </th>
+                      <th className="px-3 py-1.5 font-medium">Lote</th>
+                      <th className="px-3 py-1.5 font-medium">Vence</th>
                       <th className="px-3 py-1.5 font-medium">Observación</th>
                     </tr>
                   </thead>
@@ -277,6 +279,12 @@ export function RecepcionCompraDetailDialog({
                             maximumFractionDigits: 2,
                           })}
                         </td>
+                        <td className="px-3 py-2 font-mono text-[11px] text-muted-foreground">
+                          {det.numeroLote || "-"}
+                        </td>
+                        <td className="px-3 py-2 text-[11px] text-muted-foreground">
+                          {det.fechaVencimiento || "-"}
+                        </td>
                         <td className="px-3 py-2 text-muted-foreground text-[11px]">
                           {det.observacion || "-"}
                         </td>
@@ -291,7 +299,7 @@ export function RecepcionCompraDetailDialog({
                       <td className="px-3 py-2 text-center font-mono font-bold text-foreground text-sm">
                         {totalUnidades.toLocaleString("es-ES")}
                       </td>
-                      <td colSpan={2}></td>
+                      <td colSpan={4}></td>
                     </tr>
                   </tfoot>
                 </table>

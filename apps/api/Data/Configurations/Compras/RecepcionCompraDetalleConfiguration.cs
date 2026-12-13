@@ -21,6 +21,9 @@ public sealed class RecepcionCompraDetalleConfiguration
             .HasPrecision(18, 4)
             .IsRequired();
 
+        builder.Property(x => x.NumeroLote)
+            .HasMaxLength(50);
+
         builder.Property(x => x.Observacion)
             .HasMaxLength(250);
 

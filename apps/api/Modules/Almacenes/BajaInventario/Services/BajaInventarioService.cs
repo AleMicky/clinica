@@ -2,6 +2,7 @@ using Clinica.Api.Data;
 using Clinica.Api.Modules.Almacenes.BajaInventario.Dtos;
 using Clinica.Api.Modules.Almacenes.BajaInventario.Enums;
 using Clinica.Api.Modules.Almacenes.MovimientoInventario.Dtos;
+using Clinica.Api.Modules.Almacenes.MovimientoInventario.Enums;
 using Clinica.Api.Modules.Almacenes.MovimientoInventario.Services;
 using Clinica.Api.Modules.Parametros.Correlativo.Dtos;
 using Clinica.Api.Modules.Parametros.Correlativo.Services;
@@ -265,6 +266,15 @@ public sealed class BajaInventarioService(
         int id,
         CancellationToken cancellationToken = default)
     {
+        // Confirmar crea y confirma el movimiento (descuenta o suma stock) y marca el documento:
+        // todo o nada. La transacción empieza antes de leer el estado para que dos
+        // confirmaciones simultáneas no muevan el stock dos veces.
+        var ownsTransaction = dbContext.Database.CurrentTransaction is null;
+        await using var transaction = ownsTransaction
+            ? await dbContext.Database.BeginTransactionAsync(
+                System.Data.IsolationLevel.Serializable, cancellationToken)
+            : null;
+
         var entity = await dbContext.BajasInventario
             .Include(x => x.Detalles)
             .FirstOrDefaultAsync(x => x.Id == id && x.Activo, cancellationToken);
@@ -319,14 +329,21 @@ public sealed class BajaInventarioService(
             Detalles = detallesMovimiento
         };
 
-        await movimientoInventarioService.CrearIntegracionAsync(requestIntegracion, true, cancellationToken);
+        var movimiento = await movimientoInventarioService.CrearIntegracionAsync(
+            requestIntegracion, true, cancellationToken);
 
+        entity.MovimientoInventarioId = movimiento.Id;
         entity.Estado = EstadoBajaInventario.Confirmado;
         entity.FechaConfirmacion = DateTime.UtcNow;
         entity.FechaAnulacion = null;
         entity.MotivoAnulacion = null;
 
         await dbContext.SaveChangesAsync(cancellationToken);
+
+        if (transaction is not null)
+        {
+            await transaction.CommitAsync(cancellationToken);
+        }
 
         return await ObtenerAsync(id, cancellationToken);
     }
@@ -336,6 +353,12 @@ public sealed class BajaInventarioService(
         AnularBajaInventarioRequest request,
         CancellationToken cancellationToken = default)
     {
+        var ownsTransaction = dbContext.Database.CurrentTransaction is null;
+        await using var transaction = ownsTransaction
+            ? await dbContext.Database.BeginTransactionAsync(
+                System.Data.IsolationLevel.Serializable, cancellationToken)
+            : null;
+
         var entity = await dbContext.BajasInventario
             .Include(x => x.Detalles)
             .FirstOrDefaultAsync(x => x.Id == id && x.Activo, cancellationToken);
@@ -356,11 +379,41 @@ public sealed class BajaInventarioService(
                 "Una baja en estado Borrador debe eliminarse en lugar de anularse.");
         }
 
+        // Anular un documento confirmado deshace su efecto en el stock: se anula su movimiento.
+        // Los confirmados antes de guardar el vínculo se ubican por su referencia.
+        var movimientoId = entity.MovimientoInventarioId
+                           ?? await dbContext.MovimientosInventario
+                               .Where(x => x.Activo &&
+                                           x.ReferenciaTipo == "BAJA_INVENTARIO" &&
+                                           x.ReferenciaId == entity.Id &&
+                                           x.Estado == EstadoMovimientoInventario.Confirmado)
+                               .OrderByDescending(x => x.Id)
+                               .Select(x => (int?)x.Id)
+                               .FirstOrDefaultAsync(cancellationToken);
+
+        var motivo = request.MotivoAnulacion.Trim();
+
+        if (movimientoId.HasValue)
+        {
+            await movimientoInventarioService.AnularAsync(
+                movimientoId.Value,
+                new AnularMovimientoInventarioRequest
+                {
+                    MotivoAnulacion = $"Anulación de la baja de inventario {entity.Numero}: {motivo}"
+                },
+                cancellationToken);
+        }
+
         entity.Estado = EstadoBajaInventario.Anulado;
         entity.FechaAnulacion = DateTime.UtcNow;
-        entity.MotivoAnulacion = request.MotivoAnulacion.Trim();
+        entity.MotivoAnulacion = motivo;
 
         await dbContext.SaveChangesAsync(cancellationToken);
+
+        if (transaction is not null)
+        {
+            await transaction.CommitAsync(cancellationToken);
+        }
 
         return await ObtenerAsync(id, cancellationToken);
     }

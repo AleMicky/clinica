@@ -40,43 +40,6 @@ public interface IExistenciaService
     Task EliminarAsync(
         int id,
         CancellationToken cancellationToken = default);
-
-    Task AumentarStockAsync(
-        int almacenId,
-        int productoId,
-        decimal cantidad,
-        CancellationToken cancellationToken = default);
-
-    Task AumentarStockAsync(
-        int almacenId,
-        int productoId,
-        decimal cantidad,
-        decimal? costoUnitario,
-        CancellationToken cancellationToken = default);
-
-    Task DisminuirStockAsync(
-        int almacenId,
-        int productoId,
-        decimal cantidad,
-        CancellationToken cancellationToken = default);
-
-    Task ReservarStockAsync(
-        int almacenId,
-        int productoId,
-        decimal cantidad,
-        CancellationToken cancellationToken = default);
-
-    Task LiberarStockReservadoAsync(
-        int almacenId,
-        int productoId,
-        decimal cantidad,
-        CancellationToken cancellationToken = default);
-
-    Task<ExistenciaResponse> ActualizarCostoPromedioAsync(
-        int almacenId,
-        int productoId,
-        decimal nuevoCostoPromedio,
-        CancellationToken cancellationToken = default);
 }
 
 
@@ -298,53 +261,6 @@ public sealed class ExistenciaService(AppDbContext dbContext) : IExistenciaServi
         entity.Activo = false;
         await dbContext.SaveChangesAsync(cancellationToken);
     }
-
-    public Task AumentarStockAsync(
-        int almacenId,
-        int productoId,
-        decimal cantidad,
-        CancellationToken cancellationToken = default)
-    {
-        return AumentarStockAsync(
-            almacenId,
-            productoId,
-            cantidad,
-            costoUnitario: null,
-            cancellationToken);
-    }
-
-    // El stock debe cambiar solamente mediante confirmaciones transaccionales de movimientos,
-    // porque así se actualizan Existencia, ExistenciaPartida y PMP de manera coherente.
-    public Task AumentarStockAsync(
-        int almacenId, int productoId, decimal cantidad,
-        decimal? costoUnitario, CancellationToken cancellationToken = default)
-        => throw new BusinessException(
-            "Utiliza MovimientoInventarioService.ConfirmarAsync para registrar entradas con partida.");
-
-    public Task DisminuirStockAsync(
-        int almacenId, int productoId, decimal cantidad,
-        CancellationToken cancellationToken = default)
-        => throw new BusinessException(
-            "Utiliza MovimientoInventarioService.ConfirmarAsync para registrar salidas por partida.");
-
-    // Reserva por partida aún no integrada. Impedir modificar solo el total.
-    public Task ReservarStockAsync(
-        int almacenId, int productoId, decimal cantidad,
-        CancellationToken cancellationToken = default)
-        => throw new BusinessException(
-            "La reserva por partida debe implementarse antes de habilitar reservas.");
-
-    public Task LiberarStockReservadoAsync(
-        int almacenId, int productoId, decimal cantidad,
-        CancellationToken cancellationToken = default)
-        => throw new BusinessException(
-            "La liberación de reservas por partida aún no está implementada.");
-
-    public Task<ExistenciaResponse> ActualizarCostoPromedioAsync(
-        int almacenId, int productoId, decimal nuevoCostoPromedio,
-        CancellationToken cancellationToken = default)
-        => throw new BusinessException(
-            "El PMP no debe editarse directamente: registra un ajuste de valoración auditado.");
 
     private async Task ValidarReferenciasAsync(
         int almacenId,

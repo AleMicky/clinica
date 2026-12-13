@@ -2,6 +2,7 @@ using Clinica.Api.Data;
 using Clinica.Api.Modules.Almacenes.ConsumoInterno.Dtos;
 using Clinica.Api.Modules.Almacenes.ConsumoInterno.Enums;
 using Clinica.Api.Modules.Almacenes.MovimientoInventario.Dtos;
+using Clinica.Api.Modules.Almacenes.MovimientoInventario.Enums;
 using Clinica.Api.Modules.Almacenes.MovimientoInventario.Services;
 using Clinica.Api.Shared.Exceptions;
 using Clinica.Api.Shared.Pagination;
@@ -57,6 +58,8 @@ public sealed class ConsumoInternoService(
     IMovimientoInventarioService movimientoInventarioService)
     : IConsumoInternoService
 {
+    private const string ReferenciaMovimiento = "CONSUMO_INTERNO";
+
     public async Task<PagedResult<ConsumoInternoResponse>> ListarAsync(
         int? almacenId,
         int? areaId,
@@ -259,6 +262,15 @@ public sealed class ConsumoInternoService(
 
     public async Task<ConsumoInternoResponse> ConfirmarAsync(int id, CancellationToken cancellationToken = default)
     {
+        // Confirmar crea y confirma el movimiento de inventario (descuenta stock) y marca el
+        // consumo: todo o nada. La transacción empieza antes de leer el estado para que dos
+        // confirmaciones simultáneas no descuenten el stock dos veces.
+        var ownsTransaction = dbContext.Database.CurrentTransaction is null;
+        await using var transaction = ownsTransaction
+            ? await dbContext.Database.BeginTransactionAsync(
+                System.Data.IsolationLevel.Serializable, cancellationToken)
+            : null;
+
         var entity = await dbContext.ConsumosInterno
             .Include(x => x.Detalles)
             .FirstOrDefaultAsync(x => x.Id == id && x.Activo, cancellationToken);
@@ -299,17 +311,24 @@ public sealed class ConsumoInternoService(
             TipoMovimiento = "CONSUMO",
             AlmacenId = entity.AlmacenId,
             Fecha = DateTime.UtcNow,
-            TipoReferencia = "CONSUMO_INTERNO",
+            TipoReferencia = ReferenciaMovimiento,
             ReferenciaId = entity.Id,
             Observacion = $"Consumo interno {entity.Numero}",
             Detalles = detallesMovimiento
         };
 
         
-        await movimientoInventarioService.CrearIntegracionAsync(requestIntegracion, true, cancellationToken);
-        
+        var movimiento = await movimientoInventarioService.CrearIntegracionAsync(
+            requestIntegracion, true, cancellationToken);
+
+        entity.MovimientoInventarioId = movimiento.Id;
         entity.Estado = EstadoConsumoInterno.Confirmado;
         await dbContext.SaveChangesAsync(cancellationToken);
+
+        if (transaction is not null)
+        {
+            await transaction.CommitAsync(cancellationToken);
+        }
 
         return await ObtenerAsync(id, cancellationToken);
     }
@@ -319,6 +338,12 @@ public sealed class ConsumoInternoService(
         AnularConsumoInternoRequest request,
         CancellationToken cancellationToken = default)
     {
+        var ownsTransaction = dbContext.Database.CurrentTransaction is null;
+        await using var transaction = ownsTransaction
+            ? await dbContext.Database.BeginTransactionAsync(
+                System.Data.IsolationLevel.Serializable, cancellationToken)
+            : null;
+
         var entity = await dbContext.ConsumosInterno
             .Include(x => x.Detalles)
             .FirstOrDefaultAsync(x => x.Id == id && x.Activo, cancellationToken);
@@ -339,10 +364,44 @@ public sealed class ConsumoInternoService(
                 "Un consumo en estado Borrador debe eliminarse en lugar de anularse.");
         }
 
+        // Anular un consumo confirmado devuelve el stock que descontó: se anula su movimiento.
+        // Los consumos confirmados antes de guardar el vínculo se ubican por su referencia.
+        var movimientoId = entity.MovimientoInventarioId
+                           ?? await dbContext.MovimientosInventario
+                               .Where(x => x.Activo &&
+                                           x.ReferenciaTipo == ReferenciaMovimiento &&
+                                           x.ReferenciaId == entity.Id &&
+                                           x.Estado == EstadoMovimientoInventario.Confirmado)
+                               .OrderByDescending(x => x.Id)
+                               .Select(x => (int?)x.Id)
+                               .FirstOrDefaultAsync(cancellationToken);
+
+        var motivo = request.MotivoAnulacion.Trim();
+
+        if (movimientoId.HasValue)
+        {
+            await movimientoInventarioService.AnularAsync(
+                movimientoId.Value,
+                new AnularMovimientoInventarioRequest
+                {
+                    MotivoAnulacion = $"Anulación del consumo interno {entity.Numero}: {motivo}"
+                },
+                cancellationToken);
+        }
+
         entity.Estado = EstadoConsumoInterno.Anulado;
-        entity.Observacion = Limpiar(request.MotivoAnulacion);
+        // El motivo se agrega a la observación en lugar de reemplazarla.
+        var observacion = string.IsNullOrWhiteSpace(entity.Observacion)
+            ? $"Anulado: {motivo}"
+            : $"{entity.Observacion} | Anulado: {motivo}";
+        entity.Observacion = observacion.Length > 500 ? observacion[..500] : observacion;
 
         await dbContext.SaveChangesAsync(cancellationToken);
+
+        if (transaction is not null)
+        {
+            await transaction.CommitAsync(cancellationToken);
+        }
 
         return await ObtenerAsync(id, cancellationToken);
     }
