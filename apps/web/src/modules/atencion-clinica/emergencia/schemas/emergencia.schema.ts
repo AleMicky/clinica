@@ -41,3 +41,22 @@ export const cerrarEmergenciaSchema = z
     message: "Seleccione la cama para internar al paciente",
   });
 export type CerrarEmergenciaFormValues = z.infer<typeof cerrarEmergenciaSchema>;
+
+export const insumoFilaSchema = z.object({
+  productoId: z.number(),
+  cantidad: z.string().trim(),
+  observacion: z.string().trim().max(300, "Máximo 300 caracteres"),
+});
+export type InsumoFilaValues = z.infer<typeof insumoFilaSchema>;
+
+/** Un almacén común y una o varias filas de producto; la validación fina está en `construirPayloadInsumos`. */
+export const nuevosInsumosSchema = z.object({
+  almacenId: z.number(),
+  filas: z.array(insumoFilaSchema).min(1, "Agregue al menos un producto"),
+});
+export type NuevosInsumosFormValues = z.infer<typeof nuevosInsumosSchema>;
+
+export const anularInsumoSchema = z.object({
+  motivoAnulacion: z.string().trim().min(1, "El motivo es obligatorio").max(300, "Máximo 300 caracteres"),
+});
+export type AnularInsumoFormValues = z.infer<typeof anularInsumoSchema>;

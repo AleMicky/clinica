@@ -1,6 +1,9 @@
 import { apiClient } from "@/lib/api/api-client";
 import type {
+  AnularEmergenciaInsumoRequest,
   CerrarEmergenciaRequest,
+  EmergenciaInsumoResponse,
+  RegistrarEmergenciaInsumosLoteRequest,
   EmergenciaQueryParams,
   EmergenciaResponse,
   PagedResult,
@@ -9,6 +12,7 @@ import type {
 
 export const emergenciaKeys = {
   all: ["emergencias"] as const,
+  insumos: (emergenciaId: number) => [...emergenciaKeys.all, "insumos", emergenciaId] as const,
   list: (params?: Record<string, unknown>) => [...emergenciaKeys.all, "list", params] as const,
 };
 
@@ -29,5 +33,27 @@ export async function iniciarAtencion(id: number) {
 
 export async function cerrarEmergencia(id: number, data: CerrarEmergenciaRequest) {
   const r = await apiClient.post<EmergenciaResponse>(`/emergencias/${id}/cerrar`, data);
+  return r.data;
+}
+
+export async function getEmergenciaInsumos(emergenciaId: number) {
+  const r = await apiClient.get<EmergenciaInsumoResponse[]>(`/emergencias/${emergenciaId}/insumos`);
+  return r.data;
+}
+
+export async function registrarEmergenciaInsumos(emergenciaId: number, data: RegistrarEmergenciaInsumosLoteRequest) {
+  const r = await apiClient.post<EmergenciaInsumoResponse[]>(`/emergencias/${emergenciaId}/insumos/lote`, data);
+  return r.data;
+}
+
+export async function anularEmergenciaInsumo(
+  emergenciaId: number,
+  insumoId: number,
+  data: AnularEmergenciaInsumoRequest,
+) {
+  const r = await apiClient.post<EmergenciaInsumoResponse>(
+    `/emergencias/${emergenciaId}/insumos/${insumoId}/anular`,
+    data,
+  );
   return r.data;
 }

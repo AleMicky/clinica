@@ -82,3 +82,22 @@ public sealed class EmergenciaConfiguration : AuditableEntityConfiguration<Emerg
         builder.HasOne(x => x.Paciente).WithMany().HasForeignKey(x => x.PacienteId).OnDelete(DeleteBehavior.Restrict);
     }
 }
+
+public sealed class EmergenciaInsumoConfiguration : AuditableEntityConfiguration<EmergenciaInsumo>
+{
+    protected override void ConfigureEntity(EntityTypeBuilder<EmergenciaInsumo> builder)
+    {
+        builder.ToTable("EmergenciasInsumos");
+        builder.Property(x => x.Cantidad).HasPrecision(18, 4);
+        builder.Property(x => x.Observacion).HasMaxLength(300);
+        builder.Property(x => x.Estado).IsRequired();
+
+        builder.HasIndex(x => x.EmergenciaId);
+
+        builder.HasOne(x => x.Emergencia).WithMany().HasForeignKey(x => x.EmergenciaId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne(x => x.Almacen).WithMany().HasForeignKey(x => x.AlmacenId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne(x => x.Producto).WithMany().HasForeignKey(x => x.ProductoId).OnDelete(DeleteBehavior.Restrict);
+        builder.Property(x => x.PrecioUnitario).HasPrecision(18, 2);
+        builder.HasOne(x => x.Dispensacion).WithMany().HasForeignKey(x => x.DispensacionId).OnDelete(DeleteBehavior.Restrict);
+    }
+}

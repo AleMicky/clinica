@@ -55,3 +55,49 @@ export const ESTADOS_EMERGENCIA: Record<EstadoEmergencia, string> = {
   internado: "Internado",
   derivado: "Derivado",
 };
+
+export type EstadoEmergenciaInsumo = "registrado" | "anulado";
+export type EstadoDispensacionInsumo = "pendientePago" | "pagado" | "entregado" | "anulado";
+
+export const ESTADOS_DISPENSACION_INSUMO: Record<EstadoDispensacionInsumo, string> = {
+  pendientePago: "Pendiente de pago",
+  pagado: "Pagado",
+  entregado: "Entregado",
+  anulado: "Anulado",
+};
+
+export interface EmergenciaInsumoResponse {
+  id: number;
+  emergenciaId: number;
+  almacenId: number;
+  almacenNombre?: string | null;
+  productoId: number;
+  productoNombre?: string | null;
+  cantidad: number;
+  observacion?: string | null;
+  fecha: string;
+  estado: EstadoEmergenciaInsumo;
+  precioUnitario: number;
+  total: number;
+  /** Dispensación de urgencia que cobra y descuenta el insumo. */
+  dispensacionId?: number | null;
+  dispensacionNumero?: string | null;
+  dispensacionEstado?: EstadoDispensacionInsumo | null;
+  fechaCreacion?: string | null;
+  creadoPor?: string | null;
+}
+
+export interface RegistrarEmergenciaInsumoRequest {
+  almacenId: number;
+  productoId: number;
+  cantidad: number;
+  observacion?: string | null;
+}
+
+export interface RegistrarEmergenciaInsumosLoteRequest {
+  insumos: RegistrarEmergenciaInsumoRequest[];
+}
+
+export interface AnularEmergenciaInsumoRequest {
+  motivoAnulacion: string;
+}

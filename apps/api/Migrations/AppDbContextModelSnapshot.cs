@@ -1392,6 +1392,76 @@ namespace Clinica.Api.Migrations
                     b.ToTable("Emergencias", (string)null);
                 });
 
+            modelBuilder.Entity("Clinica.Api.Modules.AtencionClinica.Emergencias.Entity.EmergenciaInsumo", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Activo")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<int>("AlmacenId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Cantidad")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<string>("CreadoPor")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int?>("DispensacionId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("EmergenciaId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Estado")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("Fecha")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("FechaCreacion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("FechaModificacion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ModificadoPor")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Observacion")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<decimal>("PrecioUnitario")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("ProductoId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AlmacenId");
+
+                    b.HasIndex("DispensacionId");
+
+                    b.HasIndex("EmergenciaId");
+
+                    b.HasIndex("ProductoId");
+
+                    b.ToTable("EmergenciasInsumos", (string)null);
+                });
+
             modelBuilder.Entity("Clinica.Api.Modules.AtencionClinica.Internaciones.Entity.Cama", b =>
                 {
                     b.Property<int>("Id")
@@ -6067,6 +6137,40 @@ namespace Clinica.Api.Migrations
                     b.Navigation("Admision");
 
                     b.Navigation("Paciente");
+                });
+
+            modelBuilder.Entity("Clinica.Api.Modules.AtencionClinica.Emergencias.Entity.EmergenciaInsumo", b =>
+                {
+                    b.HasOne("Clinica.Api.Modules.Almacenes.Almacen.Entity.Almacen", "Almacen")
+                        .WithMany()
+                        .HasForeignKey("AlmacenId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Clinica.Api.Modules.Farmacia.Dispensacion.Entity.Dispensacion", "Dispensacion")
+                        .WithMany()
+                        .HasForeignKey("DispensacionId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Clinica.Api.Modules.AtencionClinica.Emergencias.Entity.Emergencia", "Emergencia")
+                        .WithMany()
+                        .HasForeignKey("EmergenciaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Clinica.Api.Modules.Almacenes.Producto.Entity.Producto", "Producto")
+                        .WithMany()
+                        .HasForeignKey("ProductoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Almacen");
+
+                    b.Navigation("Dispensacion");
+
+                    b.Navigation("Emergencia");
+
+                    b.Navigation("Producto");
                 });
 
             modelBuilder.Entity("Clinica.Api.Modules.AtencionClinica.Internaciones.Entity.Internacion", b =>

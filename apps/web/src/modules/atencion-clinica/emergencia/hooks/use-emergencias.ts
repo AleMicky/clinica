@@ -2,15 +2,20 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  anularEmergenciaInsumo,
   cerrarEmergencia,
   emergenciaKeys,
+  getEmergenciaInsumos,
   getEmergencias,
   iniciarAtencion,
   registrarEmergencia,
+  registrarEmergenciaInsumos,
 } from "../api/emergencia.api";
 import type {
+  AnularEmergenciaInsumoRequest,
   CerrarEmergenciaRequest,
   EmergenciaQueryParams,
+  RegistrarEmergenciaInsumosLoteRequest,
   RegistrarEmergenciaRequest,
 } from "../types/emergencia.types";
 
@@ -55,5 +60,43 @@ export function useCerrarEmergencia() {
         qc.invalidateQueries({ queryKey: ["internaciones"] }),
         qc.invalidateQueries({ queryKey: ["camas"] }),
       ]),
+  });
+}
+
+export function useEmergenciaInsumos(emergenciaId: number, enabled = true) {
+  return useQuery({
+    queryKey: emergenciaKeys.insumos(emergenciaId),
+    queryFn: () => getEmergenciaInsumos(emergenciaId),
+    enabled: enabled && emergenciaId > 0,
+  });
+}
+
+/** Registrar o anular un insumo genera o anula una dispensación y mueve stock: se refrescan también esas vistas. */
+function useInvalidarInsumos(emergenciaId: number) {
+  const qc = useQueryClient();
+  return () =>
+    Promise.all([
+      qc.invalidateQueries({ queryKey: emergenciaKeys.insumos(emergenciaId) }),
+      qc.invalidateQueries({ queryKey: ["existencias"] }),
+      qc.invalidateQueries({ queryKey: ["kardex"] }),
+      qc.invalidateQueries({ queryKey: ["movimientos-inventario"] }),
+      qc.invalidateQueries({ queryKey: ["dispensaciones"] }),
+    ]);
+}
+
+export function useRegistrarEmergenciaInsumos(emergenciaId: number) {
+  const invalidar = useInvalidarInsumos(emergenciaId);
+  return useMutation({
+    mutationFn: (d: RegistrarEmergenciaInsumosLoteRequest) => registrarEmergenciaInsumos(emergenciaId, d),
+    onSuccess: invalidar,
+  });
+}
+
+export function useAnularEmergenciaInsumo(emergenciaId: number) {
+  const invalidar = useInvalidarInsumos(emergenciaId);
+  return useMutation({
+    mutationFn: (v: { insumoId: number; data: AnularEmergenciaInsumoRequest }) =>
+      anularEmergenciaInsumo(emergenciaId, v.insumoId, v.data),
+    onSuccess: invalidar,
   });
 }

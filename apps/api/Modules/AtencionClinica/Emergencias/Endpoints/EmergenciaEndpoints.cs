@@ -53,6 +53,31 @@ public static class EmergenciaEndpoints
             .WithName("CerrarEmergencia")
             .Validate<CerrarEmergenciaRequest>();
 
+        group.MapGet("/{id:int}/insumos", async (int id, IEmergenciaInsumoService service, CancellationToken ct) =>
+            Results.Ok(await service.ListarAsync(id, ct)))
+            .WithName("ListarInsumosEmergencia");
+
+        group.MapPost("/{id:int}/insumos", async (
+                int id, RegistrarEmergenciaInsumoRequest request, IEmergenciaInsumoService service, CancellationToken ct) =>
+            {
+                var result = await service.RegistrarAsync(id, request, ct);
+                return Results.Created($"{ApiRoutes.Prefix}/emergencias/{id}/insumos/{result.Id}", result);
+            })
+            .WithName("RegistrarInsumoEmergencia")
+            .Validate<RegistrarEmergenciaInsumoRequest>();
+
+        group.MapPost("/{id:int}/insumos/lote", async (
+                int id, RegistrarEmergenciaInsumosLoteRequest request, IEmergenciaInsumoService service, CancellationToken ct) =>
+                Results.Ok(await service.RegistrarLoteAsync(id, request, ct)))
+            .WithName("RegistrarInsumosLoteEmergencia")
+            .Validate<RegistrarEmergenciaInsumosLoteRequest>();
+
+        group.MapPost("/{id:int}/insumos/{insumoId:int}/anular", async (
+                int id, int insumoId, AnularEmergenciaInsumoRequest request, IEmergenciaInsumoService service, CancellationToken ct) =>
+                Results.Ok(await service.AnularAsync(id, insumoId, request, ct)))
+            .WithName("AnularInsumoEmergencia")
+            .Validate<AnularEmergenciaInsumoRequest>();
+
         return app;
     }
 }

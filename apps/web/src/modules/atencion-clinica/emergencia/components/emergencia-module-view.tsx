@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { CalendarDays, CheckCircle2, ClipboardPlus, HeartPulse, Play, Siren } from "lucide-react";
+import { CalendarDays, CheckCircle2, ClipboardPlus, HeartPulse, Pill, Play, Siren } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,6 +21,7 @@ import {
   CerrarEmergenciaDialog,
   NuevaEmergenciaDialog,
 } from "./emergencia-dialogs";
+import { EmergenciaInsumosDialog } from "./emergencia-insumos-dialog";
 
 type Vista = "cola" | "historial";
 
@@ -68,6 +69,7 @@ export function EmergenciaModuleView() {
 
   const [nuevaOpen, setNuevaOpen] = React.useState(false);
   const [cerrando, setCerrando] = React.useState<EmergenciaResponse | null>(null);
+  const [insumosDe, setInsumosDe] = React.useState<EmergenciaResponse | null>(null);
 
   const aplicarRango = (desde: string, hasta: string) => {
     setFechaDesde(desde);
@@ -267,8 +269,13 @@ export function EmergenciaModuleView() {
                   </div>
                 </div>
 
-                {activa && (
-                  <div className="flex flex-wrap gap-1.5 shrink-0">
+                <div className="flex flex-wrap gap-1.5 shrink-0">
+                  <Button size="sm" variant="outline" className="h-7 px-2 text-xs gap-1" onClick={() => setInsumosDe(e)}>
+                    <Pill className="size-3.5" />
+                    Insumos
+                  </Button>
+                  {activa && (
+                    <>
                     {e.estado === "enEspera" ? (
                       <Button size="sm" className="h-7 px-2 text-xs gap-1" disabled={iniciar.isPending} onClick={() => handleIniciar(e)}>
                         <Play className="size-3.5" />
@@ -280,8 +287,9 @@ export function EmergenciaModuleView() {
                         Cerrar
                       </Button>
                     )}
-                  </div>
-                )}
+                    </>
+                  )}
+                </div>
               </div>
             );
           })}
@@ -302,6 +310,9 @@ export function EmergenciaModuleView() {
       />
 
       {nuevaOpen && <NuevaEmergenciaDialog open onOpenChange={setNuevaOpen} />}
+      {insumosDe && (
+        <EmergenciaInsumosDialog open onOpenChange={(o) => !o && setInsumosDe(null)} emergencia={insumosDe} />
+      )}
       {cerrando && (
         <CerrarEmergenciaDialog open onOpenChange={(o) => !o && setCerrando(null)} emergencia={cerrando} />
       )}
