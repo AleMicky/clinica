@@ -78,6 +78,26 @@ public sealed class ExistenciaMovimientoService(AppDbContext dbContext)
             Cantidad = detalle.Cantidad,
             CantidadReservada = 0m
         });
+
+        RegistrarTraza(detalle, partida, detalle.Cantidad);
+    }
+
+    /// <summary>
+    /// Guarda cuánto movió el detalle en cada partida para poder revertirlo con exactitud.
+    /// Solo aplica a detalles rastreados por EF: otros módulos (p. ej. quirófano) pasan un
+    /// detalle suelto sin movimiento persistido y no hay nada que anular después.
+    /// </summary>
+    private void RegistrarTraza(MovimientoInventarioDetalle detalle,
+        PartidaEntity partida, decimal cantidad)
+    {
+        if (dbContext.Entry(detalle).State == EntityState.Detached) return;
+
+        dbContext.MovimientosInventarioPartidas.Add(new MovimientoInventarioPartida
+        {
+            MovimientoInventarioDetalle = detalle,
+            PartidaInventario = partida,
+            Cantidad = cantidad
+        });
     }
 
     public async Task ConfirmarSalidaAsync(int almacenId,
@@ -114,9 +134,7 @@ public sealed class ExistenciaMovimientoService(AppDbContext dbContext)
             if (salida <= 0m) continue;
             saldo.Cantidad -= salida;
             pendiente -= salida;
-            // PENDIENTE DE TRAZABILIDAD DE SALIDA:
-            // persistir MovimientoInventarioPartida(detalle.Id, saldo.PartidaInventarioId, salida).
-            // Sin esa relación NO habilitar anulaciones de salidas.
+            RegistrarTraza(detalle, saldo.PartidaInventario, salida);
         }
         if (partidas.Count > 0 && pendiente > 0m)
             throw new BusinessException("No hay suficiente stock despachable en partidas.");

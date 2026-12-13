@@ -13,6 +13,9 @@ using AlmacenEntity = Clinica.Api.Modules.Almacenes.Almacen.Entity.Almacen;
 using MovimientoDetalleEntity = Clinica.Api.Modules.Almacenes.MovimientoInventario.Entity.MovimientoInventarioDetalle;
 using MovimientoEntity = Clinica.Api.Modules.Almacenes.MovimientoInventario.Entity.MovimientoInventario;
 using MovimientoMapper = Clinica.Api.Modules.Almacenes.MovimientoInventario.Mappers.MovimientoInventarioMapper;
+using ExistenciaEntity = Clinica.Api.Modules.Almacenes.Existencia.Entity.Existencia;
+using ExistenciaPartidaEntity = Clinica.Api.Modules.Almacenes.ExistenciaPartida.Entity.ExistenciaPartida;
+using MovimientoPartidaEntity = Clinica.Api.Modules.Almacenes.MovimientoInventario.Entity.MovimientoInventarioPartida;
 using ProductoEntity = Clinica.Api.Modules.Almacenes.Producto.Entity.Producto;
 using TipoMovimientoEntity = Clinica.Api.Modules.Almacenes.TipoMovimientoInventario.Entity.TipoMovimientoInventario;
 
@@ -88,6 +91,124 @@ public sealed class MovimientoInventarioService(
         "CIRUGIA",
         "QUIROFANO"
     };
+
+    /// <summary>
+    /// Revierte una entrada: descuenta la cantidad de cada partida que creó y recalcula el
+    /// costo promedio quitando el aporte de esta entrada. Falla si el saldo ya fue consumido
+    /// o reservado, en lugar de dejar la partida y el total de la existencia descuadrados.
+    /// </summary>
+    private async Task RevertirEntradaAsync(
+        ExistenciaEntity existencia,
+        MovimientoDetalleEntity detalle,
+        List<MovimientoPartidaEntity> trazas,
+        CancellationToken cancellationToken)
+    {
+        if (existencia.CantidadDisponible < detalle.Cantidad)
+        {
+            throw new BusinessException(
+                $"No se puede anular la entrada del producto {detalle.ProductoId}: el stock disponible ({existencia.CantidadDisponible}) es menor a la cantidad a revertir ({detalle.Cantidad}).");
+        }
+
+        var destinos = trazas.Select(x => (x.PartidaInventarioId, x.Cantidad)).ToList();
+        if (destinos.Count == 0)
+        {
+            // Movimientos confirmados antes de existir la trazabilidad: la partida se
+            // identifica por el código que generó la confirmación.
+            var codigo = $"MOVDET-{detalle.Id:D10}";
+            var partidaId = await dbContext.PartidasInventario
+                .Where(p => p.ProductoId == detalle.ProductoId && p.NumeroPartida == codigo)
+                .Select(p => (int?)p.Id)
+                .FirstOrDefaultAsync(cancellationToken);
+            if (partidaId.HasValue) destinos.Add((partidaId.Value, detalle.Cantidad));
+        }
+
+        foreach (var (partidaId, cantidad) in destinos)
+        {
+            var saldo = await ObtenerSaldoPartidaAsync(existencia.Id, partidaId, cancellationToken);
+            if (saldo is null || !saldo.Activo || saldo.CantidadDisponible < cantidad)
+            {
+                throw new BusinessException(
+                    $"No se puede anular la entrada del producto {detalle.ProductoId}: la partida {partidaId} ya no tiene {cantidad} disponibles.");
+            }
+
+            saldo.Cantidad -= cantidad;
+        }
+
+        // El PMP se calculó con esta entrada; se retira su aporte al valor del inventario.
+        var cantidadRestante = existencia.Cantidad - detalle.Cantidad;
+        var valorRestante = existencia.Cantidad * existencia.CostoPromedio
+                            - detalle.Cantidad * (detalle.CostoUnitario ?? 0m);
+        existencia.CostoPromedio = cantidadRestante > 0m
+            ? Math.Max(0m, valorRestante) / cantidadRestante
+            : 0m;
+        existencia.Cantidad = cantidadRestante;
+    }
+
+    /// <summary>
+    /// Revierte una salida: devuelve a cada partida exactamente lo que se le descontó al
+    /// confirmar (según la trazabilidad) y recalcula el costo promedio con el costo de salida.
+    /// </summary>
+    private async Task RevertirSalidaAsync(
+        ExistenciaEntity existencia,
+        MovimientoDetalleEntity detalle,
+        List<MovimientoPartidaEntity> trazas,
+        CancellationToken cancellationToken)
+    {
+        var devoluciones = trazas.Select(x => (x.PartidaInventarioId, x.Cantidad)).ToList();
+        if (devoluciones.Count == 0)
+        {
+            // Movimientos confirmados antes de existir la trazabilidad: no se sabe de qué
+            // partidas salió, así que se repone a la primera partida activa (comportamiento previo).
+            var partidaId = await dbContext.ExistenciasPartidas
+                .Where(ep => ep.ExistenciaId == existencia.Id && ep.Activo)
+                .OrderBy(ep => ep.Id)
+                .Select(ep => (int?)ep.PartidaInventarioId)
+                .FirstOrDefaultAsync(cancellationToken);
+            if (partidaId.HasValue) devoluciones.Add((partidaId.Value, detalle.Cantidad));
+        }
+
+        foreach (var (partidaId, cantidad) in devoluciones)
+        {
+            var saldo = await ObtenerSaldoPartidaAsync(existencia.Id, partidaId, cancellationToken);
+            if (saldo is null)
+            {
+                saldo = new ExistenciaPartidaEntity
+                {
+                    ExistenciaId = existencia.Id,
+                    PartidaInventarioId = partidaId
+                };
+                dbContext.ExistenciasPartidas.Add(saldo);
+            }
+            else if (!saldo.Activo)
+            {
+                saldo.Activo = true;
+                saldo.Cantidad = 0m;
+                saldo.CantidadReservada = 0m;
+            }
+
+            saldo.Cantidad += cantidad;
+        }
+
+        // La salida se valoró al PMP vigente; al reponerla se promedia con ese costo.
+        var costoSalida = detalle.CostoUnitario ?? existencia.CostoPromedio;
+        var cantidadNueva = existencia.Cantidad + detalle.Cantidad;
+        existencia.CostoPromedio = cantidadNueva > 0m
+            ? (existencia.Cantidad * existencia.CostoPromedio + detalle.Cantidad * costoSalida) / cantidadNueva
+            : 0m;
+        existencia.Cantidad = cantidadNueva;
+    }
+
+    // Busca primero entre los saldos ya rastreados: dos detalles del mismo producto en un
+    // movimiento comparten saldo y uno recién creado todavía no existe en la base.
+    private async Task<ExistenciaPartidaEntity?> ObtenerSaldoPartidaAsync(
+        int existenciaId, int partidaId, CancellationToken cancellationToken)
+    {
+        return dbContext.ExistenciasPartidas.Local.FirstOrDefault(
+                   x => x.ExistenciaId == existenciaId && x.PartidaInventarioId == partidaId)
+               ?? await dbContext.ExistenciasPartidas.FirstOrDefaultAsync(
+                   x => x.ExistenciaId == existenciaId && x.PartidaInventarioId == partidaId,
+                   cancellationToken);
+    }
 
     private static bool EsMovimientoIntegrado(MovimientoEntity entity)
     {
@@ -431,6 +552,12 @@ public sealed class MovimientoInventarioService(
             throw new BusinessException("El tipo de movimiento no existe.");
 
         var detalles = entity.Detalles.Where(x => x.Activo).ToList();
+        var detalleIds = detalles.Select(x => x.Id).ToList();
+        var trazas = await dbContext.MovimientosInventarioPartidas
+            .Where(x => x.Activo && detalleIds.Contains(x.MovimientoInventarioDetalleId))
+            .ToListAsync(cancellationToken);
+
+        var esEntrada = entity.TipoMovimientoInventario.Naturaleza == NaturalezaMovimiento.Entrada;
 
         foreach (var detalle in detalles)
         {
@@ -443,51 +570,12 @@ public sealed class MovimientoInventarioService(
                 throw new BusinessException($"No existe registro de existencia para el producto {detalle.ProductoId}.");
             }
 
-            if (entity.TipoMovimientoInventario.Naturaleza == NaturalezaMovimiento.Entrada)
-            {
-                // Revertir Entrada: se debe descontar lo que entró
-                if (existencia.CantidadDisponible < detalle.Cantidad)
-                {
-                    throw new BusinessException(
-                        $"No se puede anular la entrada del producto {detalle.ProductoId}: el stock disponible ({existencia.CantidadDisponible}) es menor a la cantidad a revertir ({detalle.Cantidad}).");
-                }
+            var trazasDetalle = trazas.Where(x => x.MovimientoInventarioDetalleId == detalle.Id).ToList();
 
-                existencia.Cantidad -= detalle.Cantidad;
-
-                // Descontar de la partida específica creada para este detalle si existe
-                var partidaPrefijo = $"MOVDET-{detalle.Id:D10}";
-                var partida = await dbContext.PartidasInventario
-                    .Include(p => p.ExistenciasPartidas)
-                    .FirstOrDefaultAsync(p => p.ProductoId == detalle.ProductoId && p.NumeroPartida == partidaPrefijo, cancellationToken);
-
-                if (partida != null)
-                {
-                    var existenciaPartida = partida.ExistenciasPartidas.FirstOrDefault(ep => ep.ExistenciaId == existencia.Id);
-                    if (existenciaPartida != null)
-                    {
-                        existenciaPartida.Cantidad = Math.Max(0m, existenciaPartida.Cantidad - detalle.Cantidad);
-                    }
-                }
-            }
+            if (esEntrada)
+                await RevertirEntradaAsync(existencia, detalle, trazasDetalle, cancellationToken);
             else
-            {
-                // Revertir Salida: reponer la cantidad de salida
-                existencia.Cantidad += detalle.Cantidad;
-
-                var existenciaPartida = detalle.PartidaInventarioId.HasValue
-                    ? await dbContext.ExistenciasPartidas.FirstOrDefaultAsync(
-                        ep => ep.ExistenciaId == existencia.Id && ep.PartidaInventarioId == detalle.PartidaInventarioId.Value && ep.Activo,
-                        cancellationToken)
-                    : null;
-
-                existenciaPartida ??= await dbContext.ExistenciasPartidas
-                    .FirstOrDefaultAsync(ep => ep.ExistenciaId == existencia.Id && ep.Activo, cancellationToken);
-
-                if (existenciaPartida != null)
-                {
-                    existenciaPartida.Cantidad += detalle.Cantidad;
-                }
-            }
+                await RevertirSalidaAsync(existencia, detalle, trazasDetalle, cancellationToken);
         }
 
         entity.Estado = EstadoMovimientoInventario.Anulado;

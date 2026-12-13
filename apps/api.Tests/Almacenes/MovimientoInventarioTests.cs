@@ -183,4 +183,94 @@ public sealed class MovimientoInventarioTests : IDisposable
 
         await Assert.ThrowsAsync<NotFoundException>(() => service.CrearAsync(request));
     }
+
+    private async Task<List<decimal>> SaldosPorPartidaAsync() =>
+        await _app.Db.ExistenciasPartidas
+            .OrderBy(x => x.PartidaInventarioId)
+            .Select(x => x.Cantidad)
+            .ToListAsync();
+
+    [Fact]
+    public async Task Anular_una_salida_repartida_en_varios_lotes_repone_a_cada_lote_lo_que_le_salio()
+    {
+        var data = await InventarioData.CrearAsync(_app.Db);
+        var service = _app.Get<IMovimientoInventarioService>();
+
+        var a = await service.CrearAsync(Request(data, data.TipoEntradaId, 10, 5m));
+        await service.ConfirmarAsync(a.Id);
+        var b = await service.CrearAsync(Request(data, data.TipoEntradaId, 10, 7m));
+        await service.ConfirmarAsync(b.Id);
+
+        // El lote B vence antes, así que FEFO lo consume primero.
+        var partidas = await _app.Db.PartidasInventario.OrderBy(x => x.Id).ToListAsync();
+        partidas[0].FechaVencimiento = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(60);
+        partidas[1].FechaVencimiento = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(30);
+        await _app.Db.SaveChangesAsync();
+
+        var salida = await service.CrearAsync(Request(data, data.TipoSalidaId, 15));
+        await service.ConfirmarAsync(salida.Id);
+
+        // B se agota (10) y A aporta 5.
+        Assert.Equal([5m, 0m], await SaldosPorPartidaAsync());
+
+        await service.AnularAsync(salida.Id, new AnularMovimientoInventarioRequest { MotivoAnulacion = "Error" });
+
+        Assert.Equal([10m, 10m], await SaldosPorPartidaAsync());
+        Assert.Equal(20m, await StockAsync(data));
+        Assert.Equal(6m, (await _app.Db.Existencias.SingleAsync()).CostoPromedio);
+    }
+
+    [Fact]
+    public async Task Anular_una_entrada_recalcula_el_costo_promedio_sin_su_aporte()
+    {
+        var data = await InventarioData.CrearAsync(_app.Db);
+        var service = _app.Get<IMovimientoInventarioService>();
+
+        var primera = await service.CrearAsync(Request(data, data.TipoEntradaId, 10, 5m));
+        await service.ConfirmarAsync(primera.Id);
+        var segunda = await service.CrearAsync(Request(data, data.TipoEntradaId, 10, 7m));
+        await service.ConfirmarAsync(segunda.Id);
+
+        await service.AnularAsync(segunda.Id, new AnularMovimientoInventarioRequest { MotivoAnulacion = "Error" });
+
+        Assert.Equal(10m, await StockAsync(data));
+        Assert.Equal(5m, (await _app.Db.Existencias.SingleAsync()).CostoPromedio);
+        Assert.Equal([10m, 0m], await SaldosPorPartidaAsync());
+    }
+
+    [Fact]
+    public async Task Anular_la_unica_entrada_deja_el_costo_promedio_en_cero()
+    {
+        var data = await InventarioData.CrearAsync(_app.Db);
+        var service = _app.Get<IMovimientoInventarioService>();
+
+        var entrada = await service.CrearAsync(Request(data, data.TipoEntradaId, 10, 5m));
+        await service.ConfirmarAsync(entrada.Id);
+        await service.AnularAsync(entrada.Id, new AnularMovimientoInventarioRequest { MotivoAnulacion = "Error" });
+
+        Assert.Equal(0m, (await _app.Db.Existencias.SingleAsync()).CostoPromedio);
+    }
+
+    [Fact]
+    public async Task No_se_puede_anular_una_entrada_cuya_partida_ya_fue_consumida_aunque_haya_stock_de_otra()
+    {
+        var data = await InventarioData.CrearAsync(_app.Db);
+        var service = _app.Get<IMovimientoInventarioService>();
+
+        var a = await service.CrearAsync(Request(data, data.TipoEntradaId, 10, 5m));
+        await service.ConfirmarAsync(a.Id);
+        var b = await service.CrearAsync(Request(data, data.TipoEntradaId, 10, 7m));
+        await service.ConfirmarAsync(b.Id);
+
+        // Consume por completo la partida A (FEFO sin vencimiento: por orden de creación).
+        var salida = await service.CrearAsync(Request(data, data.TipoSalidaId, 10));
+        await service.ConfirmarAsync(salida.Id);
+
+        // Hay 10 en total, pero ninguno pertenece a la partida de A.
+        await Assert.ThrowsAsync<BusinessException>(() => service.AnularAsync(
+            a.Id, new AnularMovimientoInventarioRequest { MotivoAnulacion = "Prueba" }));
+
+        Assert.Equal(10m, await StockAsync(data));
+        Assert.Equal([0m, 10m], await SaldosPorPartidaAsync());
+    }
 }

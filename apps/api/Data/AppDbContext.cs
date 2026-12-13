@@ -73,6 +73,7 @@ public class AppDbContext(
     public DbSet<TipoMovimientoInventario> TiposMovimientoInventario => Set<TipoMovimientoInventario>();
     public DbSet<MovimientoInventario> MovimientosInventario => Set<MovimientoInventario>();
     public DbSet<MovimientoInventarioDetalle> MovimientosInventarioDetalles => Set<MovimientoInventarioDetalle>();
+    public DbSet<MovimientoInventarioPartida> MovimientosInventarioPartidas => Set<MovimientoInventarioPartida>();
     public DbSet<TransferenciaAlmacen> TransferenciasAlmacen => Set<TransferenciaAlmacen>();
     public DbSet<TransferenciaAlmacenDetalle> TransferenciasAlmacenDetalles => Set<TransferenciaAlmacenDetalle>();
     public DbSet<InventarioFisico> InventariosFisicos => Set<InventarioFisico>();

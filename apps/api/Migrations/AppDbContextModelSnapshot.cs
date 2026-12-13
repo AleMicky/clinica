@@ -916,6 +916,52 @@ namespace Clinica.Api.Migrations
                     b.ToTable("MovimientosInventarioDetalles", (string)null);
                 });
 
+            modelBuilder.Entity("Clinica.Api.Modules.Almacenes.MovimientoInventario.Entity.MovimientoInventarioPartida", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Activo")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<decimal>("Cantidad")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("CreadoPor")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime>("FechaCreacion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("FechaModificacion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ModificadoPor")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("MovimientoInventarioDetalleId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PartidaInventarioId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MovimientoInventarioDetalleId");
+
+                    b.HasIndex("PartidaInventarioId");
+
+                    b.ToTable("MovimientosInventarioPartidas", (string)null);
+                });
+
             modelBuilder.Entity("Clinica.Api.Modules.Almacenes.PartidaInventario.Entity.PartidaInventario", b =>
                 {
                     b.Property<int>("Id")
@@ -5971,6 +6017,25 @@ namespace Clinica.Api.Migrations
                     b.Navigation("MovimientoInventario");
 
                     b.Navigation("Producto");
+                });
+
+            modelBuilder.Entity("Clinica.Api.Modules.Almacenes.MovimientoInventario.Entity.MovimientoInventarioPartida", b =>
+                {
+                    b.HasOne("Clinica.Api.Modules.Almacenes.MovimientoInventario.Entity.MovimientoInventarioDetalle", "MovimientoInventarioDetalle")
+                        .WithMany()
+                        .HasForeignKey("MovimientoInventarioDetalleId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Clinica.Api.Modules.Almacenes.PartidaInventario.Entity.PartidaInventario", "PartidaInventario")
+                        .WithMany()
+                        .HasForeignKey("PartidaInventarioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("MovimientoInventarioDetalle");
+
+                    b.Navigation("PartidaInventario");
                 });
 
             modelBuilder.Entity("Clinica.Api.Modules.Almacenes.PartidaInventario.Entity.PartidaInventario", b =>
