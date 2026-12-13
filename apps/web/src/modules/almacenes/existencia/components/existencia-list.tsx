@@ -2,7 +2,7 @@
 
 import { OptionSelect } from "@/components/shared/option-select";
 import * as React from "react";
-import { Search, Plus, MoreVertical, Edit, Trash2, Inbox, Clock, RefreshCw, Warehouse, Package, Layers, Receipt } from "lucide-react";
+import { Search, Plus, MoreVertical, Trash2, Inbox, Clock, RefreshCw, Warehouse, Package, Layers, Receipt } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -33,7 +33,6 @@ interface ExistenciaListProps {
   onPageChange?: (page: number) => void;
   onPageSizeChange?: (size: number) => void;
   onAddExistencia?: () => void;
-  onEdit?: (existencia: ExistenciaResponse) => void;
   onDelete?: (existencia: ExistenciaResponse) => void;
   onRefresh?: () => void;
   onViewAudit?: (existencia: ExistenciaResponse) => void;
@@ -71,7 +70,6 @@ export function ExistenciaList({
   onPageChange,
   onPageSizeChange,
   onAddExistencia,
-  onEdit,
   onDelete,
   onRefresh,
   onViewAudit,
@@ -364,12 +362,6 @@ export function ExistenciaList({
                             <Clock className="size-3.5" /> Ver Auditoría
                           </DropdownMenuItem>
                         )}
-                        <DropdownMenuItem
-                          onClick={() => onEdit?.(item)}
-                          className="gap-2 text-xs cursor-pointer"
-                        >
-                          <Edit className="size-3.5" /> Modificar Stock
-                        </DropdownMenuItem>
                         <DropdownMenuSeparator />
                         <DropdownMenuItem
                           onClick={() => onDelete?.(item)}

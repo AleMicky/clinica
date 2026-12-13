@@ -6,13 +6,11 @@ import {
   deleteExistencia,
   getExistenciaById,
   getExistencias,
-  updateExistencia,
 } from "../api/existencia.api";
 import { existenciaKeys } from "../api/existencia.key";
 import type {
   CreateExistenciaRequest,
   ExistenciaQueryParams,
-  UpdateExistenciaRequest,
 } from "../types/existencia.types";
 
 export function useExistencias(params?: ExistenciaQueryParams) {
@@ -37,21 +35,6 @@ export function useCreateExistencia() {
     mutationFn: (data: CreateExistenciaRequest) => createExistencia(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: existenciaKeys.all });
-    },
-  });
-}
-
-export function useUpdateExistencia() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: ({ id, data }: { id: number; data: UpdateExistenciaRequest }) =>
-      updateExistencia(id, data),
-    onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: existenciaKeys.all });
-      queryClient.invalidateQueries({
-        queryKey: existenciaKeys.detail(variables.id),
-      });
     },
   });
 }

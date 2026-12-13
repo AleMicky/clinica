@@ -32,11 +32,6 @@ public interface IExistenciaService
         CreateExistenciaRequest request,
         CancellationToken cancellationToken = default);
 
-    Task<ExistenciaResponse> ActualizarAsync(
-        int id,
-        UpdateExistenciaRequest request,
-        CancellationToken cancellationToken = default);
-
     Task EliminarAsync(
         int id,
         CancellationToken cancellationToken = default);
@@ -163,11 +158,6 @@ public sealed class ExistenciaService(AppDbContext dbContext) : IExistenciaServi
             request.ProductoId,
             cancellationToken);
 
-        ValidarCantidades(request.Cantidad, request.CantidadReservada, request.CostoPromedio);
-        if (request.Cantidad != 0m || request.CantidadReservada != 0m || request.CostoPromedio != 0m)
-            throw new BusinessException(
-                "Crea existencias iniciales con cantidad cero; registra las cantidades mediante un movimiento de inventario.");
-
         var existingEntity = await dbContext.Existencias
             .FirstOrDefaultAsync(
                 x => x.AlmacenId == request.AlmacenId &&
@@ -182,62 +172,26 @@ public sealed class ExistenciaService(AppDbContext dbContext) : IExistenciaServi
                     "Ya existe una existencia para esa combinación de almacén y producto.");
             }
 
+            // Se reactiva vacía: el stock solo entra mediante movimientos de inventario.
             existingEntity.Activo = true;
-            existingEntity.Cantidad = request.Cantidad;
-            existingEntity.CantidadReservada = request.CantidadReservada;
-            existingEntity.CostoPromedio = request.CostoPromedio;
+            existingEntity.Cantidad = 0m;
+            existingEntity.CantidadReservada = 0m;
+            existingEntity.CostoPromedio = 0m;
             await dbContext.SaveChangesAsync(cancellationToken);
 
             return await ObtenerAsync(existingEntity.Id, cancellationToken);
         }
 
-        var entity = ExistenciaMapper.ToEntity(request);
+        var entity = new ExistenciaEntity
+        {
+            AlmacenId = request.AlmacenId,
+            ProductoId = request.ProductoId
+        };
 
         dbContext.Existencias.Add(entity);
         await dbContext.SaveChangesAsync(cancellationToken);
 
         return await ObtenerAsync(entity.Id, cancellationToken);
-    }
-
-    public async Task<ExistenciaResponse> ActualizarAsync(
-        int id,
-        UpdateExistenciaRequest request,
-        CancellationToken cancellationToken = default)
-    {
-        await ValidarReferenciasAsync(
-            request.AlmacenId,
-            request.ProductoId,
-            cancellationToken);
-
-        var entity = await dbContext.Existencias
-            .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
-
-        if (entity is null || !entity.Activo)
-        {
-            throw new NotFoundException(nameof(ExistenciaEntity), id);
-        }
-
-        await ValidarCombinacionUnicaAsync(
-            request.AlmacenId,
-            request.ProductoId,
-            idExcluido: id,
-            cancellationToken);
-
-        ValidarCantidades(request.Cantidad, request.CantidadReservada, request.CostoPromedio);
-
-        if (request.AlmacenId != entity.AlmacenId ||
-            request.ProductoId != entity.ProductoId ||
-            request.Cantidad != entity.Cantidad ||
-            request.CantidadReservada != entity.CantidadReservada ||
-            request.CostoPromedio != entity.CostoPromedio)
-            throw new BusinessException(
-                "No se pueden modificar producto, almacén, saldos ni PMP directamente. Usa movimientos de inventario.");
-
-        ExistenciaMapper.UpdateEntity(request, entity);
-
-        await dbContext.SaveChangesAsync(cancellationToken);
-
-        return await ObtenerAsync(id, cancellationToken);
     }
 
     public async Task EliminarAsync(
@@ -285,52 +239,6 @@ public sealed class ExistenciaService(AppDbContext dbContext) : IExistenciaServi
         if (!existeProducto)
         {
             throw new NotFoundException(nameof(ProductoEntity), productoId);
-        }
-    }
-
-    private async Task ValidarCombinacionUnicaAsync(
-        int almacenId,
-        int productoId,
-        int? idExcluido,
-        CancellationToken cancellationToken)
-    {
-        var existe = await dbContext.Existencias
-            .AnyAsync(
-                x => x.AlmacenId == almacenId &&
-                     x.ProductoId == productoId &&
-                     (!idExcluido.HasValue || x.Id != idExcluido.Value),
-                cancellationToken);
-
-        if (existe)
-        {
-            throw new ConflictException(
-                "Ya existe una existencia para esa combinación de almacén y producto.");
-        }
-    }
-
-    private static void ValidarCantidades(
-        decimal cantidad,
-        decimal cantidadReservada,
-        decimal costoPromedio)
-    {
-        if (cantidad < 0)
-        {
-            throw new BusinessException("La cantidad no puede ser negativa.");
-        }
-
-        if (cantidadReservada < 0)
-        {
-            throw new BusinessException("La cantidad reservada no puede ser negativa.");
-        }
-
-        if (cantidadReservada > cantidad)
-        {
-            throw new BusinessException("La cantidad reservada no puede ser mayor que la cantidad.");
-        }
-
-        if (costoPromedio < 0)
-        {
-            throw new BusinessException("El costo promedio no puede ser negativo.");
         }
     }
 

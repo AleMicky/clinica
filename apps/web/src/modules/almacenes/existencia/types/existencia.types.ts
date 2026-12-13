@@ -16,20 +16,11 @@ export interface ExistenciaResponse {
   modificadoPor?: string | null;
 }
 
+// Solo crea el registro vacío: las cantidades y el costo promedio cambian únicamente
+// mediante movimientos de inventario (recepciones, ajustes, transferencias...).
 export interface CreateExistenciaRequest {
   almacenId: number;
   productoId: number;
-  cantidad: number;
-  cantidadReservada: number;
-  costoPromedio?: number;
-}
-
-export interface UpdateExistenciaRequest {
-  almacenId: number;
-  productoId: number;
-  cantidad: number;
-  cantidadReservada: number;
-  costoPromedio?: number;
 }
 
 export interface ExistenciaQueryParams {

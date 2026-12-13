@@ -4,7 +4,6 @@ import type {
   ExistenciaQueryParams,
   ExistenciaResponse,
   PagedResult,
-  UpdateExistenciaRequest,
 } from "../types/existencia.types";
 
 export async function getExistencias(
@@ -31,17 +30,6 @@ export async function createExistencia(
 ): Promise<ExistenciaResponse> {
   const response = await apiClient.post<ExistenciaResponse>(
     "/existencias",
-    request
-  );
-  return response.data;
-}
-
-export async function updateExistencia(
-  id: number,
-  request: UpdateExistenciaRequest
-): Promise<ExistenciaResponse> {
-  const response = await apiClient.put<ExistenciaResponse>(
-    `/existencias/${id}`,
     request
   );
   return response.data;

@@ -2,8 +2,8 @@
 
 Generada leyendo `Modules/**/*Endpoints.cs` en `apps/api`. **Estado: implementado por opción de menú (`MenuCodes`, `RequireMenuAccess`). La tabla es el mapeo base; las listas exactas de lectura compartida entre módulos están en `Shared/Authorization/MenuCodes.cs` y en cada `*Endpoints.cs`.**
 
-- Endpoints totales: **443** en 63 grupos de rutas.
-- Protegidos solo con autenticación (cualquier usuario con sesión): **415**.
+- Endpoints totales: **442** en 63 grupos de rutas.
+- Protegidos solo con autenticación (cualquier usuario con sesión): **414**.
 - Con política `Administrador`: 23.
 
 ## Hallazgos clave
@@ -22,7 +22,7 @@ Generada leyendo `Modules/**/*Endpoints.cs` en `apps/api`. **Estado: implementad
 | Almacenes | `/bajas-inventario` | 7 | 2 | 5 | Solo autenticado | BAJAS_INVENTARIO |
 | Almacenes | `/categorias-producto` | 5 | 2 | 3 | Solo autenticado | CATEGORIAS_PRODUCTO |
 | Almacenes | `/consumos-interno` | 7 | 2 | 5 | Solo autenticado | CONSUMOS_INTERNOS |
-| Almacenes | `/existencias` | 6 | 3 | 3 | Solo autenticado | EXISTENCIAS |
+| Almacenes | `/existencias` | 5 | 3 | 2 | Solo autenticado | EXISTENCIAS |
 | Almacenes | `/existencias-partidas` | 5 | 2 | 3 | Solo autenticado | EXISTENCIAS_PARTIDAS |
 | Almacenes | `/inventarios-fisicos` | 9 | 2 | 7 | Solo autenticado | INVENTARIOS_FISICOS |
 | Almacenes | `/kardex` | 1 | 1 | 0 | Solo autenticado | EXISTENCIAS |

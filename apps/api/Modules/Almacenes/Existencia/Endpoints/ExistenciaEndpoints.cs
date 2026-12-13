@@ -30,10 +30,6 @@ public static class ExistenciaEndpoints
             .WithName("CrearExistencia")
             .Validate<CreateExistenciaRequest>();
 
-        group.MapPut("/{id:int}", ActualizarAsync)
-            .WithName("ActualizarExistencia")
-            .Validate<UpdateExistenciaRequest>();
-
         group.MapDelete("/{id:int}", EliminarAsync)
             .WithName("EliminarExistencia");
 
@@ -96,19 +92,6 @@ public static class ExistenciaEndpoints
         return Results.Created(
             $"/existencias/{result.Id}",
             result);
-    }
-
-    private static async Task<IResult> ActualizarAsync(
-        int id,
-        UpdateExistenciaRequest request,
-        IExistenciaService service,
-        CancellationToken cancellationToken)
-    {
-        return Results.Ok(
-            await service.ActualizarAsync(
-                id,
-                request,
-                cancellationToken));
     }
 
     private static async Task<IResult> EliminarAsync(

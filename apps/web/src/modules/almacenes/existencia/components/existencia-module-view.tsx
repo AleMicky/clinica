@@ -68,16 +68,8 @@ export function ExistenciaModuleView() {
 
   // Form Dialog state
   const [formOpen, setFormOpen] = React.useState(false);
-  const [existenciaToEdit, setExistenciaToEdit] =
-    React.useState<ExistenciaResponse | null>(null);
 
   const handleOpenAdd = () => {
-    setExistenciaToEdit(null);
-    setFormOpen(true);
-  };
-
-  const handleOpenEdit = (item: ExistenciaResponse) => {
-    setExistenciaToEdit(item);
     setFormOpen(true);
   };
 
@@ -174,7 +166,6 @@ export function ExistenciaModuleView() {
           setPage(1);
         }}
         onAddExistencia={handleOpenAdd}
-        onEdit={handleOpenEdit}
         onDelete={handleOpenDelete}
         onRefresh={() => refetch()}
         onViewAudit={handleViewAudit}
@@ -216,11 +207,10 @@ export function ExistenciaModuleView() {
         existencia={selectedExistenciaForPartidas}
       />
 
-      {/* Form Dialog (Create / Edit) */}
+      {/* Form Dialog (Create) */}
       <ExistenciaFormDialog
         open={formOpen}
         onOpenChange={setFormOpen}
-        existenciaToEdit={existenciaToEdit}
         onSuccessCallback={() => refetch()}
       />
 
