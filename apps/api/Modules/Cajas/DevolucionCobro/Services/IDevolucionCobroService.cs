@@ -8,6 +8,7 @@ public interface IDevolucionCobroService
     Task<PagedResult<DevolucionCobroResponse>> ListarAsync(
         PaginationRequest pagination,
         string? search,
+        int? cobroId = null,
         CancellationToken cancellationToken = default);
 
     Task<DevolucionCobroResponse> ObtenerAsync(
@@ -18,12 +19,8 @@ public interface IDevolucionCobroService
         CreateDevolucionCobroRequest request,
         CancellationToken cancellationToken = default);
 
-    Task<DevolucionCobroResponse> ActualizarAsync(
+    Task<DevolucionCobroResponse> AnularAsync(
         int id,
-        UpdateDevolucionCobroRequest request,
-        CancellationToken cancellationToken = default);
-
-    Task EliminarAsync(
-        int id,
+        AnularDevolucionCobroRequest request,
         CancellationToken cancellationToken = default);
 }

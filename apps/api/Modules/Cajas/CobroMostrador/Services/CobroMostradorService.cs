@@ -294,6 +294,7 @@ public sealed class CobroMostradorService(
             TipoCambio = 1m,
             MontoMonedaBase = origen.Total,
             NaturalezaAplicada = "ENTRADA",
+            EsAutomatico = true,
             Referencia = referencia,
             Observacion = $"Cobro de {origen.Descripcion.ToLowerInvariant()} {origen.Numero} ({metodoPagoNombre}) - {origen.ClienteNombre ?? "Paciente"}",
             Activo = true
@@ -353,6 +354,7 @@ public sealed class CobroMostradorService(
                     TipoCambio = 1m,
                     MontoMonedaBase = origen.Total,
                     NaturalezaAplicada = "SALIDA",
+                    EsAutomatico = true,
                     Referencia = origen.ComprobanteCobro ?? origen.Numero,
                     Observacion = $"Anulación de {origen.Descripcion.ToLowerInvariant()} {origen.Numero}: {motivoAnulacion}",
                     Activo = true

@@ -40,6 +40,10 @@ public sealed class MovimientoCajaConfiguration
             .HasPrecision(18, 2)
             .IsRequired();
 
+        builder.Property(x => x.EsAutomatico)
+            .HasDefaultValue(false)
+            .IsRequired();
+
         builder.Property(x => x.NaturalezaAplicada)
             .HasMaxLength(20)
             .IsRequired();

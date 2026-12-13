@@ -22,7 +22,17 @@ public sealed class DevolucionCobro : AuditableEntity
 
     public DateTime FechaHora { get; set; }
 
+    /// <summary>Monto devuelto en la moneda de la devolución.</summary>
     public decimal Monto { get; set; }
 
+    /// <summary>Tipo de cambio del pago original, con el que se devuelve.</summary>
+    public decimal TipoCambio { get; set; } = 1m;
+
+    public decimal MontoMonedaBase { get; set; }
+
     public string Motivo { get; set; } = string.Empty;
+
+    /// <summary>Una devolución no se edita ni se borra: se anula (Activo = false) conservando el motivo.</summary>
+    public string? MotivoAnulacion { get; set; }
+    public DateTime? FechaHoraAnulacion { get; set; }
 }

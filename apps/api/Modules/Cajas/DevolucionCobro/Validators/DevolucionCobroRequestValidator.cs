@@ -3,19 +3,14 @@ using FluentValidation;
 
 namespace Clinica.Api.Modules.Cajas.DevolucionCobro.Validators;
 
-public abstract class DevolucionCobroRequestValidator<TRequest>
-    : AbstractValidator<TRequest>
-    where TRequest : DevolucionCobroRequest
+public sealed class CreateDevolucionCobroRequestValidator
+    : AbstractValidator<CreateDevolucionCobroRequest>
 {
-    protected DevolucionCobroRequestValidator()
+    public CreateDevolucionCobroRequestValidator()
     {
         RuleFor(x => x.CobroId)
             .GreaterThan(0)
             .WithMessage("El cobro es obligatorio.");
-
-        RuleFor(x => x.TurnoCajaId)
-            .GreaterThan(0)
-            .WithMessage("El turno de caja es obligatorio.");
 
         RuleFor(x => x.MetodoPagoId)
             .GreaterThan(0)
@@ -24,10 +19,6 @@ public abstract class DevolucionCobroRequestValidator<TRequest>
         RuleFor(x => x.MonedaId)
             .GreaterThan(0)
             .WithMessage("La moneda es obligatoria.");
-
-        RuleFor(x => x.FechaHora)
-            .NotEqual(default(DateTime))
-            .WithMessage("La fecha y hora de la devolución son obligatorias.");
 
         RuleFor(x => x.Monto)
             .GreaterThan(0)
@@ -41,8 +32,15 @@ public abstract class DevolucionCobroRequestValidator<TRequest>
     }
 }
 
-public sealed class CreateDevolucionCobroRequestValidator
-    : DevolucionCobroRequestValidator<CreateDevolucionCobroRequest>;
-
-public sealed class UpdateDevolucionCobroRequestValidator
-    : DevolucionCobroRequestValidator<UpdateDevolucionCobroRequest>;
+public sealed class AnularDevolucionCobroRequestValidator
+    : AbstractValidator<AnularDevolucionCobroRequest>
+{
+    public AnularDevolucionCobroRequestValidator()
+    {
+        RuleFor(x => x.Motivo)
+            .NotEmpty()
+            .WithMessage("El motivo de la anulación es obligatorio.")
+            .MaximumLength(500)
+            .WithMessage("El motivo no puede superar los 500 caracteres.");
+    }
+}

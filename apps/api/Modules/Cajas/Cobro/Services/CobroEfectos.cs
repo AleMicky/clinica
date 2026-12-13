@@ -6,6 +6,7 @@ using Clinica.Api.Modules.Ventas.Venta.Enums;
 using Clinica.Api.Shared.Abstractions;
 using Microsoft.EntityFrameworkCore;
 using CobroEntity = Clinica.Api.Modules.Cajas.Cobro.Entity.Cobro;
+using DevolucionCobroEntity = Clinica.Api.Modules.Cajas.DevolucionCobro.Entity.DevolucionCobro;
 using MovimientoCajaEntity = Clinica.Api.Modules.Cajas.MovimientoCaja.Entity.MovimientoCaja;
 using VentaPagadorEntity = Clinica.Api.Modules.Ventas.Venta.Entity.VentaPagador;
 
@@ -23,6 +24,31 @@ public sealed class CobroEfectos(
     private AppDbContext DbContext { get; } = dbContext;
     private DbSet<CobroEntity> Entities => DbContext.Set<CobroEntity>();
 
+    /// <summary>Estados de un cobro que retienen dinero recibido (las devoluciones se restan aparte).</summary>
+    public static readonly EstadoCobro[] EstadosConDinero =
+        [EstadoCobro.Confirmado, EstadoCobro.DevueltoParcial, EstadoCobro.Devuelto];
+
+    /// <summary>Dinero que el pagador tiene efectivamente pagado: cobros recibidos menos devoluciones vigentes.</summary>
+    public async Task<decimal> TotalNetoCobradoAsync(
+        int ventaPagadorId,
+        CancellationToken cancellationToken)
+    {
+        var cobrado = await Entities
+            .Where(x =>
+                x.VentaPagadorId == ventaPagadorId &&
+                x.Activo &&
+                EstadosConDinero.Contains(x.Estado))
+            .SumAsync(x => x.Total, cancellationToken);
+
+        var devuelto = await DbContext.Set<DevolucionCobroEntity>()
+            .Where(x =>
+                x.Activo &&
+                x.Cobro.VentaPagadorId == ventaPagadorId)
+            .SumAsync(x => x.MontoMonedaBase, cancellationToken);
+
+        return cobrado - devuelto;
+    }
+
     public async Task SincronizarEstadoVentaYPagadorAsync(
         int ventaPagadorId,
         CancellationToken cancellationToken)
@@ -38,14 +64,9 @@ public sealed class CobroEfectos(
         if (ventaPagador is null)
             return;
 
-        var totalCobrado = await Entities
-            .Where(x =>
-                x.VentaPagadorId == ventaPagador.Id &&
-                x.Activo &&
-                x.Estado == EstadoCobro.Confirmado)
-            .SumAsync(
-                x => x.Total,
-                cancellationToken);
+        var totalCobrado = await TotalNetoCobradoAsync(
+            ventaPagador.Id,
+            cancellationToken);
 
         if (ventaPagador.Monto > 0 &&
             totalCobrado >= ventaPagador.Monto)
@@ -209,6 +230,7 @@ public sealed class CobroEfectos(
             TipoCambio = 1m,
             MontoMonedaBase = cobro.Total,
             NaturalezaAplicada = "ENTRADA",
+            EsAutomatico = true,
             Referencia = cobro.Numero,
             Observacion = cobro.Observacion ?? $"Confirmación de cobro {cobro.Numero}",
             Activo = true
@@ -263,9 +285,55 @@ public sealed class CobroEfectos(
             TipoCambio = 1m,
             MontoMonedaBase = cobro.Total,
             NaturalezaAplicada = "SALIDA",
+            EsAutomatico = true,
             Referencia = cobro.Numero,
             Observacion = $"Anulación de cobro {cobro.Numero}: {motivoAnulacion}",
             Activo = true
         });
+    }
+
+    /// <summary>Salida de caja por una devolución, en el turno donde se entrega el dinero.</summary>
+    public async Task RegistrarMovimientoCajaPorDevolucionAsync(
+        DevolucionCobroEntity devolucion,
+        string numeroCobro,
+        CancellationToken cancellationToken)
+    {
+        var (tipoEgreso, conceptoDevolucion) = await DbContext.ObtenerConceptoCajaAsync(
+            "EGR", "EGR-DEV", cancellationToken);
+
+        DbContext.MovimientosCaja.Add(new MovimientoCajaEntity
+        {
+            TurnoCajaId = devolucion.TurnoCajaId,
+            TipoMovimientoCajaId = tipoEgreso.Id,
+            ConceptoMovimientoCajaId = conceptoDevolucion.Id,
+            MonedaId = devolucion.MonedaId,
+            FechaHora = devolucion.FechaHora,
+            Monto = devolucion.Monto,
+            TipoCambio = devolucion.TipoCambio,
+            MontoMonedaBase = devolucion.MontoMonedaBase,
+            NaturalezaAplicada = "SALIDA",
+            EsAutomatico = true,
+            Referencia = devolucion.Numero,
+            Observacion = $"Devolución {devolucion.Numero} del cobro {numeroCobro}: {devolucion.Motivo}",
+            Activo = true
+        });
+    }
+
+    /// <summary>Deja sin efecto el movimiento de una devolución anulada (su turno sigue abierto).</summary>
+    public async Task AnularMovimientoCajaPorDevolucionAsync(
+        DevolucionCobroEntity devolucion,
+        CancellationToken cancellationToken)
+    {
+        var movimientos = await DbContext.MovimientosCaja
+            .Where(x =>
+                x.Activo &&
+                x.EsAutomatico &&
+                x.TurnoCajaId == devolucion.TurnoCajaId &&
+                x.NaturalezaAplicada == "SALIDA" &&
+                x.Referencia == devolucion.Numero)
+            .ToListAsync(cancellationToken);
+
+        foreach (var movimiento in movimientos)
+            movimiento.Activo = false;
     }
 }

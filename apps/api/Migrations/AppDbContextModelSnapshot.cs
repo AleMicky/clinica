@@ -1924,6 +1924,9 @@ namespace Clinica.Api.Migrations
                     b.Property<DateTime>("FechaHora")
                         .HasColumnType("datetime2");
 
+                    b.Property<DateTime?>("FechaHoraAnulacion")
+                        .HasColumnType("datetime2");
+
                     b.Property<DateTime?>("FechaModificacion")
                         .HasColumnType("datetime2");
 
@@ -1941,8 +1944,16 @@ namespace Clinica.Api.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<decimal>("MontoMonedaBase")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<string>("Motivo")
                         .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("MotivoAnulacion")
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
@@ -1950,6 +1961,12 @@ namespace Clinica.Api.Migrations
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
+
+                    b.Property<decimal>("TipoCambio")
+                        .ValueGeneratedOnAdd()
+                        .HasPrecision(18, 6)
+                        .HasColumnType("decimal(18,6)")
+                        .HasDefaultValue(1m);
 
                     b.Property<int>("TurnoCajaId")
                         .HasColumnType("int");
@@ -2127,6 +2144,11 @@ namespace Clinica.Api.Migrations
                     b.Property<string>("CreadoPor")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
+
+                    b.Property<bool>("EsAutomatico")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
 
                     b.Property<DateTime>("FechaCreacion")
                         .HasColumnType("datetime2");

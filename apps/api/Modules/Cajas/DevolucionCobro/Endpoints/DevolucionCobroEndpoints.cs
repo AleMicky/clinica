@@ -23,10 +23,9 @@ public static class DevolucionCobroEndpoints
         group.MapPost("/", CrearAsync)
             .WithName("CrearDevolucionCobro")
             .Validate<CreateDevolucionCobroRequest>();
-        group.MapPut("/{id:int}", ActualizarAsync)
-            .WithName("ActualizarDevolucionCobro")
-            .Validate<UpdateDevolucionCobroRequest>();
-        group.MapDelete("/{id:int}", EliminarAsync).WithName("EliminarDevolucionCobro");
+        group.MapPost("/{id:int}/anular", AnularAsync)
+            .WithName("AnularDevolucionCobro")
+            .Validate<AnularDevolucionCobroRequest>();
 
         return app;
     }
@@ -34,6 +33,7 @@ public static class DevolucionCobroEndpoints
     private static async Task<IResult> ListarAsync(
         [AsParameters] PaginationRequest pagination,
         string? search,
+        int? cobroId,
         IDevolucionCobroService service,
         CancellationToken cancellationToken)
     {
@@ -41,6 +41,7 @@ public static class DevolucionCobroEndpoints
             await service.ListarAsync(
                 pagination,
                 search,
+                cobroId,
                 cancellationToken));
     }
 
@@ -69,27 +70,16 @@ public static class DevolucionCobroEndpoints
             result);
     }
 
-    private static async Task<IResult> ActualizarAsync(
+    private static async Task<IResult> AnularAsync(
         int id,
-        UpdateDevolucionCobroRequest request,
+        AnularDevolucionCobroRequest request,
         IDevolucionCobroService service,
         CancellationToken cancellationToken)
     {
         return Results.Ok(
-            await service.ActualizarAsync(
+            await service.AnularAsync(
                 id,
                 request,
                 cancellationToken));
-    }
-
-    private static async Task<IResult> EliminarAsync(
-        int id,
-        IDevolucionCobroService service,
-        CancellationToken cancellationToken)
-    {
-        await service.EliminarAsync(
-            id,
-            cancellationToken);
-        return Results.NoContent();
     }
 }

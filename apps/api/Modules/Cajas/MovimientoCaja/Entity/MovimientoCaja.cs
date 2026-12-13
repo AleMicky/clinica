@@ -33,6 +33,12 @@ public sealed class MovimientoCaja : AuditableEntity
     // ENTRADA o SALIDA
     public string NaturalezaAplicada { get; set; } = string.Empty;
 
+    /// <summary>
+    /// true si lo generó el sistema (cobro, anulación, devolución). Esos importes ya están en el arqueo por
+    /// sus propios detalles; solo los movimientos manuales (false) ajustan el efectivo esperado.
+    /// </summary>
+    public bool EsAutomatico { get; set; }
+
     // Información complementaria
     public string? Referencia { get; set; }
     public string? Observacion { get; set; }

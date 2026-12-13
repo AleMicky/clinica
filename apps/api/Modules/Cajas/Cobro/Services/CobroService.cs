@@ -170,12 +170,9 @@ public sealed class CobroService(
             return await ObtenerAsync(cobroPendiente.Id, cancellationToken);
         }
 
-        var totalCobrado = await Entities
-            .Where(x =>
-                x.VentaPagadorId == ventaPagador.Id &&
-                x.Activo &&
-                x.Estado == EstadoCobro.Confirmado)
-            .SumAsync(x => x.Total, cancellationToken);
+        var totalCobrado = await efectos.TotalNetoCobradoAsync(
+            ventaPagador.Id,
+            cancellationToken);
 
         var saldoPendiente =
             ventaPagador.Monto - totalCobrado;
@@ -299,15 +296,9 @@ public sealed class CobroService(
                 request.Detalles,
                 cancellationToken);
 
-            var totalCobradoAnterior = await Entities
-                .Where(x =>
-                    x.VentaPagadorId == entity.VentaPagadorId &&
-                    x.Id != entity.Id &&
-                    x.Activo &&
-                    x.Estado == EstadoCobro.Confirmado)
-                .SumAsync(
-                    x => x.Total,
-                    cancellationToken);
+            var totalCobradoAnterior = await efectos.TotalNetoCobradoAsync(
+                entity.VentaPagadorId,
+                cancellationToken);
 
             var saldoPendiente =
                 entity.VentaPagador.Monto -
@@ -413,7 +404,7 @@ public sealed class CobroService(
             if (entity.Estado == EstadoCobro.Devuelto)
             {
                 throw new ConflictException(
-                    "No se puede anular un cobro que ya fue devuelto.");
+                    "No se puede anular un cobro que ya fue devuelto: la devolución ya es el contraasiento.");
             }
 
             if (entity.Estado == EstadoCobro.DevueltoParcial)
@@ -434,7 +425,7 @@ public sealed class CobroService(
             {
                 throw new ConflictException(
                     "No se puede anular un cobro de un turno cerrado. " +
-                    "Debe registrar una devolución.");
+                    "Registre una devolución desde el turno abierto.");
             }
 
             var estabaConfirmado =

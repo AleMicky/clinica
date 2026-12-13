@@ -2,6 +2,7 @@ using Clinica.Api.Data;
 using Clinica.Api.Modules.Cajas.ArqueoCaja.Dtos;
 using Clinica.Api.Modules.Cajas.ArqueoCaja.Entity;
 using Clinica.Api.Modules.Cajas.Cobro.Enums;
+using Clinica.Api.Modules.Cajas.Cobro.Services;
 using Clinica.Api.Modules.Cajas.TurnoCaja.Dtos;
 using Clinica.Api.Modules.Cajas.TurnoCaja.Entity;
 using Clinica.Api.Modules.Parametros.MetodoPago.Dtos;
@@ -13,6 +14,7 @@ using Clinica.Api.Shared.Exceptions;
 using Clinica.Api.Shared.Pagination;
 using Microsoft.EntityFrameworkCore;
 using static Clinica.Api.Modules.Cajas.ArqueoCaja.Services.ArqueoCajaUtil;
+using DevolucionCobroEntity = Clinica.Api.Modules.Cajas.DevolucionCobro.Entity.DevolucionCobro;
 using ArqueoCajaEntity = Clinica.Api.Modules.Cajas.ArqueoCaja.Entity.ArqueoCaja;
 using CobroEntity = Clinica.Api.Modules.Cajas.Cobro.Entity.Cobro;
 using TurnoCajaEntity = Clinica.Api.Modules.Cajas.TurnoCaja.Entity.TurnoCaja;
@@ -38,60 +40,41 @@ public sealed class ArqueoCajaResumen(AppDbContext dbContext)
                 "Solo se puede consultar el arqueo de un turno abierto.");
         }
 
-        var detallesCobro = await DbContext
+        // Esperado por (método de pago, moneda). Todo en MontoMonedaBase, igual que antes.
+        var esperado = new Dictionary<(int MetodoPagoId, int MonedaId), decimal>();
+
+        void Sumar(int metodoPagoId, int monedaId, decimal monto)
+        {
+            var key = (metodoPagoId, monedaId);
+            esperado[key] = esperado.GetValueOrDefault(key) + monto;
+        }
+
+        // 1. Cobros del turno que retienen dinero (un cobro devuelto sigue habiendo entrado a la caja).
+        var cobros = await DbContext
             .Set<CobroEntity>()
             .AsNoTracking()
             .Where(x =>
                 x.TurnoCajaId == turno.Id &&
                 x.Activo &&
-                x.Estado == EstadoCobro.Confirmado)
+                CobroEfectos.EstadosConDinero.Contains(x.Estado))
             .SelectMany(x => x.Detalles)
             .Where(x => x.Activo)
-            .Select(x => new
-            {
-                x.MetodoPagoId,
-                MetodoPagoNombre = x.MetodoPago.Nombre,
-                MetodoPagoCodigo = x.MetodoPago.Codigo,
-                x.MonedaId,
-                MonedaNombre = x.Moneda.Nombre,
-                MonedaSimbolo = x.Moneda.Simbolo,
-                x.MontoMonedaBase
-            })
+            .Select(x => new { x.MetodoPagoId, x.MonedaId, x.MontoMonedaBase })
             .ToListAsync(cancellationToken);
 
-        var detalles = detallesCobro
-            .GroupBy(x => new
-            {
-                x.MetodoPagoId,
-                x.MetodoPagoNombre,
-                x.MetodoPagoCodigo,
-                x.MonedaId,
-                x.MonedaNombre,
-                x.MonedaSimbolo
-            })
-            .Select(x =>
-                new ArqueoCajaResumenDetalleResponse
-                {
-                    MetodoPagoId =
-                        x.Key.MetodoPagoId,
+        foreach (var c in cobros)
+            Sumar(c.MetodoPagoId, c.MonedaId, c.MontoMonedaBase);
 
-                    MetodoPagoNombre =
-                        x.Key.MetodoPagoNombre,
+        // 2. Devoluciones entregadas desde este turno (aunque el cobro sea de otro turno).
+        var devoluciones = await DbContext
+            .Set<DevolucionCobroEntity>()
+            .AsNoTracking()
+            .Where(x => x.TurnoCajaId == turno.Id && x.Activo)
+            .Select(x => new { x.MetodoPagoId, x.MonedaId, x.MontoMonedaBase })
+            .ToListAsync(cancellationToken);
 
-                    MonedaId =
-                        x.Key.MonedaId,
-
-                    MonedaNombre =
-                        x.Key.MonedaNombre,
-
-                    MonedaSimbolo =
-                        x.Key.MonedaSimbolo,
-
-                    MontoEsperado =
-                        Redondear(
-                            x.Sum(d => d.MontoMonedaBase))
-                })
-            .ToList();
+        foreach (var d in devoluciones)
+            Sumar(d.MetodoPagoId, d.MonedaId, -d.MontoMonedaBase);
 
         var metodoEfectivo = await DbContext
             .Set<MetodoPago>()
@@ -111,54 +94,52 @@ public sealed class ArqueoCajaResumen(AppDbContext dbContext)
                     x.Activo,
                 cancellationToken);
 
-        if (metodoEfectivo is not null &&
-            monedaBase is not null)
+        // 3. Efectivo: monto inicial y movimientos manuales (los automáticos ya están en los cobros y
+        //    devoluciones de arriba, contarlos otra vez duplicaría el importe).
+        if (metodoEfectivo is not null)
         {
-            var efectivo = detalles
-                .FirstOrDefault(x =>
-                    x.MetodoPagoId == metodoEfectivo.Id &&
-                    x.MonedaId == monedaBase.Id);
+            if (monedaBase is not null)
+                Sumar(metodoEfectivo.Id, monedaBase.Id, turno.MontoInicial);
 
-            if (efectivo is not null)
+            var manuales = await DbContext.MovimientosCaja
+                .AsNoTracking()
+                .Where(x =>
+                    x.TurnoCajaId == turno.Id &&
+                    x.Activo &&
+                    !x.EsAutomatico)
+                .Select(x => new { x.MonedaId, x.NaturalezaAplicada, x.MontoMonedaBase })
+                .ToListAsync(cancellationToken);
+
+            foreach (var m in manuales)
             {
-                detalles.Remove(efectivo);
-
-                detalles.Add(
-                    efectivo with
-                    {
-                        MontoEsperado =
-                            Redondear(
-                                efectivo.MontoEsperado +
-                                turno.MontoInicial)
-                    });
-            }
-            else
-            {
-                detalles.Add(
-                    new ArqueoCajaResumenDetalleResponse
-                    {
-                        MetodoPagoId =
-                            metodoEfectivo.Id,
-
-                        MetodoPagoNombre =
-                            metodoEfectivo.Nombre,
-
-                        MonedaId =
-                            monedaBase.Id,
-
-                        MonedaNombre =
-                            monedaBase.Nombre,
-
-                        MonedaSimbolo =
-                            monedaBase.Simbolo,
-
-                        MontoEsperado =
-                            Redondear(turno.MontoInicial)
-                    });
+                var signo = m.NaturalezaAplicada == "ENTRADA" ? 1m : -1m;
+                Sumar(metodoEfectivo.Id, m.MonedaId, signo * m.MontoMonedaBase);
             }
         }
 
-        detalles = detalles
+        var metodoIds = esperado.Keys.Select(k => k.MetodoPagoId).Distinct().ToList();
+        var monedaIds = esperado.Keys.Select(k => k.MonedaId).Distinct().ToList();
+
+        var metodos = await DbContext.Set<MetodoPago>()
+            .AsNoTracking()
+            .Where(x => metodoIds.Contains(x.Id))
+            .ToDictionaryAsync(x => x.Id, cancellationToken);
+
+        var monedas = await DbContext.Set<Moneda>()
+            .AsNoTracking()
+            .Where(x => monedaIds.Contains(x.Id))
+            .ToDictionaryAsync(x => x.Id, cancellationToken);
+
+        var detalles = esperado
+            .Select(x => new ArqueoCajaResumenDetalleResponse
+            {
+                MetodoPagoId = x.Key.MetodoPagoId,
+                MetodoPagoNombre = metodos[x.Key.MetodoPagoId].Nombre,
+                MonedaId = x.Key.MonedaId,
+                MonedaNombre = monedas[x.Key.MonedaId].Nombre,
+                MonedaSimbolo = monedas[x.Key.MonedaId].Simbolo,
+                MontoEsperado = Redondear(x.Value)
+            })
             .OrderBy(x => x.MetodoPagoNombre)
             .ThenBy(x => x.MonedaNombre)
             .ToList();

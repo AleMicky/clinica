@@ -1,24 +1,26 @@
-using Clinica.Api.Modules.Cajas.Cobro.Entity;
 using Clinica.Api.Modules.Cajas.Cobro.Enums;
 using Clinica.Api.Modules.Cajas.TurnoCaja.Dtos;
 using Clinica.Api.Shared.Abstractions;
 
 namespace Clinica.Api.Modules.Cajas.DevolucionCobro.Dtos;
 
-public abstract record DevolucionCobroRequest
+/// <summary>
+/// Devuelve dinero de un cobro. El turno (el abierto del usuario que devuelve), la fecha y el tipo de
+/// cambio (el del pago original) los fija el servidor.
+/// </summary>
+public sealed record CreateDevolucionCobroRequest
 {
     public required int CobroId { get; init; }
-    public required int TurnoCajaId { get; init; }
     public required int MetodoPagoId { get; init; }
     public required int MonedaId { get; init; }
-    public required DateTime FechaHora { get; init; }
     public required decimal Monto { get; init; }
     public required string Motivo { get; init; }
 }
 
-public sealed record CreateDevolucionCobroRequest : DevolucionCobroRequest;
-
-public sealed record UpdateDevolucionCobroRequest : DevolucionCobroRequest;
+public sealed record AnularDevolucionCobroRequest
+{
+    public required string Motivo { get; init; }
+}
 
 public sealed record DevolucionCobroResponse : AuditableResponse
 {
@@ -30,7 +32,11 @@ public sealed record DevolucionCobroResponse : AuditableResponse
     public MonedaInfo? Moneda { get; init; }
     public DateTime FechaHora { get; init; }
     public decimal Monto { get; init; }
+    public decimal TipoCambio { get; init; }
+    public decimal MontoMonedaBase { get; init; }
     public string Motivo { get; init; } = string.Empty;
+    public string? MotivoAnulacion { get; init; }
+    public DateTime? FechaHoraAnulacion { get; init; }
 }
 
 public sealed record CobroInfo

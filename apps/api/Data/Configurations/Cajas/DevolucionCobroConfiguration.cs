@@ -36,6 +36,16 @@ public sealed class DevolucionCobroConfiguration
             .HasPrecision(18, 2)
             .IsRequired();
 
+        builder.Property(x => x.TipoCambio)
+            .HasPrecision(18, 6)
+            .HasDefaultValue(1m);
+
+        builder.Property(x => x.MontoMonedaBase)
+            .HasPrecision(18, 2);
+
+        builder.Property(x => x.MotivoAnulacion)
+            .HasMaxLength(500);
+
         builder.Property(x => x.Motivo)
             .HasMaxLength(500)
             .IsRequired();
