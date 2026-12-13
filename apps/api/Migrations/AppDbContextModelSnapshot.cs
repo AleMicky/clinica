@@ -1371,150 +1371,6 @@ namespace Clinica.Api.Migrations
                     b.ToTable("TransferenciasAlmacenDetalles", (string)null);
                 });
 
-            modelBuilder.Entity("Clinica.Api.Modules.AtencionClinica.CargosInsumo.Entity.CargoInsumo", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<bool>("Activo")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bit")
-                        .HasDefaultValue(true);
-
-                    b.Property<int?>("AdmisionId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("AlmacenId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("ComprobanteCobro")
-                        .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)");
-
-                    b.Property<string>("CreadoPor")
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.Property<int?>("EmergenciaId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("Estado")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime>("Fecha")
-                        .HasColumnType("datetime2");
-
-                    b.Property<DateTime?>("FechaCobro")
-                        .HasColumnType("datetime2");
-
-                    b.Property<DateTime>("FechaCreacion")
-                        .HasColumnType("datetime2");
-
-                    b.Property<DateTime?>("FechaModificacion")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int?>("InternacionId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("ModificadoPor")
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.Property<string>("MotivoAnulacion")
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
-
-                    b.Property<int?>("MovimientoInventarioId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Numero")
-                        .IsRequired()
-                        .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)");
-
-                    b.Property<int>("PacienteId")
-                        .HasColumnType("int");
-
-                    b.Property<decimal>("Total")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("decimal(18,2)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("AlmacenId");
-
-                    b.HasIndex("EmergenciaId");
-
-                    b.HasIndex("InternacionId");
-
-                    b.HasIndex("Numero")
-                        .IsUnique();
-
-                    b.HasIndex("PacienteId");
-
-                    b.ToTable("CargosInsumo", (string)null);
-                });
-
-            modelBuilder.Entity("Clinica.Api.Modules.AtencionClinica.CargosInsumo.Entity.CargoInsumoDetalle", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<bool>("Activo")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bit")
-                        .HasDefaultValue(true);
-
-                    b.Property<decimal>("Cantidad")
-                        .HasPrecision(18, 4)
-                        .HasColumnType("decimal(18,4)");
-
-                    b.Property<int>("CargoInsumoId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("CreadoPor")
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.Property<DateTime>("FechaCreacion")
-                        .HasColumnType("datetime2");
-
-                    b.Property<DateTime?>("FechaModificacion")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("ModificadoPor")
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.Property<int?>("PartidaInventarioId")
-                        .HasColumnType("int");
-
-                    b.Property<decimal>("PrecioUnitario")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<int>("ProductoId")
-                        .HasColumnType("int");
-
-                    b.Property<decimal>("Total")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("decimal(18,2)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("CargoInsumoId");
-
-                    b.HasIndex("ProductoId");
-
-                    b.ToTable("CargosInsumoDetalle", (string)null);
-                });
-
             modelBuilder.Entity("Clinica.Api.Modules.AtencionClinica.Emergencias.Entity.Emergencia", b =>
                 {
                     b.Property<int>("Id")
@@ -6229,44 +6085,6 @@ namespace Clinica.Api.Migrations
                     b.Navigation("TransferenciaAlmacen");
                 });
 
-            modelBuilder.Entity("Clinica.Api.Modules.AtencionClinica.CargosInsumo.Entity.CargoInsumo", b =>
-                {
-                    b.HasOne("Clinica.Api.Modules.Almacenes.Almacen.Entity.Almacen", "Almacen")
-                        .WithMany()
-                        .HasForeignKey("AlmacenId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("Clinica.Api.Modules.Recepcion.Pacientes.Entity.Paciente", "Paciente")
-                        .WithMany()
-                        .HasForeignKey("PacienteId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Almacen");
-
-                    b.Navigation("Paciente");
-                });
-
-            modelBuilder.Entity("Clinica.Api.Modules.AtencionClinica.CargosInsumo.Entity.CargoInsumoDetalle", b =>
-                {
-                    b.HasOne("Clinica.Api.Modules.AtencionClinica.CargosInsumo.Entity.CargoInsumo", "CargoInsumo")
-                        .WithMany("Detalles")
-                        .HasForeignKey("CargoInsumoId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("Clinica.Api.Modules.Almacenes.Producto.Entity.Producto", "Producto")
-                        .WithMany()
-                        .HasForeignKey("ProductoId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("CargoInsumo");
-
-                    b.Navigation("Producto");
-                });
-
             modelBuilder.Entity("Clinica.Api.Modules.AtencionClinica.Emergencias.Entity.Emergencia", b =>
                 {
                     b.HasOne("Clinica.Api.Modules.Recepcion.Admision.Entity.Admision", "Admision")
@@ -7437,11 +7255,6 @@ namespace Clinica.Api.Migrations
                 });
 
             modelBuilder.Entity("Clinica.Api.Modules.Almacenes.TransferenciaAlmacen.Entity.TransferenciaAlmacen", b =>
-                {
-                    b.Navigation("Detalles");
-                });
-
-            modelBuilder.Entity("Clinica.Api.Modules.AtencionClinica.CargosInsumo.Entity.CargoInsumo", b =>
                 {
                     b.Navigation("Detalles");
                 });

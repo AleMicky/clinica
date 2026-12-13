@@ -59,12 +59,10 @@ public sealed class EmergenciaService(
             .Take(pagination.ValidPageSize)
             .ToListAsync(ct);
 
-        var ids = items.Select(x => x.Id).ToList();
-        var internaciones = await InternacionesPorEmergenciaAsync(ids, ct);
-        var pendientes = await InsumosPendientesAsync(ids, ct);
+        var internaciones = await InternacionesPorEmergenciaAsync(items.Select(x => x.Id).ToList(), ct);
 
         return new PagedResult<EmergenciaResponse>(
-            items.Select(x => Map(x, Buscar(internaciones, x.Id), Pendiente(pendientes, x.Id))).ToList(),
+            items.Select(x => Map(x, Buscar(internaciones, x.Id))).ToList(),
             pagination.ValidPage, pagination.ValidPageSize, total);
     }
 
@@ -74,23 +72,8 @@ public sealed class EmergenciaService(
             ?? throw new NotFoundException("Emergencia", id);
 
         var internaciones = await InternacionesPorEmergenciaAsync([entity.Id], ct);
-        var pendientes = await InsumosPendientesAsync([entity.Id], ct);
-        return Map(entity, Buscar(internaciones, entity.Id), Pendiente(pendientes, entity.Id));
+        return Map(entity, Buscar(internaciones, entity.Id));
     }
-
-    private async Task<Dictionary<int, decimal>> InsumosPendientesAsync(List<int> emergenciaIds, CancellationToken ct)
-    {
-        var filas = await dbContext.Set<Clinica.Api.Modules.AtencionClinica.CargosInsumo.Entity.CargoInsumo>().AsNoTracking()
-            .Where(c => c.Activo &&
-                        c.Estado == Clinica.Api.Modules.AtencionClinica.CargosInsumo.Entity.EstadoCargoInsumo.PendienteCobro &&
-                        c.EmergenciaId != null && emergenciaIds.Contains(c.EmergenciaId.Value))
-            .GroupBy(c => c.EmergenciaId!.Value)
-            .Select(g => new { Id = g.Key, Total = g.Sum(c => c.Total) })
-            .ToListAsync(ct);
-        return filas.ToDictionary(f => f.Id, f => f.Total);
-    }
-
-    private static decimal Pendiente(Dictionary<int, decimal> d, int id) => d.TryGetValue(id, out var v) ? v : 0m;
 
     private static (int Id, string Numero)? Buscar(Dictionary<int, (int Id, string Numero)> d, int id) =>
         d.TryGetValue(id, out var v) ? v : null;
@@ -235,7 +218,7 @@ public sealed class EmergenciaService(
             .Include(x => x.Admision)
             .Include(x => x.Paciente).ThenInclude(p => p.Persona);
 
-    private static EmergenciaResponse Map(Emergencia x, (int Id, string Numero)? internacion = null, decimal insumosPendientes = 0m) => new()
+    private static EmergenciaResponse Map(Emergencia x, (int Id, string Numero)? internacion = null) => new()
     {
         Id = x.Id,
         Numero = x.Numero,
@@ -252,7 +235,6 @@ public sealed class EmergenciaService(
         FechaHoraAtencion = x.FechaHoraAtencion,
         FechaHoraEgreso = x.FechaHoraEgreso,
         Conducta = x.Conducta,
-        InsumosPendientesCobro = insumosPendientes,
         InternacionId = internacion?.Id,
         InternacionNumero = internacion?.Numero,
         Activo = x.Activo,

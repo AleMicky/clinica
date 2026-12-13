@@ -34,7 +34,6 @@ Generada leyendo `Modules/**/*Endpoints.cs` en `apps/api`. **Estado: implementad
 | Almacenes | `/tipos-movimiento-inventario` | 5 | 2 | 3 | Solo autenticado | TIPOS_MOVIMIENTO |
 | Almacenes | `/transferencias-almacen` | 10 | 2 | 8 | Solo autenticado | TRANSFERENCIAS_ALMACEN |
 | Atención clínica | `/camas` | 3 | 1 | 2 | CAMAS | CAMAS (lectura también INTERNACION, EMERGENCIAS) |
-| Atención clínica | `/cargos-insumo` | 7 | 4 | 3 | EMERGENCIAS, INTERNACION | EMERGENCIAS, INTERNACION |
 | Atención clínica | `/emergencias` | 6 | 2 | 4 | EMERGENCIAS | EMERGENCIAS |
 | Atención clínica | `/internaciones` | 6 | 2 | 4 | INTERNACION | INTERNACION |
 | Cajas | `/arqueos-caja` | 4 | 3 | 1 | Solo autenticado | ARQUEOS_CIERRES (lectura también REPORTES_COBROS, LIQUIDACIONES) |
@@ -106,7 +105,7 @@ Roles sembrados en `RolNombres`, con visibilidad sobre todas las cajas (`VisionG
 
 ## Roles de enfermería y emergencias
 
-Sembrados en `RolNombres`. `INTERNACION` y `EMERGENCIAS` son las opciones de menú de las pantallas `/atencion/internacion` (ingresos, traslados, altas y notas de enfermería) y `/atencion/emergencias` (atención de emergencias) del grupo "Atención Clínica". Consultan pacientes (EMERGENCIAS también puede registrarlos desde el formulario de emergencia) y stock por lectura compartida (`LecturaPacientes`, `LecturaStock`) y consumen insumos con CONSUMOS_INTERNOS. Los insumos usados en una emergencia o internación se registran en `/cargos-insumo`: salen del almacén de urgencias (`ALM-URG`) o de hospitalización (`ALM-HOSP`) al registrarlos y quedan como cobro pendiente en Caja.
+Sembrados en `RolNombres`. `INTERNACION` y `EMERGENCIAS` son las opciones de menú de las pantallas `/atencion/internacion` (ingresos, traslados, altas y notas de enfermería) y `/atencion/emergencias` (atención de emergencias) del grupo "Atención Clínica". Consultan pacientes (EMERGENCIAS también puede registrarlos desde el formulario de emergencia) y stock por lectura compartida (`LecturaPacientes`, `LecturaStock`) y consumen insumos con CONSUMOS_INTERNOS.
 
 - `ENFERMERIA_QUIROFANO`: QUIROFANO_CIRUGIAS (operar cirugías) y CONSUMOS_INTERNOS.
 - `ENFERMERIA_INTERNACION`: INTERNACION, CAMAS (pantalla `/atencion/camas`, gestión de camas) y CONSUMOS_INTERNOS.

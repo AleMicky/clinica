@@ -110,10 +110,8 @@ public sealed class InternacionService(
             .Take(pagination.ValidPageSize)
             .ToListAsync(ct);
 
-        var pendientes = await InsumosPendientesAsync(items.Select(x => x.Id).ToList(), ct);
-
         return new PagedResult<InternacionResponse>(
-            items.Select(x => MapInternacion(x, incluirNotas: false, Pendiente(pendientes, x.Id))).ToList(),
+            items.Select(x => MapInternacion(x, incluirNotas: false)).ToList(),
             pagination.ValidPage,
             pagination.ValidPageSize,
             total);
@@ -126,8 +124,7 @@ public sealed class InternacionService(
             .FirstOrDefaultAsync(x => x.Id == id && x.Activo, ct)
             ?? throw new NotFoundException("Internacion", id);
 
-        var pendientes = await InsumosPendientesAsync([entity.Id], ct);
-        return MapInternacion(entity, incluirNotas: true, Pendiente(pendientes, entity.Id));
+        return MapInternacion(entity, incluirNotas: true);
     }
 
     public Task<InternacionResponse> IngresarAsync(IngresarInternacionRequest request, CancellationToken ct = default) =>
@@ -303,26 +300,11 @@ public sealed class InternacionService(
         ModificadoPor = x.ModificadoPor
     };
 
-    private async Task<Dictionary<int, decimal>> InsumosPendientesAsync(List<int> internacionIds, CancellationToken ct)
-    {
-        var filas = await dbContext.Set<Clinica.Api.Modules.AtencionClinica.CargosInsumo.Entity.CargoInsumo>().AsNoTracking()
-            .Where(c => c.Activo &&
-                        c.Estado == Clinica.Api.Modules.AtencionClinica.CargosInsumo.Entity.EstadoCargoInsumo.PendienteCobro &&
-                        c.InternacionId != null && internacionIds.Contains(c.InternacionId.Value))
-            .GroupBy(c => c.InternacionId!.Value)
-            .Select(g => new { Id = g.Key, Total = g.Sum(c => c.Total) })
-            .ToListAsync(ct);
-        return filas.ToDictionary(f => f.Id, f => f.Total);
-    }
-
-    private static decimal Pendiente(Dictionary<int, decimal> d, int id) => d.TryGetValue(id, out var v) ? v : 0m;
-
-    private static InternacionResponse MapInternacion(Internacion x, bool incluirNotas, decimal insumosPendientes = 0m) => new()
+    private static InternacionResponse MapInternacion(Internacion x, bool incluirNotas) => new()
     {
         Id = x.Id,
         Numero = x.Numero,
         EmergenciaId = x.EmergenciaId,
-        InsumosPendientesCobro = insumosPendientes,
         AdmisionId = x.AdmisionId,
         AdmisionNumero = x.Admision?.Numero,
         PacienteId = x.PacienteId,

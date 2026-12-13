@@ -66,9 +66,6 @@ public sealed record InternacionResponse : AuditableResponse
     public int Id { get; init; }
     public string Numero { get; init; } = string.Empty;
     public int? EmergenciaId { get; init; }
-
-    /// <summary>Importe de insumos usados que todavía no se pagó en Caja.</summary>
-    public decimal InsumosPendientesCobro { get; init; }
     public int? AdmisionId { get; init; }
     public string? AdmisionNumero { get; init; }
     public int PacienteId { get; init; }

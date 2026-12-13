@@ -35,8 +35,6 @@ export interface InternacionResponse {
   id: number;
   numero: string;
   emergenciaId?: number | null;
-  /** Importe de insumos usados que todavía no se pagó en Caja. */
-  insumosPendientesCobro?: number;
   admisionId?: number | null;
   admisionNumero?: string | null;
   pacienteId: number;

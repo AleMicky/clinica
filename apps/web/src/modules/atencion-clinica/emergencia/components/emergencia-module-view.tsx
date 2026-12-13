@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { CheckCircle2, ClipboardPlus, HeartPulse, PackagePlus, Play, Siren } from "lucide-react";
+import { CheckCircle2, ClipboardPlus, HeartPulse, Play, Siren } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -9,8 +9,6 @@ import { DataTablePagination, SearchInput } from "@/components/shared";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { getApiErrorMessage } from "@/lib/api/api-error";
-import { InsumosDialog } from "../../cargos-insumo";
-import { formatCurrency } from "@/lib/utils";
 import { formatDatetime } from "../../shared/format";
 import { useEmergencias, useIniciarAtencion } from "../hooks/use-emergencias";
 import {
@@ -36,7 +34,6 @@ export function EmergenciaModuleView() {
 
   const [nuevaOpen, setNuevaOpen] = React.useState(false);
   const [cerrando, setCerrando] = React.useState<EmergenciaResponse | null>(null);
-  const [insumos, setInsumos] = React.useState<EmergenciaResponse | null>(null);
 
   const iniciar = useIniciarAtencion();
   const esCola = vista === "cola";
@@ -149,11 +146,6 @@ export function EmergenciaModuleView() {
                       {e.numero} · Ingreso {formatDatetime(e.fechaHoraIngreso)}
                       {activa && ` · ${minutosEnEspera(e.fechaHoraIngreso)} min`}
                     </p>
-                    {(e.insumosPendientesCobro ?? 0) > 0 && (
-                      <p className="text-[11px] font-medium text-amber-600">
-                        Insumos pendientes de cobro: {formatCurrency(e.insumosPendientesCobro ?? 0)}
-                      </p>
-                    )}
                     {!activa && e.conducta && (
                       <p className="text-[11px] text-muted-foreground">
                         Conducta: {e.conducta}
@@ -163,15 +155,9 @@ export function EmergenciaModuleView() {
                   </div>
                 </div>
 
-                {(activa || (e.insumosPendientesCobro ?? 0) > 0) && (
+                {activa && (
                   <div className="flex flex-wrap gap-1.5 shrink-0">
-                    {(e.estado === "enAtencion" || (e.insumosPendientesCobro ?? 0) > 0) && (
-                      <Button size="sm" variant="outline" className="h-7 px-2 text-xs gap-1" onClick={() => setInsumos(e)}>
-                        <PackagePlus className="size-3.5" />
-                        Insumos
-                      </Button>
-                    )}
-                    {!activa ? null : e.estado === "enEspera" ? (
+                    {e.estado === "enEspera" ? (
                       <Button size="sm" className="h-7 px-2 text-xs gap-1" disabled={iniciar.isPending} onClick={() => handleIniciar(e)}>
                         <Play className="size-3.5" />
                         Iniciar atención
@@ -204,16 +190,6 @@ export function EmergenciaModuleView() {
       />
 
       {nuevaOpen && <NuevaEmergenciaDialog open onOpenChange={setNuevaOpen} />}
-      {insumos && (
-        <InsumosDialog
-          open
-          onOpenChange={(o) => !o && setInsumos(null)}
-          origen="emergencia"
-          origenId={insumos.id}
-          titulo={`${insumos.pacienteNombre} · ${insumos.numero}`}
-          puedeRegistrar={insumos.estado === "enAtencion"}
-        />
-      )}
       {cerrando && (
         <CerrarEmergenciaDialog open onOpenChange={(o) => !o && setCerrando(null)} emergencia={cerrando} />
       )}

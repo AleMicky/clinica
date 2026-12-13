@@ -18,8 +18,6 @@ export interface EmergenciaResponse {
   fechaHoraAtencion?: string | null;
   fechaHoraEgreso?: string | null;
   conducta?: string | null;
-  /** Importe de insumos usados que todavía no se pagó en Caja. */
-  insumosPendientesCobro?: number;
   internacionId?: number | null;
   internacionNumero?: string | null;
 }

@@ -595,8 +595,6 @@ public sealed class CobroService(
         if (cobro is null)
             return;
 
-        await SincronizarCargoInsumoConCobroAsync(cobro, pagada, cancellationToken);
-
         var dispensacion = await DbContext.Dispensaciones
             .FirstOrDefaultAsync(
                 x => x.Activo &&
@@ -626,36 +624,6 @@ public sealed class CobroService(
             dispensacion.FechaCobro = null;
             dispensacion.UsuarioCobro = null;
             dispensacion.MetodoPago = null;
-        }
-    }
-
-    /// <summary>Marca como pagado (o vuelve a pendiente) el cargo de insumos de emergencia/internación del cobro.</summary>
-    private async Task SincronizarCargoInsumoConCobroAsync(
-        CobroEntity cobro,
-        bool pagada,
-        CancellationToken cancellationToken)
-    {
-        var cargo = await DbContext.Set<Clinica.Api.Modules.AtencionClinica.CargosInsumo.Entity.CargoInsumo>()
-            .FirstOrDefaultAsync(
-                x => x.Activo &&
-                     x.Estado != Clinica.Api.Modules.AtencionClinica.CargosInsumo.Entity.EstadoCargoInsumo.Anulado &&
-                     (x.ComprobanteCobro == cobro.Numero ||
-                      (cobro.Observacion != null && cobro.Observacion.Contains(x.Numero))),
-                cancellationToken);
-
-        if (cargo is null)
-            return;
-
-        if (pagada)
-        {
-            cargo.Estado = Clinica.Api.Modules.AtencionClinica.CargosInsumo.Entity.EstadoCargoInsumo.Pagado;
-            cargo.FechaCobro = DateTime.UtcNow;
-            cargo.ComprobanteCobro = cobro.Numero;
-        }
-        else
-        {
-            cargo.Estado = Clinica.Api.Modules.AtencionClinica.CargosInsumo.Entity.EstadoCargoInsumo.PendienteCobro;
-            cargo.FechaCobro = null;
         }
     }
 

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ArrowLeftRight, BedDouble, Eye, LogOut, PackagePlus, Plus } from "lucide-react";
+import { ArrowLeftRight, BedDouble, Eye, LogOut, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -14,8 +14,6 @@ import {
 } from "@/components/ui/table";
 import { DataTablePagination, SearchInput } from "@/components/shared";
 import { cn } from "@/lib/utils";
-import { InsumosDialog } from "../../cargos-insumo";
-import { formatCurrency } from "@/lib/utils";
 import { formatDatetime } from "../../shared/format";
 import { useInternaciones } from "../hooks/use-internaciones";
 import type { InternacionResponse } from "../types/internacion.types";
@@ -43,7 +41,6 @@ export function InternacionModuleView() {
   const [detalleId, setDetalleId] = React.useState<number | null>(null);
   const [trasladando, setTrasladando] = React.useState<InternacionResponse | null>(null);
   const [dandoAlta, setDandoAlta] = React.useState<InternacionResponse | null>(null);
-  const [insumos, setInsumos] = React.useState<InternacionResponse | null>(null);
 
   const { data, isLoading } = useInternaciones({
     page,
@@ -149,15 +146,8 @@ export function InternacionModuleView() {
                         {i.camaUbicacion ? ` · ${i.camaUbicacion}` : ""}
                       </TableCell>
                       <TableCell className="text-xs">{formatDatetime(i.fechaIngreso)}</TableCell>
-                      <TableCell className="text-xs max-w-64">
-                        <div className="truncate">
-                          {vista === "alta" ? `${formatDatetime(i.fechaAlta)} · ${i.motivoAlta ?? ""}` : i.motivoIngreso}
-                        </div>
-                        {(i.insumosPendientesCobro ?? 0) > 0 && (
-                          <div className="text-[11px] font-medium text-amber-600">
-                            Insumos por cobrar: {formatCurrency(i.insumosPendientesCobro ?? 0)}
-                          </div>
-                        )}
+                      <TableCell className="text-xs max-w-64 truncate">
+                        {vista === "alta" ? `${formatDatetime(i.fechaAlta)} · ${i.motivoAlta ?? ""}` : i.motivoIngreso}
                       </TableCell>
                       <TableCell className="text-right">
                         <div className="inline-flex gap-1.5">
@@ -165,12 +155,6 @@ export function InternacionModuleView() {
                             <Eye className="size-3.5" />
                             {i.estado === "activa" ? "Notas" : "Detalle"}
                           </Button>
-                          {(i.estado === "activa" || (i.insumosPendientesCobro ?? 0) > 0) && (
-                            <Button size="sm" variant="outline" className="h-7 px-2 text-xs gap-1" onClick={() => setInsumos(i)}>
-                              <PackagePlus className="size-3.5" />
-                              Insumos
-                            </Button>
-                          )}
                           {i.estado === "activa" && (
                             <>
                               <Button size="sm" variant="outline" className="h-7 px-2 text-xs gap-1" onClick={() => setTrasladando(i)}>
@@ -207,16 +191,6 @@ export function InternacionModuleView() {
 
       {ingresoOpen && <IngresoDialog open onOpenChange={setIngresoOpen} />}
       {detalleId != null && <InternacionDetalleDialog internacionId={detalleId} onClose={() => setDetalleId(null)} />}
-      {insumos && (
-        <InsumosDialog
-          open
-          onOpenChange={(o) => !o && setInsumos(null)}
-          origen="internacion"
-          origenId={insumos.id}
-          titulo={`${insumos.pacienteNombre} · ${insumos.numero}`}
-          puedeRegistrar={insumos.estado === "activa"}
-        />
-      )}
       {trasladando && (
         <TrasladoDialog open onOpenChange={(o) => !o && setTrasladando(null)} internacion={trasladando} />
       )}
