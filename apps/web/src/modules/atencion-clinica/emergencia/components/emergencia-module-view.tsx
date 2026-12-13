@@ -1,9 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { CheckCircle2, ClipboardPlus, HeartPulse, Play, Siren } from "lucide-react";
+import { CalendarDays, CheckCircle2, ClipboardPlus, HeartPulse, Play, Siren } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { DataTablePagination, SearchInput } from "@/components/shared";
 import { cn } from "@/lib/utils";
@@ -22,6 +23,31 @@ import {
 
 type Vista = "cola" | "historial";
 
+function isoLocal(d: Date): string {
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+const PRESETS: { label: string; rango: () => [string, string] }[] = [
+  { label: "Hoy", rango: () => [isoLocal(new Date()), isoLocal(new Date())] },
+  {
+    label: "Ayer",
+    rango: () => {
+      const y = new Date();
+      y.setDate(y.getDate() - 1);
+      return [isoLocal(y), isoLocal(y)];
+    },
+  },
+  {
+    label: "Este mes",
+    rango: () => {
+      const n = new Date();
+      return [isoLocal(new Date(n.getFullYear(), n.getMonth(), 1)), isoLocal(n)];
+    },
+  },
+  { label: "Todo", rango: () => ["", ""] },
+];
+
 function minutosEnEspera(desde: string): number {
   return Math.max(0, Math.floor((Date.now() - new Date(desde).getTime()) / 60000));
 }
@@ -31,9 +57,17 @@ export function EmergenciaModuleView() {
   const [page, setPage] = React.useState(1);
   const [pageSize, setPageSize] = React.useState(10);
   const [search, setSearch] = React.useState("");
+  const [fechaDesde, setFechaDesde] = React.useState("");
+  const [fechaHasta, setFechaHasta] = React.useState("");
 
   const [nuevaOpen, setNuevaOpen] = React.useState(false);
   const [cerrando, setCerrando] = React.useState<EmergenciaResponse | null>(null);
+
+  const aplicarRango = (desde: string, hasta: string) => {
+    setFechaDesde(desde);
+    setFechaHasta(hasta);
+    setPage(1);
+  };
 
   const iniciar = useIniciarAtencion();
   const esCola = vista === "cola";
@@ -43,6 +77,8 @@ export function EmergenciaModuleView() {
     pageSize,
     search: search || undefined,
     soloActivas: esCola,
+    fechaDesde: !esCola && fechaDesde ? fechaDesde : undefined,
+    fechaHasta: !esCola && fechaHasta ? fechaHasta : undefined,
   });
   const items = React.useMemo(() => data?.items ?? [], [data]);
 
@@ -96,6 +132,7 @@ export function EmergenciaModuleView() {
             </button>
           ))}
         </div>
+        <div className="flex flex-wrap items-center gap-2">
         <div className="w-full sm:w-72">
           <SearchInput
             value={search}
@@ -107,7 +144,53 @@ export function EmergenciaModuleView() {
             className="h-8 text-xs bg-background"
           />
         </div>
+        </div>
       </div>
+
+      {!esCola && (
+        <div className="flex flex-wrap items-center gap-2 bg-card px-3 py-2 rounded-xl border border-border/70 shadow-2xs">
+          <CalendarDays className="size-3.5 text-primary" />
+          <span className="text-[11px] font-semibold text-muted-foreground">Período:</span>
+          <div className="inline-flex items-center gap-1 p-0.5 bg-muted/40 rounded-xl">
+            {PRESETS.map((p) => {
+              const [d, h] = p.rango();
+              const activo = fechaDesde === d && fechaHasta === h;
+              return (
+                <button
+                  key={p.label}
+                  type="button"
+                  onClick={() => aplicarRango(d, h)}
+                  className={cn(
+                    "px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer",
+                    activo ? "bg-primary text-primary-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  {p.label}
+                </button>
+              );
+            })}
+          </div>
+          <div className="flex items-center gap-1.5 sm:ml-auto">
+            <Input
+              type="date"
+              aria-label="Fecha desde"
+              value={fechaDesde}
+              max={fechaHasta || undefined}
+              onChange={(e) => aplicarRango(e.target.value, fechaHasta)}
+              className="h-8 w-36 text-xs bg-background"
+            />
+            <span className="text-xs text-muted-foreground">a</span>
+            <Input
+              type="date"
+              aria-label="Fecha hasta"
+              value={fechaHasta}
+              min={fechaDesde || undefined}
+              onChange={(e) => aplicarRango(fechaDesde, e.target.value)}
+              className="h-8 w-36 text-xs bg-background"
+            />
+          </div>
+        </div>
+      )}
 
       {isLoading ? (
         <div className="space-y-2">

@@ -26,9 +26,20 @@ public sealed class EmergenciaService(
 
     public async Task<PagedResult<EmergenciaResponse>> ListarAsync(
         PaginationRequest pagination, string? search, EstadoEmergencia? estado, bool soloActivas,
-        CancellationToken ct = default)
+        CancellationToken ct = default, DateOnly? fechaDesde = null, DateOnly? fechaHasta = null)
     {
         var query = BuildQuery().AsNoTracking().Where(x => x.Activo);
+
+        if (fechaDesde.HasValue)
+        {
+            var desde = fechaDesde.Value.ToDateTime(TimeOnly.MinValue);
+            query = query.Where(x => x.FechaHoraIngreso >= desde);
+        }
+        if (fechaHasta.HasValue)
+        {
+            var hasta = fechaHasta.Value.AddDays(1).ToDateTime(TimeOnly.MinValue);
+            query = query.Where(x => x.FechaHoraIngreso < hasta);
+        }
 
         if (soloActivas)
             query = query.Where(x => x.Estado == EstadoEmergencia.EnEspera || x.Estado == EstadoEmergencia.EnAtencion);
