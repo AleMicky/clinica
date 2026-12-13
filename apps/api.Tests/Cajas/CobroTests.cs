@@ -326,4 +326,99 @@ public sealed class CobroTests : IDisposable
         await Assert.ThrowsAsync<ConflictException>(() =>
             service.AnularAsync(cobro.Id, new AnularCobroRequest { MotivoAnulacion = "Otra vez" }));
     }
+
+    [Fact]
+    public async Task Anular_un_cobro_confirmado_registra_la_salida_que_revierte_el_ingreso()
+    {
+        var e = await CrearEscenarioAsync(100m);
+        var cobro = await GenerarAsync(e);
+        var service = _app.Get<ICobroService>();
+        await service.ConfirmarAsync(cobro.Id, Pago(e, 100m));
+
+        await service.AnularAsync(cobro.Id, new AnularCobroRequest { MotivoAnulacion = "Cobro duplicado" });
+
+        var movimientos = (await MovimientosAsync()).OrderBy(x => x.Id).ToList();
+        Assert.Equal(["ENTRADA", "SALIDA"], movimientos.Select(x => x.NaturalezaAplicada).ToArray());
+        Assert.All(movimientos, m => Assert.Equal(cobro.Numero, m.Referencia));
+        Assert.Contains("Cobro duplicado", movimientos[1].Observacion);
+    }
+
+    [Fact]
+    public async Task Anular_un_cobro_sin_confirmar_no_registra_movimientos_de_caja()
+    {
+        var e = await CrearEscenarioAsync(100m);
+        var cobro = await GenerarAsync(e);
+
+        await _app.Get<ICobroService>().AnularAsync(cobro.Id, new AnularCobroRequest { MotivoAnulacion = "Error" });
+
+        Assert.Empty(await MovimientosAsync());
+    }
+
+    [Fact]
+    public async Task Anular_exige_motivo()
+    {
+        var e = await CrearEscenarioAsync(100m);
+        var cobro = await GenerarAsync(e);
+
+        await Assert.ThrowsAsync<ConflictException>(() =>
+            _app.Get<ICobroService>().AnularAsync(cobro.Id, new AnularCobroRequest { MotivoAnulacion = "  " }));
+    }
+
+    [Fact]
+    public async Task No_se_anula_un_cobro_de_un_turno_cerrado()
+    {
+        var e = await CrearEscenarioAsync(100m);
+        var cobro = await GenerarAsync(e);
+        var service = _app.Get<ICobroService>();
+        await service.ConfirmarAsync(cobro.Id, Pago(e, 100m));
+        var turno = await _app.Db.TurnosCaja.SingleAsync();
+        turno.Estado = EstadoTurnoCaja.Cerrado;
+        await _app.Db.SaveChangesAsync();
+
+        await Assert.ThrowsAsync<ConflictException>(() =>
+            service.AnularAsync(cobro.Id, new AnularCobroRequest { MotivoAnulacion = "Tarde" }));
+    }
+
+    [Fact]
+    public async Task Cobrar_una_venta_de_farmacia_marca_la_dispensacion_como_pagada_y_anular_la_reabre()
+    {
+        var e = await CrearEscenarioAsync(100m);
+        var cobro = await GenerarAsync(e);
+        _app.Db.Dispensaciones.Add(new Clinica.Api.Modules.Farmacia.Dispensacion.Entity.Dispensacion
+        {
+            Numero = "DISP-0001", AlmacenId = 1, ComprobanteCobro = cobro.Numero,
+            Estado = Clinica.Api.Modules.Farmacia.Dispensacion.Enums.EstadoDispensacion.PendientePago
+        });
+        await _app.Db.SaveChangesAsync();
+        var service = _app.Get<ICobroService>();
+
+        await service.ConfirmarAsync(cobro.Id, Pago(e, 100m));
+        var pagada = await _app.Db.Dispensaciones.AsNoTracking().SingleAsync();
+        Assert.Equal(Clinica.Api.Modules.Farmacia.Dispensacion.Enums.EstadoDispensacion.Pagado, pagada.Estado);
+        Assert.NotNull(pagada.FechaCobro);
+        Assert.Equal(cobro.Numero, pagada.ComprobanteCobro);
+        Assert.False(string.IsNullOrWhiteSpace(pagada.MetodoPago));
+
+        await service.AnularAsync(cobro.Id, new AnularCobroRequest { MotivoAnulacion = "Error" });
+        var reabierta = await _app.Db.Dispensaciones.AsNoTracking().SingleAsync();
+        Assert.Equal(Clinica.Api.Modules.Farmacia.Dispensacion.Enums.EstadoDispensacion.PendientePago, reabierta.Estado);
+        Assert.Null(reabierta.FechaCobro);
+        Assert.Null(reabierta.MetodoPago);
+    }
+
+    [Fact]
+    public async Task Anular_un_cobro_dado_de_baja_o_inexistente_es_not_found()
+    {
+        var e = await CrearEscenarioAsync(100m);
+        var cobro = await GenerarAsync(e);
+        var entidad = await _app.Db.Cobros.SingleAsync(x => x.Id == cobro.Id);
+        entidad.Activo = false;
+        await _app.Db.SaveChangesAsync();
+        var service = _app.Get<ICobroService>();
+
+        await Assert.ThrowsAsync<NotFoundException>(() =>
+            service.AnularAsync(cobro.Id, new AnularCobroRequest { MotivoAnulacion = "x" }));
+        await Assert.ThrowsAsync<NotFoundException>(() =>
+            service.AnularAsync(999, new AnularCobroRequest { MotivoAnulacion = "x" }));
+    }
 }
