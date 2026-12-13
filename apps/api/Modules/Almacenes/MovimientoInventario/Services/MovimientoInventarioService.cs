@@ -13,11 +13,6 @@ using AlmacenEntity = Clinica.Api.Modules.Almacenes.Almacen.Entity.Almacen;
 using MovimientoDetalleEntity = Clinica.Api.Modules.Almacenes.MovimientoInventario.Entity.MovimientoInventarioDetalle;
 using MovimientoEntity = Clinica.Api.Modules.Almacenes.MovimientoInventario.Entity.MovimientoInventario;
 using MovimientoMapper = Clinica.Api.Modules.Almacenes.MovimientoInventario.Mappers.MovimientoInventarioMapper;
-using ExistenciaEntity = Clinica.Api.Modules.Almacenes.Existencia.Entity.Existencia;
-using ExistenciaPartidaEntity = Clinica.Api.Modules.Almacenes.ExistenciaPartida.Entity.ExistenciaPartida;
-using MovimientoPartidaEntity = Clinica.Api.Modules.Almacenes.MovimientoInventario.Entity.MovimientoInventarioPartida;
-using ProductoEntity = Clinica.Api.Modules.Almacenes.Producto.Entity.Producto;
-using TipoMovimientoEntity = Clinica.Api.Modules.Almacenes.TipoMovimientoInventario.Entity.TipoMovimientoInventario;
 
 namespace Clinica.Api.Modules.Almacenes.MovimientoInventario.Services;
 
@@ -71,230 +66,22 @@ public interface IMovimientoInventarioService
 
 public sealed class MovimientoInventarioService(
     AppDbContext dbContext,
-    IExistenciaService existenciaService,
     IExistenciaMovimientoService existenciaMovimientoService,
-    ICorrelativoService correlativoService
+    ICorrelativoService correlativoService,
+    MovimientoInventarioConsulta consulta,
+    MovimientoInventarioValidacion validacion,
+    MovimientoInventarioReversion reversion
 ) : IMovimientoInventarioService
 {
-    internal static readonly HashSet<string> ReferenciasIntegradas = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "DEVOLUCION_PROVEEDOR",
-        "RECEPCION_COMPRA",
-        "CONSUMO_INTERNO",
-        "TRANSFERENCIA_ALMACEN",
-        "BAJA_INVENTARIO",
-        "AJUSTE_INVENTARIO",
-        "DISPENSACION",
-        "INVENTARIO_FISICO",
-        "InventarioFisico",
-        "INTEGRACION",
-        "CIRUGIA",
-        "QUIROFANO"
-    };
-
-    /// <summary>
-    /// Revierte una entrada: descuenta la cantidad de cada partida que creó y recalcula el
-    /// costo promedio quitando el aporte de esta entrada. Falla si el saldo ya fue consumido
-    /// o reservado, en lugar de dejar la partida y el total de la existencia descuadrados.
-    /// </summary>
-    private async Task RevertirEntradaAsync(
-        ExistenciaEntity existencia,
-        MovimientoDetalleEntity detalle,
-        List<MovimientoPartidaEntity> trazas,
-        CancellationToken cancellationToken)
-    {
-        if (existencia.CantidadDisponible < detalle.Cantidad)
-        {
-            throw new BusinessException(
-                $"No se puede anular la entrada del producto {detalle.ProductoId}: el stock disponible ({existencia.CantidadDisponible}) es menor a la cantidad a revertir ({detalle.Cantidad}).");
-        }
-
-        var destinos = trazas.Select(x => (x.PartidaInventarioId, x.Cantidad)).ToList();
-        if (destinos.Count == 0)
-        {
-            // Movimientos confirmados antes de existir la trazabilidad: la partida se
-            // identifica por el código que generó la confirmación.
-            var codigo = $"MOVDET-{detalle.Id:D10}";
-            var partidaId = await dbContext.PartidasInventario
-                .Where(p => p.ProductoId == detalle.ProductoId && p.NumeroPartida == codigo)
-                .Select(p => (int?)p.Id)
-                .FirstOrDefaultAsync(cancellationToken);
-            if (partidaId.HasValue) destinos.Add((partidaId.Value, detalle.Cantidad));
-        }
-
-        foreach (var (partidaId, cantidad) in destinos)
-        {
-            var saldo = await ObtenerSaldoPartidaAsync(existencia.Id, partidaId, cancellationToken);
-            if (saldo is null || !saldo.Activo || saldo.CantidadDisponible < cantidad)
-            {
-                throw new BusinessException(
-                    $"No se puede anular la entrada del producto {detalle.ProductoId}: la partida {partidaId} ya no tiene {cantidad} disponibles.");
-            }
-
-            saldo.Cantidad -= cantidad;
-        }
-
-        // El PMP se calculó con esta entrada; se retira su aporte al valor del inventario.
-        var cantidadRestante = existencia.Cantidad - detalle.Cantidad;
-        var valorRestante = existencia.Cantidad * existencia.CostoPromedio
-                            - detalle.Cantidad * (detalle.CostoUnitario ?? 0m);
-        existencia.CostoPromedio = cantidadRestante > 0m
-            ? Math.Max(0m, valorRestante) / cantidadRestante
-            : 0m;
-        existencia.Cantidad = cantidadRestante;
-    }
-
-    /// <summary>
-    /// Revierte una salida: devuelve a cada partida exactamente lo que se le descontó al
-    /// confirmar (según la trazabilidad) y recalcula el costo promedio con el costo de salida.
-    /// </summary>
-    private async Task RevertirSalidaAsync(
-        ExistenciaEntity existencia,
-        MovimientoDetalleEntity detalle,
-        List<MovimientoPartidaEntity> trazas,
-        CancellationToken cancellationToken)
-    {
-        var devoluciones = trazas.Select(x => (x.PartidaInventarioId, x.Cantidad)).ToList();
-        if (devoluciones.Count == 0)
-        {
-            // Movimientos confirmados antes de existir la trazabilidad: no se sabe de qué
-            // partidas salió, así que se repone a la primera partida activa (comportamiento previo).
-            var partidaId = await dbContext.ExistenciasPartidas
-                .Where(ep => ep.ExistenciaId == existencia.Id && ep.Activo)
-                .OrderBy(ep => ep.Id)
-                .Select(ep => (int?)ep.PartidaInventarioId)
-                .FirstOrDefaultAsync(cancellationToken);
-            if (partidaId.HasValue) devoluciones.Add((partidaId.Value, detalle.Cantidad));
-        }
-
-        foreach (var (partidaId, cantidad) in devoluciones)
-        {
-            var saldo = await ObtenerSaldoPartidaAsync(existencia.Id, partidaId, cancellationToken);
-            if (saldo is null)
-            {
-                saldo = new ExistenciaPartidaEntity
-                {
-                    ExistenciaId = existencia.Id,
-                    PartidaInventarioId = partidaId
-                };
-                dbContext.ExistenciasPartidas.Add(saldo);
-            }
-            else if (!saldo.Activo)
-            {
-                saldo.Activo = true;
-                saldo.Cantidad = 0m;
-                saldo.CantidadReservada = 0m;
-            }
-
-            saldo.Cantidad += cantidad;
-        }
-
-        // La salida se valoró al PMP vigente; al reponerla se promedia con ese costo.
-        var costoSalida = detalle.CostoUnitario ?? existencia.CostoPromedio;
-        var cantidadNueva = existencia.Cantidad + detalle.Cantidad;
-        existencia.CostoPromedio = cantidadNueva > 0m
-            ? (existencia.Cantidad * existencia.CostoPromedio + detalle.Cantidad * costoSalida) / cantidadNueva
-            : 0m;
-        existencia.Cantidad = cantidadNueva;
-    }
 
     // Busca primero entre los saldos ya rastreados: dos detalles del mismo producto en un
     // movimiento comparten saldo y uno recién creado todavía no existe en la base.
-    private async Task<ExistenciaPartidaEntity?> ObtenerSaldoPartidaAsync(
-        int existenciaId, int partidaId, CancellationToken cancellationToken)
-    {
-        return dbContext.ExistenciasPartidas.Local.FirstOrDefault(
-                   x => x.ExistenciaId == existenciaId && x.PartidaInventarioId == partidaId)
-               ?? await dbContext.ExistenciasPartidas.FirstOrDefaultAsync(
-                   x => x.ExistenciaId == existenciaId && x.PartidaInventarioId == partidaId,
-                   cancellationToken);
-    }
-
-    private static bool EsMovimientoIntegrado(MovimientoEntity entity)
-    {
-        return entity.EsIntegrado
-            || (!string.IsNullOrWhiteSpace(entity.ReferenciaTipo)
-                && ReferenciasIntegradas.Contains(entity.ReferenciaTipo.Trim()));
-    }
-    public async Task<PagedResult<MovimientoInventarioResponse>> ListarAsync(int? tipoMovimientoInventarioId,
+    public Task<PagedResult<MovimientoInventarioResponse>> ListarAsync(int? tipoMovimientoInventarioId,
         int? almacenId, string? search, PaginationRequest pagination, CancellationToken cancellationToken = default)
-    {
-        var query = dbContext
-            .MovimientosInventario
-            .AsNoTracking()
-            .Where(x => x.Activo);
+        => consulta.ListarAsync(tipoMovimientoInventarioId, almacenId, search, pagination, cancellationToken);
 
-        if (tipoMovimientoInventarioId.HasValue)
-        {
-            query = query.Where(x => x.TipoMovimientoInventarioId == tipoMovimientoInventarioId.Value);
-        }
-
-        if (almacenId.HasValue)
-        {
-            query = query.Where(x => x.AlmacenId == almacenId.Value);
-        }
-
-        if (!string.IsNullOrWhiteSpace(search))
-        {
-            var termino = search.Trim();
-            query = query.Where(x =>
-                x.Numero.Contains(termino) ||
-                (x.ReferenciaTipo != null && x.ReferenciaTipo.Contains(termino)) ||
-                (x.Observacion != null && x.Observacion.Contains(termino)));
-        }
-
-        var totalItems = await query.CountAsync(cancellationToken);
-
-        var page = pagination.ValidPage;
-        var pageSize = pagination.ValidPageSize;
-
-        var movimientos = await query
-            .OrderByDescending(x => x.FechaMovimiento)
-            .Skip((page - 1) * pageSize)
-            .Take(pageSize)
-            .Include(x => x.TipoMovimientoInventario)
-            .Include(x => x.Almacen)
-            .Include(x => x.Detalles)
-            .ThenInclude(d => d.Producto)
-            .ToListAsync(cancellationToken);
-
-        var items = movimientos
-            .Select(x => Mapear(
-                x,
-                x.TipoMovimientoInventario?.Nombre,
-                x.Almacen?.Nombre,
-                x.Detalles))
-            .ToList();
-
-        return new PagedResult<MovimientoInventarioResponse>(
-            items,
-            page,
-            pageSize,
-            totalItems);
-    }
-
-    public async Task<MovimientoInventarioResponse> ObtenerAsync(int id, CancellationToken cancellationToken = default)
-    {
-        var movimiento = await dbContext
-            .MovimientosInventario
-            .AsNoTracking()
-            .Include(x => x.TipoMovimientoInventario)
-            .Include(x => x.Almacen)
-            .Include(x => x.Detalles)
-            .ThenInclude(d => d.Producto)
-            .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
-
-        if (movimiento is null || !movimiento.Activo)
-        {
-            throw new NotFoundException(nameof(MovimientoEntity), id);
-        }
-
-        return Mapear(
-            movimiento,
-            movimiento.TipoMovimientoInventario?.Nombre,
-            movimiento.Almacen?.Nombre,
-            movimiento.Detalles);
-    }
+    public Task<MovimientoInventarioResponse> ObtenerAsync(int id, CancellationToken cancellationToken = default)
+        => consulta.ObtenerAsync(id, cancellationToken);
 
     public async Task<MovimientoInventarioResponse> CrearAsync(CreateMovimientoInventarioRequest request,
         CancellationToken cancellationToken = default)
@@ -306,15 +93,15 @@ public sealed class MovimientoInventarioService(
 
         var correlativo = await CorrelativoAsync("MOV", "MOV", cancellationToken);
 
-        var naturaleza = await ValidarEncabezadoAsync(
+        var naturaleza = await validacion.ValidarEncabezadoAsync(
             request.TipoMovimientoInventarioId,
             request.AlmacenId,
             idExcluido: null,
             cancellationToken
         );
-        await ValidarLoteVencimientoAsync(naturaleza, request.Detalles, cancellationToken);
+        await validacion.ValidarLoteVencimientoAsync(naturaleza, request.Detalles, cancellationToken);
 
-        await ValidarDetallesAsync(request.Detalles, cancellationToken);
+        await validacion.ValidarDetallesAsync(request.Detalles, cancellationToken);
 
         var entity = MovimientoMapper.ToEntity(request);
         NormalizarEncabezado(entity, request);
@@ -365,7 +152,7 @@ public sealed class MovimientoInventarioService(
             throw new NotFoundException(nameof(AlmacenEntity), request.AlmacenId);
         }
 
-        await ValidarDetallesAsync(request.Detalles, cancellationToken);
+        await validacion.ValidarDetallesAsync(request.Detalles, cancellationToken);
 
         var entity = MovimientoMapper.ToEntity(request);
         entity.Numero = correlativo;
@@ -416,19 +203,19 @@ public sealed class MovimientoInventarioService(
             throw new ConflictException("No se puede editar un movimiento que no esté en estado Borrador.");
         }
 
-        if (EsMovimientoIntegrado(entity))
+        if (MovimientoInventarioConsulta.EsMovimientoIntegrado(entity))
         {
             throw new ConflictException("No se puede editar un movimiento integrado desde otro sistema o módulo.");
         }
 
-        var naturaleza = await ValidarEncabezadoAsync(
+        var naturaleza = await validacion.ValidarEncabezadoAsync(
             request.TipoMovimientoInventarioId,
             request.AlmacenId,
             idExcluido: id,
             cancellationToken);
-        await ValidarLoteVencimientoAsync(naturaleza, request.Detalles, cancellationToken);
+        await validacion.ValidarLoteVencimientoAsync(naturaleza, request.Detalles, cancellationToken);
 
-        await ValidarDetallesAsync(request.Detalles, cancellationToken);
+        await validacion.ValidarDetallesAsync(request.Detalles, cancellationToken);
 
         entity.TipoMovimientoInventarioId = request.TipoMovimientoInventarioId;
         entity.AlmacenId = request.AlmacenId;
@@ -580,9 +367,9 @@ public sealed class MovimientoInventarioService(
             var trazasDetalle = trazas.Where(x => x.MovimientoInventarioDetalleId == detalle.Id).ToList();
 
             if (esEntrada)
-                await RevertirEntradaAsync(existencia, detalle, trazasDetalle, cancellationToken);
+                await reversion.RevertirEntradaAsync(existencia, detalle, trazasDetalle, cancellationToken);
             else
-                await RevertirSalidaAsync(existencia, detalle, trazasDetalle, cancellationToken);
+                await reversion.RevertirSalidaAsync(existencia, detalle, trazasDetalle, cancellationToken);
         }
 
         entity.Estado = EstadoMovimientoInventario.Anulado;
@@ -704,98 +491,6 @@ public sealed class MovimientoInventarioService(
     }
 
 
-    private async Task<NaturalezaMovimiento> ValidarEncabezadoAsync(
-        int tipoMovimientoInventarioId,
-        int almacenId,
-        int? idExcluido,
-        CancellationToken cancellationToken)
-    {
-        var naturaleza = await dbContext.TiposMovimientoInventario
-            .Where(x => x.Id == tipoMovimientoInventarioId && x.Activo)
-            .Select(x => (NaturalezaMovimiento?)x.Naturaleza)
-            .FirstOrDefaultAsync(cancellationToken);
-
-        if (naturaleza is null)
-        {
-            throw new NotFoundException(nameof(TipoMovimientoEntity), tipoMovimientoInventarioId);
-        }
-
-        var existeAlmacen = await dbContext.Almacenes
-            .AnyAsync(
-                x => x.Id == almacenId && x.Activo,
-                cancellationToken);
-
-        if (!existeAlmacen)
-        {
-            throw new NotFoundException(nameof(AlmacenEntity), almacenId);
-        }
-
-        return naturaleza.Value;
-    }
-
-    /// <summary>
-    /// Lote y vencimiento solo existen en entradas. En un producto que controla vencimiento
-    /// la entrada manual debe traer la fecha: sin ella FEFO y las alertas no pueden funcionar.
-    /// </summary>
-    private async Task ValidarLoteVencimientoAsync(
-        NaturalezaMovimiento naturaleza,
-        IReadOnlyCollection<MovimientoInventarioDetalleRequest> detalles,
-        CancellationToken cancellationToken)
-    {
-        if (naturaleza != NaturalezaMovimiento.Entrada)
-        {
-            if (detalles.Any(d => !string.IsNullOrWhiteSpace(d.NumeroLote) || d.FechaVencimiento.HasValue))
-                throw new BusinessException("El lote y el vencimiento solo aplican a movimientos de entrada.");
-            return;
-        }
-
-        var hoy = DateOnly.FromDateTime(DateTime.UtcNow);
-        var productoIds = detalles.Select(d => d.ProductoId).Distinct().ToList();
-        var controlan = await dbContext.Productos
-            .Where(p => productoIds.Contains(p.Id) && p.ControlaVencimiento)
-            .Select(p => p.Id)
-            .ToListAsync(cancellationToken);
-
-        foreach (var detalle in detalles)
-        {
-            if (detalle.FechaVencimiento is { } vencimiento && vencimiento < hoy)
-                throw new BusinessException("No se puede ingresar mercadería ya vencida.");
-
-            if (controlan.Contains(detalle.ProductoId) && !detalle.FechaVencimiento.HasValue)
-                throw new BusinessException(
-                    "El producto controla vencimiento: indica la fecha de vencimiento de la entrada.");
-        }
-    }
-
-    private async Task ValidarDetallesAsync(IReadOnlyCollection<MovimientoInventarioDetalleRequest> detalles,
-        CancellationToken cancellationToken)
-    {
-        var productoIds = detalles.Select(x => x.ProductoId).Distinct().ToList();
-
-        var productosActivos = await dbContext.Productos
-            .Where(x => productoIds.Contains(x.Id) && x.Activo)
-            .Select(x => x.Id)
-            .ToListAsync(cancellationToken);
-
-        foreach (var detalle in detalles)
-        {
-            if (detalle.Cantidad <= 0)
-            {
-                throw new BusinessException("La cantidad de cada detalle debe ser mayor que cero.");
-            }
-
-            if (!productosActivos.Contains(detalle.ProductoId))
-            {
-                throw new NotFoundException(nameof(ProductoEntity), detalle.ProductoId);
-            }
-
-            if (detalle.CostoUnitario.HasValue && detalle.CostoUnitario.Value < 0)
-            {
-                throw new BusinessException("El costo unitario no puede ser negativo.");
-            }
-        }
-    }
-
     private static MovimientoDetalleEntity CrearDetalle(MovimientoInventarioDetalleRequest request)
     {
         return new MovimientoDetalleEntity
@@ -824,33 +519,6 @@ public sealed class MovimientoInventarioService(
         {
             entity.Detalles.Add(CrearDetalle(detalle));
         }
-    }
-
-    private static MovimientoInventarioResponse Mapear(MovimientoEntity entity, string? nombreTipo,
-        string? nombreAlmacen, ICollection<MovimientoDetalleEntity>? detalles)
-    {
-        var response = MovimientoMapper.ToResponse(entity);
-        return response with
-        {
-            TipoMovimientoNombre = nombreTipo,
-            AlmacenNombre = nombreAlmacen,
-            EsIntegrado = EsMovimientoIntegrado(entity),
-            Detalles =
-            [
-                .. (detalles ?? [])
-                .Where(x => x.Activo)
-                .Select(MapearDetalle)
-            ]
-        };
-    }
-
-    private static MovimientoInventarioDetalleResponse MapearDetalle(MovimientoDetalleEntity entity)
-    {
-        var response = MovimientoMapper.ToResponse(entity);
-        return response with
-        {
-            ProductoNombre = entity.Producto?.Nombre
-        };
     }
 
     private static void NormalizarEncabezado(MovimientoEntity entity, MovimientoInventarioRequest request)

@@ -22,7 +22,7 @@ public abstract class MovimientoInventarioRequestValidator<TRequest>
         RuleFor(x => x.ReferenciaTipo)
             .MaximumLength(30)
             .WithMessage("El tipo de referencia no puede superar los 30 caracteres.")
-            .Must(refTipo => !MovimientoInventarioService.ReferenciasIntegradas.Contains(refTipo!.Trim()))
+            .Must(refTipo => !MovimientoInventarioConsulta.ReferenciasIntegradas.Contains(refTipo!.Trim()))
             .WithMessage("El tipo de referencia está reservado para movimientos integrados de otros módulos o sistemas.")
             .When(x => !string.IsNullOrWhiteSpace(x.ReferenciaTipo));
 
