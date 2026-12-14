@@ -66,6 +66,7 @@ public sealed record InternacionResponse : AuditableResponse
     public int Id { get; init; }
     public string Numero { get; init; } = string.Empty;
     public int? EmergenciaId { get; init; }
+    public string? EmergenciaNumero { get; init; }
     public int? AdmisionId { get; init; }
     public string? AdmisionNumero { get; init; }
     public int PacienteId { get; init; }

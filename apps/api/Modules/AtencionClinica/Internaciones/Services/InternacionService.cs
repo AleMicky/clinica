@@ -112,8 +112,18 @@ public sealed class InternacionService(
             .Take(pagination.ValidPageSize)
             .ToListAsync(ct);
 
+        var emergenciaIds = items.Where(x => x.EmergenciaId != null).Select(x => x.EmergenciaId!.Value).Distinct().ToList();
+        var numeros = emergenciaIds.Count == 0
+            ? new Dictionary<int, string>()
+            : await dbContext.Set<Clinica.Api.Modules.AtencionClinica.Emergencias.Entity.Emergencia>()
+                .Where(e => emergenciaIds.Contains(e.Id))
+                .ToDictionaryAsync(e => e.Id, e => e.Numero, ct);
+
         return new PagedResult<InternacionResponse>(
-            items.Select(x => MapInternacion(x, incluirNotas: false)).ToList(),
+            items.Select(x => MapInternacion(x, incluirNotas: false) with
+            {
+                EmergenciaNumero = x.EmergenciaId is int eid && numeros.TryGetValue(eid, out var n) ? n : null
+            }).ToList(),
             pagination.ValidPage,
             pagination.ValidPageSize,
             total);
@@ -126,7 +136,14 @@ public sealed class InternacionService(
             .FirstOrDefaultAsync(x => x.Id == id && x.Activo, ct)
             ?? throw new NotFoundException("Internacion", id);
 
-        return MapInternacion(entity, incluirNotas: true);
+        var respuesta = MapInternacion(entity, incluirNotas: true);
+        if (entity.EmergenciaId is int eid)
+        {
+            var numero = await dbContext.Set<Clinica.Api.Modules.AtencionClinica.Emergencias.Entity.Emergencia>()
+                .Where(e => e.Id == eid).Select(e => e.Numero).FirstOrDefaultAsync(ct);
+            respuesta = respuesta with { EmergenciaNumero = numero };
+        }
+        return respuesta;
     }
 
     public Task<InternacionResponse> IngresarAsync(IngresarInternacionRequest request, CancellationToken ct = default) =>

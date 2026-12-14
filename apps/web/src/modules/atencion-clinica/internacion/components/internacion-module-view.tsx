@@ -51,7 +51,7 @@ export function InternacionModuleView() {
     if (i.emergenciaId == null) return;
     setCuenta({
       tipo,
-      ref: { id: i.emergenciaId, numero: i.numero, pacienteNombre: i.pacienteNombre, admiteCargos: i.estado === "activa" },
+      ref: { id: i.emergenciaId, numero: i.emergenciaNumero ?? i.numero, pacienteNombre: i.pacienteNombre, admiteCargos: i.estado === "activa" },
     });
   };
   const [trasladando, setTrasladando] = React.useState<InternacionResponse | null>(null);
